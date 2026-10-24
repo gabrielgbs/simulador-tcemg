@@ -804,6 +804,22 @@
 
             .comparison-panel.active {
                 grid-template-columns: 1fr;
+                grid-template-areas:
+                    "cenario-a"
+                    "acoes"
+                    "cenario-b";
+            }
+
+            .comparison-panel > .comparison-column:first-child {
+                grid-area: cenario-a;
+            }
+
+            .comparison-panel > .comparison-column:nth-child(2) {
+                grid-area: cenario-b;
+            }
+
+            .comparison-panel > .comparison-actions {
+                grid-area: acoes;
             }
 
             .comparison-summary {
