@@ -14,13 +14,13 @@ test('Carreira, 7º ano, mestrado, ADE, FG-3 e descontos configurados', async ({
   await page.locator('#funcaoGratificada').selectOption('FG-3');
   await page.locator('#correcaoInflacao').fill('0');
 
-  await page.getByRole('button', { name: 'Previdência' }).click();
+  await page.getByRole('tab', { name: 'Previdência' }).click();
   await page.locator('#regimePrevidencia').selectOption('NOVO_PREVCOM');
   await page.locator('#aliquotaPrevcom').fill('7.5');
   await expect(page.locator('#incideAdePrev')).toBeChecked();
   await page.locator('#incideFuncaoPrev').uncheck();
 
-  await page.getByRole('button', { name: 'Adicionais' }).click();
+  await page.getByRole('tab', { name: 'Adicionais' }).click();
   await page.locator('#qtdDependentesIRPF').fill('1');
   await page.locator('#decimoTerceiroSalario').selectOption('NAO');
   await page.locator('#outrasVerbasIndenizatorias').fill('0');
@@ -29,7 +29,7 @@ test('Carreira, 7º ano, mestrado, ADE, FG-3 e descontos configurados', async ({
   await page.locator('#filho1Tipo').selectOption('PADRAO');
   await page.locator('#filho1Idade').fill('0');
 
-  await page.getByRole('button', { name: 'Descontos' }).click();
+  await page.getByRole('tab', { name: 'Descontos' }).click();
   await page.locator('#associadoAsscontas').check();
   await page.locator('#associadoAudtce').uncheck();
   await page.locator('#outrosDescontos').fill('92');

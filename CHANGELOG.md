@@ -4,6 +4,20 @@ Todas as alterações relevantes deste projeto serão documentadas neste arquivo
 
 O formato segue a convenção [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [2.0.0-alpha.3] - 2026-12-08
+
+### Adicionado
+- Resumo rápido com 4 **KPI cards** acima da tabela no Modo Carreira (*Líquido Atual*, *Líquido no Topo*, *Evolução na Carreira* e *Carga Efetiva de Descontos*).
+- Seções recolhíveis sincronizadas entre Cenário A e B no Modo Comparação (*Carreira*, *Previdência*, *Adicionais* e *Descontos*), com badges de resumo automático e botão *Expandir todas as seções / Recolher seções extras*.
+- Nova 4ª coluna **Diferença (`B − A`)** com variação percentual e destaque semântico (verde/vermelho) na tabela comparativa.
+- Suíte E2E de UI (`tests/ui-melhorias.spec.js`) e testes unitários de formatação de diferença/percentual.
+
+### Alterado
+- Largura controlada para telas largas: cabeçalho, formulários, KPIs, comparação e rodapé centralizados em até `1200px`, enquanto a tabela do Modo Carreira pode expandir até `1680px`.
+- Tabela do Modo Carreira com cabeçalho fixo (`sticky`) e coluna **Ano** fixa à esquerda durante a rolagem horizontal.
+- Padronização dos rótulos de verbas entre Modo Carreira e Modo Comparação via dicionário único (`ROTULOS_VERBAS`).
+- Remoção de estilos inline remanescentes, polimento do tema escuro e melhoria de acessibilidade (`role="tablist"`, `role="tab"`, `aria-selected`, navegação por teclado nas abas, `aria-pressed`, `aria-expanded` e `:focus-visible`).
+
 ## [2.0.0-alpha.2] - 2026-12-08
 
 ### Adicionado

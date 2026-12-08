@@ -1,5 +1,10 @@
 import { calcularSimulacaoCarreira } from '../engine/calculo.mjs';
-import { formatarMoeda } from './formatters.mjs';
+import {
+    formatarDiferencaMoeda,
+    formatarMoeda,
+    formatarPercentual,
+    ROTULOS_VERBAS
+} from './formatters.mjs';
 
 const CAMPOS_TEXTO_CARREIRA = [
     'anoInicial',
@@ -101,15 +106,16 @@ export function preencherSelectsCarreira(vigencia) {
 
 export function alternarAbaCarreira(idAba, botaoAtivo) {
     document.querySelectorAll('#panel-carreira .tab-panel').forEach((painel) => {
-        painel.classList.remove('active');
+        const ativo = painel.id === idAba;
+        painel.classList.toggle('active', ativo);
+        painel.hidden = !ativo;
     });
     document.querySelectorAll('#panel-carreira .tab-btn').forEach((botao) => {
-        botao.classList.remove('active');
+        const ativo = botao === botaoAtivo || botao.dataset.tab === idAba;
+        botao.classList.toggle('active', ativo);
+        botao.setAttribute('aria-selected', String(ativo));
+        botao.tabIndex = ativo ? 0 : -1;
     });
-
-    const alvo = document.getElementById(idAba);
-    if (alvo) alvo.classList.add('active');
-    if (botaoAtivo) botaoAtivo.classList.add('active');
 }
 
 export function atualizarAvisoReajuste() {
@@ -311,6 +317,46 @@ export function aplicarEstadoCarreira(estado, onChange) {
     atualizarAvisoReajuste();
 }
 
+function atualizarKpisCarreira(linhas, opcaoDecimoTerceiro) {
+    if (!Array.isArray(linhas) || linhas.length === 0) return;
+
+    const primeira = linhas[0];
+    const ultima = linhas[linhas.length - 1];
+    const comDecimo = opcaoDecimoTerceiro !== 'NAO';
+
+    const liquidoAtual = comDecimo ? primeira.somaRemuneracaoLiquida : primeira.remuneracaoLiquida;
+    const liquidoTopo = comDecimo ? ultima.somaRemuneracaoLiquida : ultima.remuneracaoLiquida;
+    const evolucaoAbsoluta = liquidoTopo - liquidoAtual;
+    const evolucaoPercentual = liquidoAtual > 0 ? (evolucaoAbsoluta / liquidoAtual) * 100 : 0;
+    const cargaDescontosPct = primeira.remuneracaoBruta > 0
+        ? (primeira.totalDescontos / primeira.remuneracaoBruta) * 100
+        : 0;
+
+    const setTexto = (id, texto) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = texto;
+    };
+
+    const sufixoDecimo = comDecimo ? ' (c/ 13º)' : '';
+    setTexto('kpi-liquido-atual', formatarMoeda(liquidoAtual));
+    setTexto('kpi-liquido-atual-sub', `${primeira.ano}º Ano · TC-${primeira.padraoEfetivo}${sufixoDecimo}`);
+
+    setTexto('kpi-liquido-topo', formatarMoeda(liquidoTopo));
+    setTexto('kpi-liquido-topo-sub', `${ultima.ano}º Ano · TC-${ultima.padraoEfetivo}${sufixoDecimo}`);
+
+    if (Math.abs(evolucaoAbsoluta) < 0.01) {
+        setTexto('kpi-evolucao', formatarMoeda(0));
+        setTexto('kpi-evolucao-sub', 'Topo da carreira atingido');
+    } else {
+        setTexto('kpi-evolucao', formatarDiferencaMoeda(evolucaoAbsoluta));
+        const sinalPct = evolucaoPercentual >= 0 ? '+' : '-';
+        setTexto('kpi-evolucao-sub', `${sinalPct}${formatarPercentual(Math.abs(evolucaoPercentual), 1)} até TC-${ultima.padraoEfetivo}`);
+    }
+
+    setTexto('kpi-carga-descontos', formatarPercentual(cargaDescontosPct, 1));
+    setTexto('kpi-carga-descontos-sub', `${formatarMoeda(primeira.totalDescontos)} de descontos no ${primeira.ano}º ano`);
+}
+
 export function ocultarColunasZero() {
     const tabela = document.querySelector('#carreira-table-container table');
     if (!tabela) return;
@@ -322,12 +368,13 @@ export function ocultarColunasZero() {
     const numColunas = headers.length;
     const opcaoDecimoTerceiro = document.getElementById('decimoTerceiroSalario')?.value || 'NAO';
     const headerRemuneracaoLiquida = document.getElementById('header-remuneracao-liquida');
-    const indiceColunaSoma = Array.from(headers).findIndex((th) => th.textContent.includes('Soma Rem. Líq.'));
+    const headerSoma = document.getElementById('header-soma-rem-liq');
+    const indiceColunaSoma = headerSoma ? Array.from(headers).indexOf(headerSoma) : -1;
 
     if (headerRemuneracaoLiquida) {
         headerRemuneracaoLiquida.textContent = opcaoDecimoTerceiro !== 'NAO'
-            ? 'Remuneração Líq. do Mês'
-            : 'Remuneração Líquida';
+            ? ROTULOS_VERBAS.remuneracaoLiquidaMes
+            : ROTULOS_VERBAS.remuneracaoLiquida;
     }
 
     for (let colIndex = 0; colIndex < numColunas; colIndex++) {
@@ -400,5 +447,6 @@ export function renderizarSimulacaoCarreira(vigencia) {
         tbody.appendChild(tr);
     });
 
+    atualizarKpisCarreira(linhas, parametros.decimoTerceiroSalario);
     ocultarColunasZero();
 }

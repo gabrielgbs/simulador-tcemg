@@ -6,7 +6,12 @@ import {
 } from '../data/vigencias.mjs';
 import { compararCenarios, limitarNumero } from '../engine/calculo.mjs';
 import { ESTADO_PADRAO_COMPARACAO } from '../state/storage.mjs';
-import { formatarDiferencaComparacao, formatarMoeda } from './formatters.mjs';
+import {
+    formatarDiferencaComparacao,
+    formatarDiferencaLinha,
+    formatarMoeda,
+    ROTULOS_VERBAS
+} from './formatters.mjs';
 
 export const CHAVES_CAMPOS_COMPARACAO = [
     'padraoAtual',
@@ -28,42 +33,66 @@ export const CHAVES_CAMPOS_COMPARACAO = [
     'outrosDescontos'
 ];
 
-const LINHAS_BRUTAS = new Set(['Remuneração Bruta']);
-const LINHAS_LIQUIDAS = new Set(['Remuneração Líquida', '13º Salário (Líq.)', 'Remuneração Líquida + 13º']);
+const SECOES_COMPARACAO = [
+    { id: 'carreira', titulo: 'Carreira', abertaPorPadrao: true },
+    { id: 'previdencia', titulo: 'Previdência', abertaPorPadrao: true },
+    { id: 'adicionais', titulo: 'Adicionais', abertaPorPadrao: false },
+    { id: 'descontos', titulo: 'Descontos', abertaPorPadrao: false }
+];
+
+const estadoSecoesAbertas = {
+    carreira: true,
+    previdencia: true,
+    adicionais: false,
+    descontos: false
+};
+
+const LINHAS_BRUTAS = new Set([ROTULOS_VERBAS.remuneracaoBruta]);
+const LINHAS_LIQUIDAS = new Set([
+    ROTULOS_VERBAS.remuneracaoLiquida,
+    ROTULOS_VERBAS.decimoTerceiro,
+    ROTULOS_VERBAS.remuneracaoLiquidaMaisDecimo
+]);
 const LINHAS_DESCONTO = new Set([
-    'Abate-Teto',
-    'Desc. Previdência',
-    'Desc. Prevcom',
-    'Desc. IRPF',
-    'IRPF Férias',
-    'ASSCONTAS',
-    'AudTCE-MG',
-    'Outros Descontos',
-    'Total de Descontos'
+    ROTULOS_VERBAS.abateTeto,
+    ROTULOS_VERBAS.descPrevidencia,
+    ROTULOS_VERBAS.descPrevcom,
+    ROTULOS_VERBAS.descIRPF,
+    ROTULOS_VERBAS.impostoFerias,
+    ROTULOS_VERBAS.asscontas,
+    ROTULOS_VERBAS.audtce,
+    ROTULOS_VERBAS.outrosDescontos,
+    ROTULOS_VERBAS.totalDescontos
 ]);
 
 function obterDefinicaoCampos(vigencia) {
     const c = vigencia.constantes;
     return [
-        { key: 'padraoAtual', label: 'Padrão base na carreira:', type: 'number', min: c.PADRAO_MINIMO_CARREIRA, max: c.PADRAO_MAXIMO, step: 1, value: c.PADRAO_MINIMO_CARREIRA },
-        { key: 'pontosADE', label: 'Pontos de ADE (0 a 100):', type: 'number', min: 0, max: 100, value: 100 },
-        { key: 'avancoTitulacao', label: 'Avanço por Titulação:', type: 'select', options: OPCOES_TITULACAO },
+        { secao: 'carreira', key: 'padraoAtual', label: 'Padrão base na carreira:', type: 'number', min: c.PADRAO_MINIMO_CARREIRA, max: c.PADRAO_MAXIMO, step: 1, value: c.PADRAO_MINIMO_CARREIRA },
+        { secao: 'carreira', key: 'pontosADE', label: 'Pontos de ADE (0 a 100):', type: 'number', min: 0, max: 100, value: 100 },
+        { secao: 'carreira', key: 'avancoTitulacao', label: 'Avanço por Titulação:', type: 'select', options: OPCOES_TITULACAO },
         {
+            secao: 'carreira',
             key: 'funcaoGratificada',
             label: 'Função / Cargo Comissionado:',
             type: 'select',
             options: Object.keys(vigencia.funcoesGratificadas).map((fg) => ({ value: fg, label: fg }))
         },
-        { key: 'regimePrevidencia', label: 'Regime de Previdência:', type: 'select', options: OPCOES_REGIME_PREVIDENCIA },
-        { key: 'aliquotaPrevcom', label: 'Alíquota Prevcom (%):', type: 'number', step: 0.5, min: 0, max: 15, value: 7.5 },
-        { key: 'incideAdePrev', label: 'ADE incide sobre a previdência?', type: 'checkbox', checked: true },
-        { key: 'incideFuncaoPrev', label: 'Função incide sobre a previdência?', type: 'checkbox', checked: true },
-        { key: 'qtdDependentesIRPF', label: 'Dependentes para IRPF:', type: 'number', min: 0, value: 0 },
-        { key: 'decimoTerceiroSalario', label: '13º Salário:', type: 'select', options: OPCOES_DECIMO_TERCEIRO },
-        { key: 'outrasVerbasIndenizatorias', label: 'Outras verbas indenizatórias (R$):', type: 'number', step: 10, min: 0, value: 0 },
-        { key: 'feriasDias', label: 'Férias:', type: 'select', options: OPCOES_FERIAS },
-        { key: 'associadoAsscontas', label: 'É associado(a) da ASSCONTAS?', type: 'checkbox', checked: false },
+        { secao: 'carreira', key: 'correcaoInflacao', label: 'Projeção Reajuste (%):', type: 'number', step: 0.5, min: 0, value: 0 },
+
+        { secao: 'previdencia', key: 'regimePrevidencia', label: 'Regime de Previdência:', type: 'select', options: OPCOES_REGIME_PREVIDENCIA },
+        { secao: 'previdencia', key: 'aliquotaPrevcom', label: 'Alíquota Prevcom (%):', type: 'number', step: 0.5, min: 0, max: 15, value: 7.5 },
+        { secao: 'previdencia', key: 'incideAdePrev', label: 'ADE incide sobre a previdência?', type: 'checkbox', checked: true },
+        { secao: 'previdencia', key: 'incideFuncaoPrev', label: 'Função incide sobre a previdência?', type: 'checkbox', checked: true },
+
+        { secao: 'adicionais', key: 'qtdDependentesIRPF', label: 'Dependentes para IRPF:', type: 'number', min: 0, value: 0 },
+        { secao: 'adicionais', key: 'decimoTerceiroSalario', label: '13º Salário:', type: 'select', options: OPCOES_DECIMO_TERCEIRO },
+        { secao: 'adicionais', key: 'outrasVerbasIndenizatorias', label: 'Outras verbas indenizatórias (R$):', type: 'number', step: 10, min: 0, value: 0 },
+        { secao: 'adicionais', key: 'feriasDias', label: 'Férias:', type: 'select', options: OPCOES_FERIAS },
+
+        { secao: 'descontos', key: 'associadoAsscontas', label: 'É associado(a) da ASSCONTAS?', type: 'checkbox', checked: false },
         {
+            secao: 'descontos',
             key: 'valorAsscontas',
             label: 'Valor ASSCONTAS (R$):',
             type: 'number',
@@ -72,10 +101,86 @@ function obterDefinicaoCampos(vigencia) {
             value: c.MENSALIDADE_ASSCONTAS.toFixed(2),
             hint: `Valor mínimo: ${formatarMoeda(c.MENSALIDADE_ASSCONTAS)} (varia conforme convênios/serviços).`
         },
-        { key: 'associadoAudtce', label: 'É associado(a) da AudTCE-MG?', type: 'checkbox', checked: false },
-        { key: 'outrosDescontos', label: 'Outros descontos em folha (R$):', type: 'number', step: 10, min: 0, value: 0 },
-        { key: 'correcaoInflacao', label: 'Projeção Reajuste (%):', type: 'number', step: 0.5, min: 0, value: 0 }
+        { secao: 'descontos', key: 'associadoAudtce', label: 'É associado(a) da AudTCE-MG?', type: 'checkbox', checked: false },
+        { secao: 'descontos', key: 'outrosDescontos', label: 'Outros descontos em folha (R$):', type: 'number', step: 10, min: 0, value: 0 }
     ];
+}
+
+function sincronizarVisualSecao(secaoId) {
+    const aberta = Boolean(estadoSecoesAbertas[secaoId]);
+    ['a', 'b'].forEach((codigo) => {
+        const btn = document.getElementById(`comp-${codigo}-sec-btn-${secaoId}`);
+        const corpo = document.getElementById(`comp-${codigo}-sec-body-${secaoId}`);
+        if (btn) {
+            btn.setAttribute('aria-expanded', String(aberta));
+            btn.classList.toggle('is-open', aberta);
+        }
+        if (corpo) {
+            corpo.hidden = !aberta;
+        }
+    });
+    atualizarBotaoTodasSecoes();
+}
+
+function atualizarBotaoTodasSecoes() {
+    const btn = document.getElementById('btnAlternarSecoesComparacao');
+    if (!btn) return;
+    const todasAbertas = SECOES_COMPARACAO.every((s) => estadoSecoesAbertas[s.id]);
+    btn.textContent = todasAbertas ? 'Recolher seções extras' : 'Expandir todas as seções';
+}
+
+export function alternarSecaoComparacao(secaoId) {
+    estadoSecoesAbertas[secaoId] = !estadoSecoesAbertas[secaoId];
+    sincronizarVisualSecao(secaoId);
+}
+
+export function alternarTodasSecoesComparacao() {
+    const todasAbertas = SECOES_COMPARACAO.every((s) => estadoSecoesAbertas[s.id]);
+    SECOES_COMPARACAO.forEach((secao) => {
+        estadoSecoesAbertas[secao.id] = todasAbertas ? secao.abertaPorPadrao : true;
+        sincronizarVisualSecao(secao.id);
+    });
+}
+
+function atualizarResumosSecoesComparacao() {
+    ['a', 'b'].forEach((codigo) => {
+        // Resumo de Adicionais
+        const itensAdicionais = [];
+        const dep = parseInt(document.getElementById(`comp-${codigo}-qtdDependentesIRPF`)?.value, 10) || 0;
+        const decimo = document.getElementById(`comp-${codigo}-decimoTerceiroSalario`)?.value || 'NAO';
+        const ferias = parseInt(document.getElementById(`comp-${codigo}-feriasDias`)?.value, 10) || 0;
+        const outras = parseFloat(document.getElementById(`comp-${codigo}-outrasVerbasIndenizatorias`)?.value) || 0;
+        const creches = obterFilhosCrecheComparacao(codigo).length;
+
+        if (dep > 0) itensAdicionais.push(`${dep} dep.`);
+        if (decimo === 'PRIMEIRA') itensAdicionais.push('13º (1ª)');
+        if (decimo === 'SEGUNDA') itensAdicionais.push('13º (2ª)');
+        if (ferias > 0) itensAdicionais.push(`${ferias}d férias`);
+        if (creches > 0) itensAdicionais.push(`${creches} creche`);
+        if (outras > 0) itensAdicionais.push('outras');
+
+        const badgeAdicionais = document.getElementById(`comp-${codigo}-sec-badge-adicionais`);
+        if (badgeAdicionais) {
+            badgeAdicionais.textContent = itensAdicionais.join(' · ');
+            badgeAdicionais.hidden = itensAdicionais.length === 0;
+        }
+
+        // Resumo de Descontos
+        const itensDescontos = [];
+        const asscontas = Boolean(document.getElementById(`comp-${codigo}-associadoAsscontas`)?.checked);
+        const audtce = Boolean(document.getElementById(`comp-${codigo}-associadoAudtce`)?.checked);
+        const outrosDesc = parseFloat(document.getElementById(`comp-${codigo}-outrosDescontos`)?.value) || 0;
+
+        if (asscontas) itensDescontos.push('ASSCONTAS');
+        if (audtce) itensDescontos.push('AudTCE-MG');
+        if (outrosDesc > 0) itensDescontos.push('outros');
+
+        const badgeDescontos = document.getElementById(`comp-${codigo}-sec-badge-descontos`);
+        if (badgeDescontos) {
+            badgeDescontos.textContent = itensDescontos.join(' · ');
+            badgeDescontos.hidden = itensDescontos.length === 0;
+        }
+    });
 }
 
 export function atualizarIndicadorPadraoEfetivoComparacao(vigencia) {
@@ -138,6 +243,7 @@ export function atualizarEstadoCamposComparacao(vigencia) {
     if (vigencia) {
         atualizarIndicadorPadraoEfetivoComparacao(vigencia);
     }
+    atualizarResumosSecoesComparacao();
 }
 
 export function obterFilhosCrecheComparacao(codigo) {
@@ -155,17 +261,17 @@ export function obterFilhosCrecheComparacao(codigo) {
 }
 
 export function renderizarListaFilhosCrecheComparacao(codigo, filhos = [], onChange) {
-    const container = document.getElementById(`comparacao-coluna-${codigo}`);
-    if (!container) return;
+    const targetSecao = document.getElementById(`comp-${codigo}-sec-body-adicionais`)
+        || document.getElementById(`comparacao-coluna-${codigo}`);
+    if (!targetSecao) return;
 
-    let blocoCreche = container.querySelector('.comparacao-creche-wrap');
+    let blocoCreche = targetSecao.querySelector('.comparacao-creche-wrap');
     if (!blocoCreche) {
         blocoCreche = document.createElement('div');
         blocoCreche.className = 'comparacao-creche-wrap';
-        blocoCreche.style.marginTop = '18px';
 
         const headerWrap = document.createElement('div');
-        headerWrap.style.cssText = 'display:flex; justify-content:flex-end; align-items:center; gap:10px; margin-bottom:10px;';
+        headerWrap.className = 'comparacao-creche-header';
 
         const btnAdicionar = document.createElement('button');
         btnAdicionar.type = 'button';
@@ -175,6 +281,7 @@ export function renderizarListaFilhosCrecheComparacao(codigo, filhos = [], onCha
             const atual = obterFilhosCrecheComparacao(codigo);
             atual.push({ tipo: 'PADRAO', idadeInicial: 0 });
             renderizarListaFilhosCrecheComparacao(codigo, atual, onChange);
+            atualizarResumosSecoesComparacao();
             onChange();
         });
 
@@ -184,7 +291,7 @@ export function renderizarListaFilhosCrecheComparacao(codigo, filhos = [], onCha
         headerWrap.appendChild(btnAdicionar);
         blocoCreche.appendChild(headerWrap);
         blocoCreche.appendChild(lista);
-        container.appendChild(blocoCreche);
+        targetSecao.appendChild(blocoCreche);
     }
 
     const lista = blocoCreche.querySelector('.comparacao-creche-list');
@@ -222,6 +329,7 @@ export function renderizarListaFilhosCrecheComparacao(codigo, filhos = [], onCha
             const atual = obterFilhosCrecheComparacao(codigo);
             atual.splice(index, 1);
             renderizarListaFilhosCrecheComparacao(codigo, atual, onChange);
+            atualizarResumosSecoesComparacao();
             onChange();
         });
 
@@ -260,7 +368,52 @@ export function construirCamposComparacao(vigencia, onChange) {
         if (!container) return;
         container.innerHTML = '';
 
+        const corposSecao = {};
+
+        SECOES_COMPARACAO.forEach((secao) => {
+            const secaoEl = document.createElement('div');
+            secaoEl.className = 'comparison-section';
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.id = `comp-${codigo}-sec-btn-${secao.id}`;
+            btn.className = 'comparison-section-toggle';
+            btn.setAttribute('aria-controls', `comp-${codigo}-sec-body-${secao.id}`);
+            btn.setAttribute('aria-expanded', String(estadoSecoesAbertas[secao.id]));
+            btn.classList.toggle('is-open', estadoSecoesAbertas[secao.id]);
+
+            const titleWrap = document.createElement('span');
+            titleWrap.className = 'comparison-section-title';
+            titleWrap.textContent = secao.titulo;
+
+            const badge = document.createElement('span');
+            badge.id = `comp-${codigo}-sec-badge-${secao.id}`;
+            badge.className = 'comparison-section-badge';
+            badge.hidden = true;
+
+            const chevron = document.createElement('span');
+            chevron.className = 'comparison-section-chevron';
+            chevron.setAttribute('aria-hidden', 'true');
+            chevron.textContent = '▾';
+
+            btn.appendChild(titleWrap);
+            btn.appendChild(badge);
+            btn.appendChild(chevron);
+            btn.addEventListener('click', () => alternarSecaoComparacao(secao.id));
+
+            const corpo = document.createElement('div');
+            corpo.id = `comp-${codigo}-sec-body-${secao.id}`;
+            corpo.className = 'comparison-section-body';
+            corpo.hidden = !estadoSecoesAbertas[secao.id];
+
+            secaoEl.appendChild(btn);
+            secaoEl.appendChild(corpo);
+            container.appendChild(secaoEl);
+            corposSecao[secao.id] = corpo;
+        });
+
         campos.forEach((campo) => {
+            const destino = corposSecao[campo.secao] || container;
             const group = document.createElement('div');
             group.className = 'form-group';
             if (campo.key === 'correcaoInflacao') {
@@ -284,7 +437,7 @@ export function construirCamposComparacao(vigencia, onChange) {
 
                 group.appendChild(label);
                 group.appendChild(input);
-                container.appendChild(group);
+                destino.appendChild(group);
                 return;
             }
 
@@ -342,16 +495,16 @@ export function construirCamposComparacao(vigencia, onChange) {
                 small.textContent = campo.hint;
                 wrapper.appendChild(group);
                 wrapper.appendChild(small);
-                container.appendChild(wrapper);
+                destino.appendChild(wrapper);
             } else {
-                container.appendChild(group);
+                destino.appendChild(group);
             }
 
             if (campo.key === 'avancoTitulacao') {
                 const infoPadrao = document.createElement('div');
                 infoPadrao.id = `comp-${codigo}-padrao-efetivo-info`;
                 infoPadrao.className = 'padrao-efetivo-info';
-                container.appendChild(infoPadrao);
+                destino.appendChild(infoPadrao);
             }
         });
     });
@@ -359,6 +512,7 @@ export function construirCamposComparacao(vigencia, onChange) {
     aplicarCenarioComparacao('a', ESTADO_PADRAO_COMPARACAO.a, onChange);
     aplicarCenarioComparacao('b', ESTADO_PADRAO_COMPARACAO.b, onChange);
     atualizarEstadoCamposComparacao(vigencia);
+    atualizarBotaoTodasSecoes();
 }
 
 export function copiarParametrosComparacao(origem, destino, vigencia, onChange) {
@@ -375,8 +529,8 @@ export function copiarParametrosComparacao(origem, destino, vigencia, onChange) 
         }
     });
 
-    atualizarEstadoCamposComparacao(vigencia);
     renderizarListaFilhosCrecheComparacao(destino, obterFilhosCrecheComparacao(origem), onChange);
+    atualizarEstadoCamposComparacao(vigencia);
     onChange();
 }
 
@@ -400,9 +554,9 @@ export function trocarParametrosComparacao(vigencia, onChange) {
         }
     });
 
-    atualizarEstadoCamposComparacao(vigencia);
     renderizarListaFilhosCrecheComparacao('a', filhosB, onChange);
     renderizarListaFilhosCrecheComparacao('b', filhosA, onChange);
+    atualizarEstadoCamposComparacao(vigencia);
     onChange();
 }
 
@@ -455,27 +609,27 @@ export function renderizarComparacao(vigencia) {
     if (elDiferenca) elDiferenca.textContent = textoDiferenca;
 
     const linhas = [
-        ['Vencimento Base', cenarioA.vencimentoBase, cenarioB.vencimentoBase],
-        ['ADE', cenarioA.valorADE, cenarioB.valorADE],
-        ['Função Gratificada', cenarioA.valorFG, cenarioB.valorFG],
-        ['Férias', cenarioA.valorFerias, cenarioB.valorFerias],
-        ['Auxílio Creche', cenarioA.valorAuxCreche, cenarioB.valorAuxCreche],
-        ['Auxílio Alimentação', cenarioA.auxAlimentacao, cenarioB.auxAlimentacao],
-        ['Auxílio Saúde', cenarioA.auxSaude, cenarioB.auxSaude],
-        ['Outras Verbas', cenarioA.outrasVerbasIndenizatorias, cenarioB.outrasVerbasIndenizatorias],
-        ['Remuneração Bruta', cenarioA.remuneracaoBruta, cenarioB.remuneracaoBruta],
-        ['Abate-Teto', cenarioA.abateTeto, cenarioB.abateTeto],
-        ['Desc. Previdência', cenarioA.descPrevidencia, cenarioB.descPrevidencia],
-        ['Desc. Prevcom', cenarioA.descPrevcom, cenarioB.descPrevcom],
-        ['Desc. IRPF', cenarioA.descIRPF, cenarioB.descIRPF],
-        ['IRPF Férias', cenarioA.impostoFerias, cenarioB.impostoFerias],
-        ['ASSCONTAS', cenarioA.descAsscontas, cenarioB.descAsscontas],
-        ['AudTCE-MG', cenarioA.descAudtce, cenarioB.descAudtce],
-        ['Outros Descontos', cenarioA.descOutros, cenarioB.descOutros],
-        ['Total de Descontos', cenarioA.totalDescontos, cenarioB.totalDescontos],
-        ['Remuneração Líquida', cenarioA.remuneracaoLiquida, cenarioB.remuneracaoLiquida],
-        ['13º Salário (Líq.)', cenarioA.valorDecimo, cenarioB.valorDecimo],
-        ['Remuneração Líquida + 13º', totalA, totalB]
+        [ROTULOS_VERBAS.vencimentoBase, cenarioA.vencimentoBase, cenarioB.vencimentoBase],
+        [ROTULOS_VERBAS.ade, cenarioA.valorADE, cenarioB.valorADE],
+        [ROTULOS_VERBAS.funcaoGratificada, cenarioA.valorFG, cenarioB.valorFG],
+        [ROTULOS_VERBAS.ferias, cenarioA.valorFerias, cenarioB.valorFerias],
+        [ROTULOS_VERBAS.auxCreche, cenarioA.valorAuxCreche, cenarioB.valorAuxCreche],
+        [ROTULOS_VERBAS.auxAlimentacao, cenarioA.auxAlimentacao, cenarioB.auxAlimentacao],
+        [ROTULOS_VERBAS.auxSaude, cenarioA.auxSaude, cenarioB.auxSaude],
+        [ROTULOS_VERBAS.outrasVerbas, cenarioA.outrasVerbasIndenizatorias, cenarioB.outrasVerbasIndenizatorias],
+        [ROTULOS_VERBAS.remuneracaoBruta, cenarioA.remuneracaoBruta, cenarioB.remuneracaoBruta],
+        [ROTULOS_VERBAS.abateTeto, cenarioA.abateTeto, cenarioB.abateTeto],
+        [ROTULOS_VERBAS.descPrevidencia, cenarioA.descPrevidencia, cenarioB.descPrevidencia],
+        [ROTULOS_VERBAS.descPrevcom, cenarioA.descPrevcom, cenarioB.descPrevcom],
+        [ROTULOS_VERBAS.descIRPF, cenarioA.descIRPF, cenarioB.descIRPF],
+        [ROTULOS_VERBAS.impostoFerias, cenarioA.impostoFerias, cenarioB.impostoFerias],
+        [ROTULOS_VERBAS.asscontas, cenarioA.descAsscontas, cenarioB.descAsscontas],
+        [ROTULOS_VERBAS.audtce, cenarioA.descAudtce, cenarioB.descAudtce],
+        [ROTULOS_VERBAS.outrosDescontos, cenarioA.descOutros, cenarioB.descOutros],
+        [ROTULOS_VERBAS.totalDescontos, cenarioA.totalDescontos, cenarioB.totalDescontos],
+        [ROTULOS_VERBAS.remuneracaoLiquida, cenarioA.remuneracaoLiquida, cenarioB.remuneracaoLiquida],
+        [ROTULOS_VERBAS.decimoTerceiro, cenarioA.valorDecimo, cenarioB.valorDecimo],
+        [ROTULOS_VERBAS.remuneracaoLiquidaMaisDecimo, totalA, totalB]
     ];
 
     const tbody = document.getElementById('comparacao-tabela-corpo');
@@ -484,7 +638,7 @@ export function renderizarComparacao(vigencia) {
 
     linhas.forEach(([label, valorA, valorB]) => {
         const semDecimoNosDoisCenarios =
-            label === 'Remuneração Líquida + 13º' &&
+            label === ROTULOS_VERBAS.remuneracaoLiquidaMaisDecimo &&
             cenarioA.valorDecimo === 0 &&
             cenarioB.valorDecimo === 0;
         if (semDecimoNosDoisCenarios) return;
@@ -497,19 +651,32 @@ export function renderizarComparacao(vigencia) {
             tr.classList.add('diff-row');
         }
 
+        const ehDesconto = LINHAS_DESCONTO.has(label);
         let classeLinha = '';
         if (LINHAS_BRUTAS.has(label)) {
             classeLinha = 'comp-bruta';
         } else if (LINHAS_LIQUIDAS.has(label)) {
             classeLinha = 'comp-liquido';
-        } else if (LINHAS_DESCONTO.has(label)) {
+        } else if (ehDesconto) {
             classeLinha = 'comp-desconto';
         }
+
+        const diffInfo = formatarDiferencaLinha(valorA, valorB);
+        let classeDiff = 'comp-diff-neutro';
+        if (diffInfo.sinal !== 0) {
+            const favoravel = ehDesconto ? diffInfo.sinal < 0 : diffInfo.sinal > 0;
+            classeDiff = favoravel ? 'comp-diff-positivo' : 'comp-diff-negativo';
+        }
+
+        const textoDiffHtml = diffInfo.textoPercentual
+            ? `${diffInfo.textoValor} <span class="comp-diff-pct">${diffInfo.textoPercentual}</span>`
+            : diffInfo.textoValor;
 
         tr.innerHTML = `
             <td class="${classeLinha}">${label}</td>
             <td class="${classeLinha}">${formatarMoeda(valorA)}</td>
             <td class="${classeLinha}">${formatarMoeda(valorB)}</td>
+            <td class="${classeLinha} comp-diff-col ${classeDiff}">${textoDiffHtml}</td>
         `;
         tbody.appendChild(tr);
     });
@@ -518,7 +685,7 @@ export function renderizarComparacao(vigencia) {
     linhaResumo.classList.add('total-row');
     linhaResumo.innerHTML = `
         <td>Diferença entre Cenários</td>
-        <td colspan="2">${textoDiferenca}</td>
+        <td colspan="3">${textoDiferenca}</td>
     `;
     tbody.appendChild(linhaResumo);
 

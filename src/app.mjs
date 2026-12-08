@@ -16,6 +16,7 @@ import {
     renderizarSimulacaoCarreira
 } from './ui/carreiraView.mjs';
 import {
+    alternarTodasSecoesComparacao,
     aplicarCenarioComparacao,
     atualizarEstadoCamposComparacao,
     coletarParametrosComparacao,
@@ -44,16 +45,20 @@ function persistirTudo(modoForcado) {
 
 function atualizarModoVisual(modoAtual) {
     document.querySelectorAll('.mode-btn').forEach((botao) => {
-        botao.classList.toggle('active', botao.dataset.modo === modoAtual);
+        const ativo = botao.dataset.modo === modoAtual;
+        botao.classList.toggle('active', ativo);
+        botao.setAttribute('aria-pressed', String(ativo));
     });
 
     const emCarreira = modoAtual === 'carreira';
     const panelCarreira = document.getElementById('panel-carreira');
+    const kpisCarreira = document.getElementById('carreira-kpis');
     const tableCarreira = document.getElementById('carreira-table-container');
     const panelComparacao = document.getElementById('panel-comparacao');
     const resultsComparacao = document.getElementById('comparacao-results');
 
     if (panelCarreira) panelCarreira.style.display = emCarreira ? 'block' : 'none';
+    if (kpisCarreira) kpisCarreira.style.display = emCarreira ? 'grid' : 'none';
     if (tableCarreira) tableCarreira.style.display = emCarreira ? 'block' : 'none';
     if (panelComparacao) panelComparacao.classList.toggle('active', !emCarreira);
     if (resultsComparacao) resultsComparacao.classList.toggle('active', !emCarreira);
@@ -116,10 +121,27 @@ function vincularEventos() {
         });
     });
 
-    document.querySelectorAll('#panel-carreira .tab-btn').forEach((btn) => {
+    const abas = Array.from(document.querySelectorAll('#panel-carreira .tab-btn'));
+    abas.forEach((btn, idx) => {
         btn.addEventListener('click', () => {
             if (btn.dataset.tab) {
                 alternarAbaCarreira(btn.dataset.tab, btn);
+            }
+        });
+        btn.addEventListener('keydown', (event) => {
+            let alvoIdx = null;
+            if (event.key === 'ArrowRight') alvoIdx = (idx + 1) % abas.length;
+            else if (event.key === 'ArrowLeft') alvoIdx = (idx - 1 + abas.length) % abas.length;
+            else if (event.key === 'Home') alvoIdx = 0;
+            else if (event.key === 'End') alvoIdx = abas.length - 1;
+
+            if (alvoIdx !== null) {
+                event.preventDefault();
+                const alvo = abas[alvoIdx];
+                if (alvo.dataset.tab) {
+                    alternarAbaCarreira(alvo.dataset.tab, alvo);
+                    alvo.focus();
+                }
             }
         });
     });
@@ -160,6 +182,9 @@ function vincularEventos() {
     });
     document.getElementById('btnCopiarBParaA')?.addEventListener('click', () => {
         copiarParametrosComparacao('b', 'a', vigencia, aoAlterarComparacao);
+    });
+    document.getElementById('btnAlternarSecoesComparacao')?.addEventListener('click', () => {
+        alternarTodasSecoesComparacao();
     });
 
     const btnImportarA = document.getElementById('btnImportarCarreiraA');

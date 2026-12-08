@@ -22,16 +22,16 @@ test('UX: ASSCONTAS editável com valor mínimo e atualização em tempo real se
   await page.locator('#avancoTitulacao').selectOption('1');
   await page.locator('#funcaoGratificada').selectOption('FG-3');
 
-  await page.getByRole('button', { name: 'Previdência' }).click();
+  await page.getByRole('tab', { name: 'Previdência' }).click();
   await page.locator('#regimePrevidencia').selectOption('NOVO_PREVCOM');
   await page.locator('#aliquotaPrevcom').fill('7.5');
   await page.locator('#incideFuncaoPrev').uncheck();
 
-  await page.getByRole('button', { name: 'Adicionais' }).click();
+  await page.getByRole('tab', { name: 'Adicionais' }).click();
   await page.locator('#qtdDependentesIRPF').fill('1');
   await page.getByRole('button', { name: 'Adicionar Auxílio-Creche' }).click();
 
-  await page.getByRole('button', { name: 'Descontos' }).click();
+  await page.getByRole('tab', { name: 'Descontos' }).click();
   await expect(page.locator('#valorAsscontas')).toBeDisabled();
   await expect(page.locator('#valorAsscontas')).toHaveValue('32.46');
 
@@ -61,16 +61,16 @@ test('UX: Padrão efetivo resultante e botão Trazer da Carreira nos cenários A
   await page.locator('#avancoTitulacao').selectOption('1');
   await page.locator('#funcaoGratificada').selectOption('FG-3');
 
-  await page.getByRole('button', { name: 'Previdência' }).click();
+  await page.getByRole('tab', { name: 'Previdência' }).click();
   await page.locator('#regimePrevidencia').selectOption('NOVO_PREVCOM');
   await page.locator('#aliquotaPrevcom').fill('7.5');
   await page.locator('#incideFuncaoPrev').uncheck();
 
-  await page.getByRole('button', { name: 'Adicionais' }).click();
+  await page.getByRole('tab', { name: 'Adicionais' }).click();
   await page.locator('#qtdDependentesIRPF').fill('1');
   await page.getByRole('button', { name: 'Adicionar Auxílio-Creche' }).click();
 
-  await page.getByRole('button', { name: 'Descontos' }).click();
+  await page.getByRole('tab', { name: 'Descontos' }).click();
   await page.locator('#associadoAsscontas').check();
   await page.locator('#valorAsscontas').fill('124.46');
 

@@ -28,13 +28,13 @@ test('Contracheque 2026/06: 7º ano + Mestrado (TC-73), FG-3, NOVO_PREVCOM 7,5%,
   await page.locator('#funcaoGratificada').selectOption('FG-3');
   await page.locator('#correcaoInflacao').fill('0');
 
-  await page.getByRole('button', { name: 'Previdência' }).click();
+  await page.getByRole('tab', { name: 'Previdência' }).click();
   await page.locator('#regimePrevidencia').selectOption('NOVO_PREVCOM');
   await page.locator('#aliquotaPrevcom').fill('7.5');
   await expect(page.locator('#incideAdePrev')).toBeChecked();
   await page.locator('#incideFuncaoPrev').uncheck();
 
-  await page.getByRole('button', { name: 'Adicionais' }).click();
+  await page.getByRole('tab', { name: 'Adicionais' }).click();
   await page.locator('#qtdDependentesIRPF').fill('1');
   await page.locator('#decimoTerceiroSalario').selectOption('NAO');
   await page.locator('#outrasVerbasIndenizatorias').fill('0');
@@ -43,7 +43,7 @@ test('Contracheque 2026/06: 7º ano + Mestrado (TC-73), FG-3, NOVO_PREVCOM 7,5%,
   await page.locator('#filho1Tipo').selectOption('PADRAO');
   await page.locator('#filho1Idade').fill('0');
 
-  await page.getByRole('button', { name: 'Descontos' }).click();
+  await page.getByRole('tab', { name: 'Descontos' }).click();
   await page.locator('#associadoAsscontas').check();
   await page.locator('#associadoAudtce').uncheck();
   await page.locator('#outrosDescontos').fill('92');
@@ -84,18 +84,18 @@ test('Contracheque 2026/09 (sem Dif. Vencimento): 3º ano (TC-63), 100 ADE, FG-4
   await page.locator('#funcaoGratificada').selectOption('FG-4');
   await page.locator('#correcaoInflacao').fill('0');
 
-  await page.getByRole('button', { name: 'Previdência' }).click();
+  await page.getByRole('tab', { name: 'Previdência' }).click();
   await page.locator('#regimePrevidencia').selectOption('ANTIGO_RPPS');
   await page.locator('#incideAdePrev').uncheck();
   await page.locator('#incideFuncaoPrev').uncheck();
 
-  await page.getByRole('button', { name: 'Adicionais' }).click();
+  await page.getByRole('tab', { name: 'Adicionais' }).click();
   await page.locator('#qtdDependentesIRPF').fill('0');
   await page.locator('#decimoTerceiroSalario').selectOption('NAO');
   await page.locator('#outrasVerbasIndenizatorias').fill('0');
   await page.locator('#feriasDias').selectOption('10');
 
-  await page.getByRole('button', { name: 'Descontos' }).click();
+  await page.getByRole('tab', { name: 'Descontos' }).click();
   await page.locator('#associadoAsscontas').check();
   await page.locator('#associadoAudtce').check();
   await page.locator('#outrosDescontos').fill('1552.06');
@@ -135,15 +135,15 @@ test('Contracheque 2026/11: 1º ano + Mestrado (TC-60), sem ADE no 1º ano, sem 
   await page.locator('#funcaoGratificada').selectOption('Nenhuma');
   await page.locator('#correcaoInflacao').fill('0');
 
-  await page.getByRole('button', { name: 'Previdência' }).click();
+  await page.getByRole('tab', { name: 'Previdência' }).click();
   await page.locator('#regimePrevidencia').selectOption('ANTIGO_RPPS');
 
-  await page.getByRole('button', { name: 'Adicionais' }).click();
+  await page.getByRole('tab', { name: 'Adicionais' }).click();
   await page.locator('#qtdDependentesIRPF').fill('0');
   await page.locator('#decimoTerceiroSalario').selectOption('NAO');
   await page.locator('#feriasDias').selectOption('0');
 
-  await page.getByRole('button', { name: 'Descontos' }).click();
+  await page.getByRole('tab', { name: 'Descontos' }).click();
   await page.locator('#associadoAsscontas').uncheck();
   await page.locator('#associadoAudtce').uncheck();
   await page.locator('#outrosDescontos').fill('0');

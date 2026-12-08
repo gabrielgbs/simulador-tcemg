@@ -13,6 +13,7 @@ import {
     compararCenarios,
     converterCarreiraParaCenarioComparacao
 } from '../../src/engine/calculo.mjs';
+import { formatarDiferencaLinha } from '../../src/ui/formatters.mjs';
 
 function assertCentavos(actual, expected, rotulo, toleranciaCentavos = 1) {
     const actualCents = Math.round(actual * 100);
@@ -447,4 +448,19 @@ test('converterCarreiraParaCenarioComparacao espelha exatamente a 1ª linha da c
     assert.equal(cenarioImportado.filhosCreche.length, 2, 'Filho de 7 anos (fora da idade máxima) não deve entrar');
     assert.equal(cenarioImportado.valorAsscontas, 124.46);
     assertCentavos(resultadoImportado.remuneracaoLiquida, linhaCarreira.remuneracaoLiquida, 'Líquido importado bate com 1ª linha da Carreira', 0);
+});
+
+test('formatarDiferencaLinha calcula diferença monetária e variação percentual corretamente', () => {
+    const ganho = formatarDiferencaLinha(1000, 1250);
+    assert.equal(ganho.sinal, 1);
+    assert.ok(ganho.textoValor.startsWith('+'));
+    assert.equal(ganho.textoPercentual, '(+25,0%)');
+
+    const novo = formatarDiferencaLinha(0, 500);
+    assert.equal(novo.sinal, 1);
+    assert.equal(novo.textoPercentual, '(novo)');
+
+    const empate = formatarDiferencaLinha(1000, 1000.004);
+    assert.equal(empate.sinal, 0);
+    assert.equal(empate.textoValor, '—');
 });
