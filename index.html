@@ -5,827 +5,815 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Simulador de Carreira - Auditor de Controle Externo (TCE-MG)</title>
     <style>
-        :root {
-            --primary-color: #2f5496;
-            --secondary-color: #4472c4;
-            --bg-light: #f8f9fa;
-            --border-color: #d9d9d9;
-            --card-bg: #ffffff;
-            --input-bg: #dce6f1;
-            --output-bg: #e2efda;
-            --text-color: #333333;
-            --text-muted: #666666;
-            --blue-highlight: #004085;
-            --blue-highlight-bg: #e8f4f8;
-            --table-row-even: #f9fbfd;
-            --table-border: #d9d9d9;
-            --color-liquido-text: #1e4620;
-            --disabled-bg: #e0e0e0;
-            --disabled-color: #888888;
-            --table-row-hover: #eaf1fb;
-            --color-desconto-text: #b02a37;
-        }
-
-        /* Variáveis do Tema Escuro */
-        [data-theme="dark"] {
-            --primary-color: #5c8ae6;
-            --secondary-color: #7097d1;
-            --bg-light: #121214;
-            --border-color: #32363e;
-            --card-bg: #1e1e24;
-            --input-bg: #2a2e39;
-            --output-bg: #1c3822;
-            --text-color: #e1e4ea;
-            --text-muted: #9aa0a6;
-            --blue-highlight: #8ab4f8;
-            --blue-highlight-bg: #18283e;
-            --table-row-even: #191b20;
-            --table-border: #2c3038;
-            --color-liquido-text: #69db7c;
-            --disabled-bg: #2d3039;
-            --disabled-color: #6c7280;
-            --table-row-hover: #262c38;
-            --color-desconto-text: #ff8787;
-        }
-
-        [data-theme="dark"] .alerta-projecao {
-            background: #3a2f12;
-            border-left-color: #ffc857;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 20px;
-            background-color: var(--bg-light);
-            color: var(--text-color);
-            transition: background-color 0.2s ease, color 0.2s ease;
-        }
-
-        /* Cabeçalho Superior e Alternador de Tema */
-        .header-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 15px;
-            margin-bottom: 10px;
-        }
-
-        h1 {
-            color: var(--primary-color);
-            margin: 0 0 5px 0;
-        }
-
-        .subtitle {
-            font-size: 0.9em;
-            color: var(--text-muted);
-            margin-bottom: 20px;
-        }
-
-        .theme-toggle-btn {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            color: var(--text-color);
-            padding: 8px;
-            border-radius: 50%;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 38px;
-            height: 38px;
-            box-sizing: border-box;
-            transition: border-color 0.2s, background-color 0.2s, color 0.2s;
-        }
-
-        .theme-toggle-btn:hover {
-            border-color: var(--primary-color);
-            color: var(--primary-color);
-        }
-
-        .theme-svg-icon {
-            width: 20px;
-            height: 20px;
-            display: none;
-        }
-
-        /* Exibe apenas o ícone correspondente ao tema atual */
-        [data-theme="dark"] #iconSun {
-            display: block;
-        }
-
-        [data-theme="light"] #iconMoon {
-            display: block;
-        }
-
-        /* Cartões e Contêineres */
-        .card {
-            background: var(--card-bg);
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            border: 1px solid var(--border-color);
-            margin-bottom: 25px;
-        }
-
-        .card h3 {
-            margin-top: 0;
-            padding-bottom: 8px;
-            border-bottom: 2px solid var(--primary-color);
-            color: var(--primary-color);
-        }
-
-        /* Abas de Navegação */
-        .mode-toggle {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            padding: 5px;
-            border: 1px solid var(--border-color);
-            border-radius: 999px;
-            background: var(--bg-light);
-            margin: 0;
-            width: fit-content;
-            height: 38px;
-            box-sizing: border-box;
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.15);
-        }
-
-        .mode-btn {
-            border: none;
-            background: transparent;
-            color: var(--text-muted);
-            font-weight: 700;
-            border-radius: 999px;
-            padding: 0 16px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            height: 100%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .mode-btn.active {
-            background: var(--primary-color);
-            color: #fff;
-            box-shadow: 0 2px 8px rgba(47,84,150,0.2);
-        }
-
-        .tabs-header {
-            display: flex;
-            border-bottom: 2px solid var(--border-color);
-            margin-bottom: 20px;
-            gap: 5px;
-            overflow-x: auto;
-            white-space: nowrap;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        .tab-btn {
-            background: none;
-            border: none;
-            outline: none;
-            padding: 10px 16px;
-            cursor: pointer;
-            font-size: 0.95em;
-            font-weight: 600;
-            color: var(--text-muted);
-            border-bottom: 3px solid transparent;
-            transition: all 0.2s ease;
-            white-space: nowrap;
-            flex-shrink: 0;
-            width: auto;
-        }
-
-        .tab-btn:hover {
-            color: var(--primary-color);
-            background-color: var(--input-bg);
-            border-radius: 4px 4px 0 0;
-        }
-
-        .tab-btn.active {
-            color: var(--primary-color);
-            border-bottom-color: var(--primary-color);
-        }
-
-        .tab-panel {
-            display: none;
-        }
-
-        .tab-panel.active {
-            display: block;
-        }
-
-        .alerta-projecao {
-            display: none;
-            margin-top: 10px;
-            padding: 12px;
-            border-left: 4px solid #f0ad4e;
-            background: #fff8e6;
-            border-radius: 6px;
-            font-size: 0.9em;
-            line-height: 1.4;
-        }
-
-
-        /* Formulários e Entradas */
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 15px 25px;
-        }
-
-        .form-group {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .form-group-checkbox {
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-            gap: 10px;
-            cursor: pointer;
-        }
-
-        .form-group-checkbox label {
-            order: 2;
-            cursor: pointer;
-            font-weight: 500;
-        }
-
-        .form-group-checkbox input[type="checkbox"] {
-            order: 1;
-            margin: 0;
-            width: 18px;
-            height: 18px;
-            cursor: pointer;
-            flex-shrink: 0;
-        }
-
-        .form-group.campo-desabilitado {
-            opacity: 0.65;
-        }
-
-        .form-group.campo-desabilitado label {
-            color: var(--text-muted);
-        }
-
-        .form-group-destaque {
-            background: linear-gradient(135deg, rgba(81, 133, 255, 0.09), rgba(102, 187, 106, 0.08));
-            border: 1px solid rgba(81, 133, 255, 0.35);
-            border-radius: 8px;
-            padding: 8px 10px;
-            box-shadow: 0 0 0 1px rgba(81, 133, 255, 0.08), 0 4px 12px rgba(81, 133, 255, 0.08);
-        }
-
-        .form-group-destaque label {
-            color: var(--primary-color);
-            font-weight: 700;
-        }
-
-        .form-group-destaque input,
-        .form-group-destaque select {
-            border-color: rgba(81, 133, 255, 0.55);
-            box-shadow: inset 0 0 0 1px rgba(81, 133, 255, 0.08);
-        }
-
-        .filho-creche-item {
-            display: grid;
-            grid-template-columns: auto minmax(0, 1fr);
-            align-items: center;
-            gap: 10px 16px;
-            grid-column: 1 / -1;
-            border-top: 1px solid var(--border-color);
-            padding-top: 10px;
-        }
-
-        .filho-creche-label {
-            min-width: 0;
-            font-weight: 600;
-            font-size: 0.92em;
-            white-space: nowrap;
-        }
-
-        .filho-creche-controls {
-            display: flex;
-            gap: 10px;
-            flex: 1;
-            align-items: center;
-            justify-content: flex-start;
-            flex-wrap: wrap;
-        }
-
-        @media (max-width: 700px) {
-            .filho-creche-item {
-                grid-template-columns: 1fr;
-                gap: 8px;
-            }
-
-            .filho-creche-label {
-                white-space: normal;
-            }
-
-            .filho-creche-controls {
-                width: 100%;
-                display: grid;
-                grid-template-columns: minmax(0, 1fr) auto;
-                gap: 8px 10px;
-                justify-content: stretch;
-            }
-
-            .filho-creche-controls select {
-                grid-column: 1 / -1;
-            }
-
-            .filho-creche-controls label {
-                grid-column: 1 / -1;
-                margin-top: 2px;
-            }
-
-            .filho-creche-controls input {
-                grid-column: 1;
-                width: 100%;
-            }
-
-            .filho-creche-controls .btn-remover-creche {
-                grid-column: 2;
-                justify-self: end;
-            }
-        }
-
-        .btn-adicionar-creche {
-            padding: 8px 14px;
-            border: 1px solid var(--primary-color);
-            background: var(--primary-color);
-            color: #fff;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 600;
-        }
-
-        .btn-remover-creche {
-            padding: 6px 10px;
-            border: 1px solid var(--border-color);
-            background: transparent;
-            color: var(--text-color);
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 600;
-        }
-
-        label {
-            font-weight: 600;
-            font-size: 0.92em;
-        }
-
-        input, select {
-            padding: 6px 10px;
-            border-radius: 4px;
-            border: 1px solid var(--border-color);
-            font-size: 0.92em;
-            background-color: var(--input-bg);
-            color: var(--text-color);
-            width: 100%;
-            max-width: 200px;
-            box-sizing: border-box;
-        }
-
-        input:disabled, select:disabled {
-            background-color: var(--disabled-bg) !important;
-            color: var(--disabled-color);
-            cursor: not-allowed;
-            opacity: 0.6;
-            border-color: var(--border-color);
-        }
-
-        /* Tabela de Resultados */
-        .table-container {
-            overflow-x: auto;
-            background: var(--card-bg);
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            border: 1px solid var(--border-color);
-            margin-bottom: 25px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.85em;
-            text-align: right;
-        }
-
-        th {
-            background-color: var(--primary-color);
-            color: #ffffff;
-            padding: 10px 6px;
-            font-weight: 600;
-            text-align: center;
-        }
-
-        td {
-            padding: 8px 6px;
-            border-bottom: 1px solid var(--table-border);
-        }
-
-        tr:nth-child(even) {
-            background-color: var(--table-row-even);
-        }
-
-        tbody tr {
-            transition: background-color 0.15s ease;
-        }
-
-        tbody tr:hover {
-            background-color: var(--table-row-hover) !important;
-        }
-
-        tbody tr:hover td.col-liquido,
-        tbody tr:hover td.col-decimo {
-            filter: brightness(0.96);
-        }
-
-        [data-theme="dark"] tbody tr:hover td.col-liquido,
-        [data-theme="dark"] tbody tr:hover td.col-decimo {
-            filter: brightness(1.15);
-        }
-
-        .col-destaque {
-            font-weight: bold;
-        }
-
-        .col-bruta,
-        .valor-corrigido {
-            color: var(--blue-highlight) !important;
-            font-weight: bold;
-            background-color: var(--blue-highlight-bg) !important;
-        }
-
-        .col-liquido,
-        .col-decimo {
-            background-color: var(--output-bg) !important;
-            font-weight: bold;
-            color: var(--color-liquido-text) !important;
-        }
-
-        .col-desconto {
-            color: var(--color-desconto-text) !important;
-            /*font-weight: 600;*/
-        }
-
-        /* Constantes Legais */
-        .constantes-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 10px 20px;
-            font-size: 0.9em;
-        }
-
-        .constante-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 4px 0;
-            border-bottom: 1px dashed var(--border-color);
-        }
-
-        .text-center { text-align: center; }
-        .text-left { text-align: left; }
-
-        .comparison-panel {
-            display: none;
-            gap: 20px;
-        }
-
-        .comparison-panel.active {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .comparison-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            justify-content: center;
-            align-items: center;
-            grid-column: 1 / -1;
-            justify-self: center;
-            align-self: start;
-            margin: 0 auto 18px;
-            max-width: 760px;
-            width: 100%;
-        }
-
-        .comparison-action-btn {
-            border: 1px solid var(--primary-color);
-            background: var(--card-bg);
-            color: var(--primary-color);
-            border-radius: 999px;
-            padding: 8px 16px;
-            font-size: 0.9em;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            line-height: 1.2;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .comparison-action-btn:hover {
-            background: var(--primary-color);
-            color: #fff;
-        }
-
-        .comparison-column {
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            background: var(--card-bg);
-            padding: 15px;
-        }
-
-        .comparison-column h4 {
-            margin: 0 0 15px;
-            color: var(--primary-color);
-            border-bottom: 2px solid var(--primary-color);
-            padding-bottom: 8px;
-        }
-
-        .comparison-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 12px;
-        }
-
-        .comparison-results {
-            display: none;
-            margin-top: 25px;
-        }
-
-        .comparison-results.active {
-            display: block;
-        }
-
-        .comparison-summary {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 10px;
-            margin-top: 15px;
-        }
-
-        .comparison-result-box {
-            background: var(--bg-light);
-            border: 1px solid var(--border-color);
-            border-top: 4px solid var(--primary-color);
-            border-radius: 8px;
-            padding: 14px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-        }
-
-        .comparison-result-box.destaque-diferenca {
-            background: var(--output-bg);
-            border-color: rgba(35, 120, 70, 0.45);
-            border-top: 4px solid var(--color-liquido-text);
-        }
-
-        .comparison-result-box .label {
-            display: block;
-            font-size: 0.8em;
-            color: var(--text-muted);
-            margin-bottom: 6px;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-        }
-
-        .comparison-result-box .value {
-            font-size: 1.2em;
-            font-weight: 700;
-            color: var(--primary-color);
-        }
-
-        .comparison-result-box.destaque-diferenca .value {
-            color: var(--color-liquido-text);
-        }
-
-        .comparison-table {
-            margin-top: 12px;
-            border-collapse: collapse;
-            width: 100%;
-            table-layout: fixed;
-        }
-
-        .comparison-table tbody tr {
-            transition: background-color 0.15s ease;
-        }
-
-        .comparison-table tbody tr:hover {
-            background-color: var(--table-row-hover) !important;
-        }
-
-        .comparison-table tbody tr:nth-child(even) {
-            background-color: var(--table-row-even);
-        }
-
-        .comparison-table th {
-            padding: 10px 6px;
-            text-align: center;
-        }
-
-        .comparison-table td {
-            padding: 8px 6px;
-            border-bottom: 1px solid var(--table-border);
-        }
-
-        .comparison-table th {
-            background-color: var(--primary-color);
-            color: #ffffff;
-            font-weight: 600;
-            text-align: center;
-            padding: 10px 6px;
-        }
-
-        .comparison-table th:first-child {
-            width: 42%;
-            text-align: center;
-        }
-
-        .comparison-table td:first-child {
-            width: 42%;
-            text-align: right;
-        }
-
-        .comparison-table th:nth-child(2),
-        .comparison-table th:nth-child(3) {
-            width: 29%;
-            text-align: center;
-        }
-        .comparison-table td:nth-child(2),
-        .comparison-table td:nth-child(3) {
-            width: 29%;
-            text-align: right;
-        }
-
-        .comparison-table tr.total-row td {
-            font-weight: 700;
-            background: var(--output-bg);
-        }
-
-        .comparison-table tr.diff-row td {
-            font-weight: 700;
-        }
-
-        .comp-bruta {
-            color: var(--blue-highlight);
-            font-weight: bold;
-            background-color: var(--blue-highlight-bg);
-        }
-
-        .comp-liquido {
-            background-color: var(--output-bg);
-            color: var(--color-liquido-text);
-            font-weight: bold;
-        }
-
-        .comp-desconto {
-            color: var(--color-desconto-text);
-        }
-
-        .comparison-table tbody tr:hover td.comp-liquido,
-        .comparison-table tbody tr:hover td.comp-bruta,
-        .comparison-table tbody tr:hover td.comp-decimo {
-            filter: brightness(0.96);
-        }
-
-        .comparison-table thead th:first-child {
-            border-top-left-radius: 8px;
-        }
-
-        .comparison-table thead th:last-child {
-            border-top-right-radius: 8px;
-        }
-
-        [data-theme="dark"] .comparison-table tbody tr:hover td.comp-liquido,
-        [data-theme="dark"] .comparison-table tbody tr:hover td.comp-bruta,
-        [data-theme="dark"] .comparison-table tbody tr:hover td.comp-decimo {
-            filter: brightness(1.15);
-        }
-
-        .comp-bruta {
-            color: var(--blue-highlight);
-            font-weight: bold;
-            background-color: var(--blue-highlight-bg);
-        }
-
-        .comp-liquido {
-            background-color: var(--output-bg);
-            color: var(--color-liquido-text);
-            font-weight: bold;
-        }
-
-        .comp-desconto {
-            color: var(--color-desconto-text);
-            font-weight: 600;
-        }
-
-        .comparison-table tbody tr:hover td.comp-liquido,
-        .comparison-table tbody tr:hover td.comp-decimo {
-            filter: brightness(0.96);
-        }
-
-        .comparison-table thead th:first-child {
-            border-top-left-radius: 8px;
-        }
-
-        .comparison-table thead th:last-child {
-            border-top-right-radius: 8px;
-        }
-
-        [data-theme="dark"] .comparison-table tbody tr:hover td.comp-liquido,
-        [data-theme="dark"] .comparison-table tbody tr:hover td.comp-decimo {
-            filter: brightness(1.15);
-        }
-
-        /* Responsividade para Dispositivos Móveis */
-        @media (max-width: 600px) {
-            body {
-                margin: 10px;
-            }
-
-            .header-top {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 12px;
-            }
-
-            .theme-toggle-btn {
-                align-self: flex-end;
-            }
-
-            .card {
-                padding: 15px;
-            }
-
-            .form-grid {
-                grid-template-columns: 1fr;
-                gap: 12px;
-            }
-
-            .form-group {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 6px;
-            }
-
-            .form-group label {
-                width: 100%;
-            }
-
-            .form-group input, 
-            .form-group select {
-                max-width: 100%;
-                width: 100%;
-            }
-
-            .form-group-checkbox {
-                flex-direction: row;
-                justify-content: space-between;
-                align-items: center;
-            }
-
-            .form-group-checkbox input[type="checkbox"] {
-                width: 22px;
-                height: 22px;
-            }
-
-            .comparison-panel.active {
-                grid-template-columns: 1fr;
-                grid-template-areas:
-                    "cenario-a"
-                    "acoes"
-                    "cenario-b";
-            }
-
-            .comparison-panel > .comparison-column:first-child {
-                grid-area: cenario-a;
-            }
-
-            .comparison-panel > .comparison-column:nth-child(2) {
-                grid-area: cenario-b;
-            }
-
-            .comparison-panel > .comparison-actions {
-                grid-area: acoes;
-            }
-
-            .comparison-summary {
-                grid-template-columns: 1fr;
-            }
-        }
+:root {
+    --primary-color: #2f5496;
+    --secondary-color: #4472c4;
+    --bg-light: #f8f9fa;
+    --border-color: #d9d9d9;
+    --card-bg: #ffffff;
+    --input-bg: #dce6f1;
+    --output-bg: #e2efda;
+    --text-color: #333333;
+    --text-muted: #666666;
+    --blue-highlight: #004085;
+    --blue-highlight-bg: #e8f4f8;
+    --table-row-even: #f9fbfd;
+    --table-border: #d9d9d9;
+    --color-liquido-text: #1e4620;
+    --disabled-bg: #e0e0e0;
+    --disabled-color: #888888;
+    --table-row-hover: #eaf1fb;
+    --color-desconto-text: #b02a37;
+}
+
+/* Variáveis do Tema Escuro */
+[data-theme="dark"] {
+    --primary-color: #5c8ae6;
+    --secondary-color: #7097d1;
+    --bg-light: #121214;
+    --border-color: #32363e;
+    --card-bg: #1e1e24;
+    --input-bg: #2a2e39;
+    --output-bg: #1c3822;
+    --text-color: #e1e4ea;
+    --text-muted: #9aa0a6;
+    --blue-highlight: #8ab4f8;
+    --blue-highlight-bg: #18283e;
+    --table-row-even: #191b20;
+    --table-border: #2c3038;
+    --color-liquido-text: #69db7c;
+    --disabled-bg: #2d3039;
+    --disabled-color: #6c7280;
+    --table-row-hover: #262c38;
+    --color-desconto-text: #ff8787;
+}
+
+[data-theme="dark"] .alerta-projecao {
+    background: #3a2f12;
+    border-left-color: #ffc857;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 20px;
+    background-color: var(--bg-light);
+    color: var(--text-color);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Cabeçalho Superior e Alternador de Tema */
+.header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 10px;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+h1 {
+    color: var(--primary-color);
+    margin: 0 0 5px 0;
+}
+
+.subtitle {
+    font-size: 0.9em;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+}
+
+.subtitle a {
+    color: var(--primary-color);
+    text-decoration: underline;
+}
+
+.theme-toggle-btn {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    padding: 8px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    box-sizing: border-box;
+    transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+}
+
+.theme-toggle-btn:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+.theme-svg-icon {
+    width: 20px;
+    height: 20px;
+    display: none;
+}
+
+[data-theme="dark"] #iconSun {
+    display: block;
+}
+
+[data-theme="light"] #iconMoon {
+    display: block;
+}
+
+/* Cartões e Contêineres */
+.card {
+    background: var(--card-bg);
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    border: 1px solid var(--border-color);
+    margin-bottom: 25px;
+}
+
+.card h3 {
+    margin-top: 0;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--primary-color);
+    color: var(--primary-color);
+}
+
+/* Abas de Navegação e Seletor de Modo */
+.mode-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 5px;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: var(--bg-light);
+    margin: 0;
+    width: fit-content;
+    height: 38px;
+    box-sizing: border-box;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 0 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    height: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mode-btn.active {
+    background: var(--primary-color);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(47, 84, 150, 0.2);
+}
+
+.tabs-header {
+    display: flex;
+    border-bottom: 2px solid var(--border-color);
+    margin-bottom: 20px;
+    gap: 5px;
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+}
+
+.tab-btn {
+    background: none;
+    border: none;
+    outline: none;
+    padding: 10px 16px;
+    cursor: pointer;
+    font-size: 0.95em;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+    width: auto;
+}
+
+.tab-btn:hover {
+    color: var(--primary-color);
+    background-color: var(--input-bg);
+    border-radius: 4px 4px 0 0;
+}
+
+.tab-btn.active {
+    color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
+}
+
+.tab-panel {
+    display: none;
+}
+
+.tab-panel.active {
+    display: block;
+}
+
+.alerta-projecao {
+    display: none;
+    margin-top: 10px;
+    padding: 12px;
+    border-left: 4px solid #f0ad4e;
+    background: #fff8e6;
+    border-radius: 6px;
+    font-size: 0.9em;
+    line-height: 1.4;
+}
+
+/* Formulários e Entradas */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 15px 25px;
+}
+
+.form-group {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.form-group-checkbox {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.form-group-checkbox label {
+    order: 2;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.form-group-checkbox input[type="checkbox"] {
+    order: 1;
+    margin: 0;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.form-group.campo-desabilitado {
+    opacity: 0.65;
+}
+
+.form-group.campo-desabilitado label {
+    color: var(--text-muted);
+}
+
+.form-group-destaque {
+    background: linear-gradient(135deg, rgba(81, 133, 255, 0.09), rgba(102, 187, 106, 0.08));
+    border: 1px solid rgba(81, 133, 255, 0.35);
+    border-radius: 8px;
+    padding: 8px 10px;
+    box-shadow: 0 0 0 1px rgba(81, 133, 255, 0.08), 0 4px 12px rgba(81, 133, 255, 0.08);
+}
+
+.form-group-destaque label {
+    color: var(--primary-color);
+    font-weight: 700;
+}
+
+.form-group-destaque input,
+.form-group-destaque select {
+    border-color: rgba(81, 133, 255, 0.55);
+    box-shadow: inset 0 0 0 1px rgba(81, 133, 255, 0.08);
+}
+
+.filho-creche-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 10px 16px;
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--border-color);
+    padding-top: 10px;
+}
+
+.filho-creche-label {
+    min-width: 0;
+    font-weight: 600;
+    font-size: 0.92em;
+    white-space: nowrap;
+}
+
+.filho-creche-controls {
+    display: flex;
+    gap: 10px;
+    flex: 1;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 700px) {
+    .filho-creche-item {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .filho-creche-label {
+        white-space: normal;
+    }
+
+    .filho-creche-controls {
+        width: 100%;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px 10px;
+        justify-content: stretch;
+    }
+
+    .filho-creche-controls select,
+    .filho-creche-controls label {
+        grid-column: 1 / -1;
+    }
+
+    .filho-creche-controls label {
+        margin-top: 2px;
+    }
+
+    .filho-creche-controls input {
+        grid-column: 1;
+        width: 100%;
+    }
+
+    .filho-creche-controls .btn-remover-creche {
+        grid-column: 2;
+        justify-self: end;
+    }
+}
+
+.btn-adicionar-creche {
+    padding: 8px 14px;
+    border: 1px solid var(--primary-color);
+    background: var(--primary-color);
+    color: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-remover-creche {
+    padding: 6px 10px;
+    border: 1px solid var(--border-color);
+    background: transparent;
+    color: var(--text-color);
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+label {
+    font-weight: 600;
+    font-size: 0.92em;
+}
+
+input,
+select {
+    padding: 6px 10px;
+    border-radius: 4px;
+    border: 1px solid var(--border-color);
+    font-size: 0.92em;
+    background-color: var(--input-bg);
+    color: var(--text-color);
+    width: 100%;
+    max-width: 200px;
+    box-sizing: border-box;
+}
+
+input:disabled,
+select:disabled {
+    background-color: var(--disabled-bg) !important;
+    color: var(--disabled-color);
+    cursor: not-allowed;
+    opacity: 0.6;
+    border-color: var(--border-color);
+}
+
+/* Tabela de Resultados */
+.table-container {
+    overflow-x: auto;
+    background: var(--card-bg);
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    border: 1px solid var(--border-color);
+    margin-bottom: 25px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85em;
+    text-align: right;
+}
+
+th {
+    background-color: var(--primary-color);
+    color: #ffffff;
+    padding: 10px 6px;
+    font-weight: 600;
+    text-align: center;
+}
+
+td {
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--table-border);
+}
+
+tr:nth-child(even) {
+    background-color: var(--table-row-even);
+}
+
+tbody tr {
+    transition: background-color 0.15s ease;
+}
+
+tbody tr:hover {
+    background-color: var(--table-row-hover) !important;
+}
+
+tbody tr:hover td.col-liquido,
+tbody tr:hover td.col-decimo {
+    filter: brightness(0.96);
+}
+
+[data-theme="dark"] tbody tr:hover td.col-liquido,
+[data-theme="dark"] tbody tr:hover td.col-decimo {
+    filter: brightness(1.15);
+}
+
+.col-destaque {
+    font-weight: bold;
+}
+
+.col-bruta,
+.valor-corrigido {
+    color: var(--blue-highlight) !important;
+    font-weight: bold;
+    background-color: var(--blue-highlight-bg) !important;
+}
+
+.col-liquido,
+.col-decimo {
+    background-color: var(--output-bg) !important;
+    font-weight: bold;
+    color: var(--color-liquido-text) !important;
+}
+
+.col-desconto {
+    color: var(--color-desconto-text) !important;
+}
+
+/* Constantes Legais */
+.constantes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 10px 20px;
+    font-size: 0.9em;
+}
+
+.constante-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    border-bottom: 1px dashed var(--border-color);
+}
+
+.text-center { text-align: center; }
+.text-left { text-align: left; }
+
+/* Modo Comparação */
+.comparison-panel {
+    display: none;
+    gap: 20px;
+}
+
+.comparison-panel.active {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.comparison-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    grid-column: 1 / -1;
+    justify-self: center;
+    align-self: start;
+    margin: 0 auto 18px;
+    max-width: 760px;
+    width: 100%;
+}
+
+.comparison-action-btn {
+    border: 1px solid var(--primary-color);
+    background: var(--card-bg);
+    color: var(--primary-color);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-size: 0.9em;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    line-height: 1.2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.comparison-action-btn:hover {
+    background: var(--primary-color);
+    color: #fff;
+}
+
+.comparison-column {
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--card-bg);
+    padding: 15px;
+}
+
+.comparison-column h4 {
+    margin: 0 0 15px;
+    color: var(--primary-color);
+    border-bottom: 2px solid var(--primary-color);
+    padding-bottom: 8px;
+}
+
+.comparison-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+.comparison-results {
+    display: none;
+    margin-top: 25px;
+}
+
+.comparison-results.active {
+    display: block;
+}
+
+.comparison-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.comparison-result-box {
+    background: var(--bg-light);
+    border: 1px solid var(--border-color);
+    border-top: 4px solid var(--primary-color);
+    border-radius: 8px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.comparison-result-box.destaque-diferenca {
+    background: var(--output-bg);
+    border-color: rgba(35, 120, 70, 0.45);
+    border-top: 4px solid var(--color-liquido-text);
+}
+
+.comparison-result-box .label {
+    display: block;
+    font-size: 0.8em;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.comparison-result-box .value {
+    font-size: 1.2em;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+.comparison-result-box.destaque-diferenca .value {
+    color: var(--color-liquido-text);
+}
+
+.comparison-table {
+    margin-top: 12px;
+    border-collapse: collapse;
+    width: 100%;
+    table-layout: fixed;
+}
+
+.comparison-table tbody tr {
+    transition: background-color 0.15s ease;
+}
+
+.comparison-table tbody tr:hover {
+    background-color: var(--table-row-hover) !important;
+}
+
+.comparison-table tbody tr:nth-child(even) {
+    background-color: var(--table-row-even);
+}
+
+.comparison-table th {
+    background-color: var(--primary-color);
+    color: #ffffff;
+    font-weight: 600;
+    text-align: center;
+    padding: 10px 6px;
+}
+
+.comparison-table td {
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--table-border);
+}
+
+.comparison-table th:first-child {
+    width: 42%;
+    text-align: center;
+}
+
+.comparison-table td:first-child {
+    width: 42%;
+    text-align: right;
+}
+
+.comparison-table th:nth-child(2),
+.comparison-table th:nth-child(3) {
+    width: 29%;
+    text-align: center;
+}
+
+.comparison-table td:nth-child(2),
+.comparison-table td:nth-child(3) {
+    width: 29%;
+    text-align: right;
+}
+
+.comparison-table tr.total-row td {
+    font-weight: 700;
+    background: var(--output-bg);
+}
+
+.comparison-table tr.diff-row td {
+    font-weight: 700;
+}
+
+.comp-bruta {
+    color: var(--blue-highlight);
+    font-weight: bold;
+    background-color: var(--blue-highlight-bg);
+}
+
+.comp-liquido {
+    background-color: var(--output-bg);
+    color: var(--color-liquido-text);
+    font-weight: bold;
+}
+
+.comp-desconto {
+    color: var(--color-desconto-text);
+    font-weight: 600;
+}
+
+.comparison-table tbody tr:hover td.comp-liquido,
+.comparison-table tbody tr:hover td.comp-bruta,
+.comparison-table tbody tr:hover td.comp-decimo {
+    filter: brightness(0.96);
+}
+
+.comparison-table thead th:first-child {
+    border-top-left-radius: 8px;
+}
+
+.comparison-table thead th:last-child {
+    border-top-right-radius: 8px;
+}
+
+[data-theme="dark"] .comparison-table tbody tr:hover td.comp-liquido,
+[data-theme="dark"] .comparison-table tbody tr:hover td.comp-bruta,
+[data-theme="dark"] .comparison-table tbody tr:hover td.comp-decimo {
+    filter: brightness(1.15);
+}
+
+.site-footer {
+    text-align: center;
+    margin-top: 30px;
+    margin-bottom: 15px;
+    font-size: 0.85em;
+    color: var(--text-muted);
+}
+
+.site-footer a {
+    color: var(--primary-color);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* Responsividade para Dispositivos Móveis */
+@media (max-width: 600px) {
+    body {
+        margin: 10px;
+    }
+
+    .header-top {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .theme-toggle-btn {
+        align-self: flex-end;
+    }
+
+    .card {
+        padding: 15px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .form-group {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .form-group label {
+        width: 100%;
+    }
+
+    .form-group input,
+    .form-group select {
+        max-width: 100%;
+        width: 100%;
+    }
+
+    .form-group-checkbox {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .form-group-checkbox input[type="checkbox"] {
+        width: 22px;
+        height: 22px;
+    }
+
+    .comparison-panel.active {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "cenario-a"
+            "acoes"
+            "cenario-b";
+    }
+
+    .comparison-panel > .comparison-column:first-child {
+        grid-area: cenario-a;
+    }
+
+    .comparison-panel > .comparison-column:nth-child(2) {
+        grid-area: cenario-b;
+    }
+
+    .comparison-panel > .comparison-actions {
+        grid-area: acoes;
+    }
+
+    .comparison-summary {
+        grid-template-columns: 1fr;
+    }
+}
     </style>
 </head>
 <body>
@@ -833,22 +821,21 @@
         <div>
             <h1>Simulador de Carreira - Auditor de Controle Externo (TCE-MG)</h1>
             <div class="subtitle">
-                Base de Cálculo: Lei Estadual nº 25.808/2026 · 
-                <a href="https://www.tce.mg.gov.br/IMG/PrestaContas/Transparencia/2026/tabela-de-vencimentos-01012026.pdf" 
-                   target="_blank" 
-                   rel="noopener noreferrer" 
-                   style="color: var(--primary-color); text-decoration: underline;">
+                <span id="subtitulo-vigencia">Base de Cálculo: Lei Estadual nº 25.808/2026 · </span>
+                <a id="link-tabela-oficial"
+                   href="https://www.tce.mg.gov.br/IMG/PrestaContas/Transparencia/2026/tabela-de-vencimentos-01012026.pdf"
+                   target="_blank"
+                   rel="noopener noreferrer">
                     Tabela de Vencimentos Oficial (PDF)
                 </a>
             </div>
         </div>
-        <div style="display:flex; align-items:center; gap:8px; margin-left:auto;">
+        <div class="header-actions">
             <div class="mode-toggle" aria-label="Modo do simulador">
-                <button type="button" class="mode-btn active" data-modo="carreira" onclick="alternarModo('carreira')">Carreira</button>
-                <button type="button" class="mode-btn" data-modo="comparacao" onclick="alternarModo('comparacao')">Comparação</button>
+                <button type="button" class="mode-btn active" data-modo="carreira">Carreira</button>
+                <button type="button" class="mode-btn" data-modo="comparacao">Comparação</button>
             </div>
-            <button id="themeToggleBtn" class="theme-toggle-btn" type="button" onclick="alternarTemaManual()" title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro">
-                <!-- Ícone de Sol (ativo quando tema for dark, indicando ação para ir ao claro) -->
+            <button id="themeToggleBtn" class="theme-toggle-btn" type="button" title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro">
                 <svg id="iconSun" class="theme-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="5"></circle>
                     <line x1="12" y1="1" x2="12" y2="3"></line>
@@ -860,7 +847,6 @@
                     <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
                     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
                 </svg>
-                <!-- Ícone de Lua (ativo quando tema for light, indicando ação para ir ao escuro) -->
                 <svg id="iconMoon" class="theme-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                 </svg>
@@ -868,14 +854,13 @@
         </div>
     </div>
 
-    <!-- Painel de Parâmetros -->
     <!-- Painel de Parâmetros em Abas -->
     <div id="panel-carreira" class="card">
         <div class="tabs-header">
-            <button type="button" class="tab-btn active" onclick="alternarAba(event, 'tab-carreira')">Carreira</button>
-            <button type="button" class="tab-btn" onclick="alternarAba(event, 'tab-previdencia')">Previdência</button>
-            <button type="button" class="tab-btn" onclick="alternarAba(event, 'tab-adicionais')">Adicionais</button>
-            <button type="button" class="tab-btn" onclick="alternarAba(event, 'tab-descontos')">Descontos</button>
+            <button type="button" class="tab-btn active" data-tab="tab-carreira">Carreira</button>
+            <button type="button" class="tab-btn" data-tab="tab-previdencia">Previdência</button>
+            <button type="button" class="tab-btn" data-tab="tab-adicionais">Adicionais</button>
+            <button type="button" class="tab-btn" data-tab="tab-descontos">Descontos</button>
         </div>
 
         <!-- Aba 1: Carreira -->
@@ -883,15 +868,15 @@
             <div class="form-grid">
                 <div class="form-group">
                     <label for="anoInicial">Ano Atual na Carreira:</label>
-                    <select id="anoInicial" onchange="calcularSimulacao()"></select>
+                    <select id="anoInicial"></select>
                 </div>
                 <div class="form-group">
                     <label for="pontosADE">Pontos de ADE (0 a 100):</label>
-                    <input type="number" id="pontosADE" value="100" min="0" max="100" onchange="calcularSimulacao()">
+                    <input type="number" id="pontosADE" value="100" min="0" max="100">
                 </div>
                 <div class="form-group">
                     <label for="avancoTitulacao">Avanço por Titulação:</label>
-                    <select id="avancoTitulacao" onchange="calcularSimulacao()">
+                    <select id="avancoTitulacao">
                         <option value="0">Nenhuma (0 padrões)</option>
                         <option value="1">Mestrado (+1 padrão)</option>
                         <option value="2">Doutorado (+2 padrões)</option>
@@ -900,23 +885,17 @@
                 </div>
                 <div class="form-group">
                     <label for="funcaoGratificada">Função / Cargo Comissionado:</label>
-                    <select id="funcaoGratificada" onchange="calcularSimulacao()"></select>
+                    <select id="funcaoGratificada"></select>
                 </div>
                 <div class="form-group form-group-destaque">
                     <label for="correcaoInflacao">Projeção Reajuste (%):</label>
-                    <input type="number" id="correcaoInflacao" value="0.0" step="0.5" min="0" onchange="calcularSimulacao()">
+                    <input type="number" id="correcaoInflacao" value="0.0" step="0.5" min="0">
                 </div>
                 <div class="form-group">
-                    <label for="modoReajuste">
-                        Aplicação do reajuste:
-                    </label>
-                    <select id="modoReajuste" onchange="atualizarAvisoReajuste(); calcularSimulacao()">
-                        <option value="UNICO">
-                            Reajuste único
-                        </option>
-                        <option value="COMPOSTO">
-                            Reajuste anual acumulado
-                        </option>
+                    <label for="modoReajuste">Aplicação do reajuste:</label>
+                    <select id="modoReajuste">
+                        <option value="UNICO">Reajuste único</option>
+                        <option value="COMPOSTO">Reajuste anual acumulado</option>
                     </select>
                 </div>
             </div>
@@ -931,7 +910,7 @@
             <div class="form-grid">
                 <div class="form-group">
                     <label for="regimePrevidencia">Regime de Previdência:</label>
-                    <select id="regimePrevidencia" onchange="atualizarCamposFilhos(); calcularSimulacao()">
+                    <select id="regimePrevidencia">
                         <option value="NOVO_PREVCOM">Novo com Prevcom-MG</option>
                         <option value="NOVO_SEM_PREVCOM">Novo sem Prevcom-MG</option>
                         <option value="ANTIGO_RPPS">Antigo RPPS (Integral 16%)</option>
@@ -939,15 +918,15 @@
                 </div>
                 <div class="form-group">
                     <label for="aliquotaPrevcom">Alíquota Prevcom (%):</label>
-                    <input type="number" id="aliquotaPrevcom" value="7.5" step="0.5" min="0" max="15" onchange="calcularSimulacao()">
+                    <input type="number" id="aliquotaPrevcom" value="7.5" step="0.5" min="0" max="15">
                 </div>
                 <div class="form-group form-group-checkbox">
                     <label for="incideAdePrev">ADE incide sobre a previdência?</label>
-                    <input type="checkbox" id="incideAdePrev" checked onchange="calcularSimulacao()">
+                    <input type="checkbox" id="incideAdePrev" checked>
                 </div>
                 <div class="form-group form-group-checkbox">
                     <label for="incideFuncaoPrev">Função incide sobre a previdência?</label>
-                    <input type="checkbox" id="incideFuncaoPrev" checked onchange="calcularSimulacao()">
+                    <input type="checkbox" id="incideFuncaoPrev" checked>
                 </div>
             </div>
         </div>
@@ -957,11 +936,11 @@
             <div class="form-grid">
                 <div class="form-group">
                     <label for="qtdDependentesIRPF">Dependentes para IRPF:</label>
-                    <input type="number" id="qtdDependentesIRPF" value="0" min="0" onchange="calcularSimulacao()">
+                    <input type="number" id="qtdDependentesIRPF" value="0" min="0">
                 </div>
                 <div class="form-group">
                     <label for="decimoTerceiroSalario">13º Salário:</label>
-                    <select id="decimoTerceiroSalario" onchange="calcularSimulacao()">
+                    <select id="decimoTerceiroSalario">
                         <option value="NAO">Não</option>
                         <option value="PRIMEIRA">1ª Parcela</option>
                         <option value="SEGUNDA">2ª Parcela</option>
@@ -969,11 +948,11 @@
                 </div>
                 <div class="form-group">
                     <label for="outrasVerbasIndenizatorias">Outras verbas indenizatórias (R$):</label>
-                    <input type="number" id="outrasVerbasIndenizatorias" value="0.00" step="10" min="0" onchange="calcularSimulacao()">
+                    <input type="number" id="outrasVerbasIndenizatorias" value="0.00" step="10" min="0">
                 </div>
                 <div class="form-group">
                     <label for="feriasDias">Férias:</label>
-                    <select id="feriasDias" onchange="calcularSimulacao()">
+                    <select id="feriasDias">
                         <option value="0">Não</option>
                         <option value="5">5 dias</option>
                         <option value="10">10 dias</option>
@@ -985,10 +964,9 @@
                         <option value="25">25 dias</option>
                     </select>
                 </div>
-                <div id="listaFilhosCreche" class="form-grid" style="grid-column: 1 / -1; margin-top: 0;">
-                </div>
+                <div id="listaFilhosCreche" class="form-grid" style="grid-column: 1 / -1; margin-top: 0;"></div>
                 <div class="form-group" style="grid-column: 1 / -1; justify-content: flex-end; gap: 12px; margin-top: 0;">
-                    <button type="button" class="btn-adicionar-creche" onclick="adicionarFilhoCreche()">Adicionar Auxílio-Creche</button>
+                    <button id="btnAdicionarCrecheCarreira" type="button" class="btn-adicionar-creche">Adicionar Auxílio-Creche</button>
                 </div>
             </div>
         </div>
@@ -998,15 +976,15 @@
             <div class="form-grid">
                 <div class="form-group form-group-checkbox">
                     <label for="associadoAsscontas">É associado(a) da ASSCONTAS?</label>
-                    <input type="checkbox" id="associadoAsscontas" onchange="calcularSimulacao()">
+                    <input type="checkbox" id="associadoAsscontas">
                 </div>
                 <div class="form-group form-group-checkbox">
                     <label for="associadoAudtce">É associado(a) da AudTCE-MG?</label>
-                    <input type="checkbox" id="associadoAudtce" onchange="calcularSimulacao()">
+                    <input type="checkbox" id="associadoAudtce">
                 </div>
                 <div class="form-group">
                     <label for="outrosDescontos">Outros descontos em folha (R$):</label>
-                    <input type="number" id="outrosDescontos" value="0.00" step="10" min="0" onchange="calcularSimulacao()">
+                    <input type="number" id="outrosDescontos" value="0.00" step="10" min="0">
                 </div>
             </div>
         </div>
@@ -1022,9 +1000,9 @@
             <div class="comparison-grid" id="comparacao-coluna-b"></div>
         </div>
         <div class="comparison-actions">
-            <button type="button" class="comparison-action-btn" onclick="copiarParametrosComparacao('a', 'b')">Copiar A → B</button>
-            <button type="button" class="comparison-action-btn" onclick="trocarParametrosComparacao()">Trocar A ↔ B</button>
-            <button type="button" class="comparison-action-btn" onclick="copiarParametrosComparacao('b', 'a')">Copiar B → A</button>            
+            <button id="btnCopiarAParaB" type="button" class="comparison-action-btn">Copiar A → B</button>
+            <button id="btnTrocarAB" type="button" class="comparison-action-btn">Trocar A ↔ B</button>
+            <button id="btnCopiarBParaA" type="button" class="comparison-action-btn">Copiar B → A</button>
         </div>
     </div>
 
@@ -1076,7 +1054,7 @@
             <div class="comparison-result-box">
                 <span class="label">Salário líquido - Cenário B</span>
                 <span id="comparacao-liquido-b" class="value">R$ 0,00</span>
-            </div>            
+            </div>
         </div>
         <table class="comparison-table">
             <thead>
@@ -1092,7 +1070,7 @@
 
     <!-- Constantes Legais no Rodapé -->
     <div class="card">
-        <h3>Constantes Utilizadas (Lei 25.808/2026)</h3>
+        <h3 id="titulo-constantes">Constantes Utilizadas (Lei 25.808/2026)</h3>
         <div class="constantes-grid">
             <div class="constante-item"><span>Teto Constitucional:</span><strong id="c_tetoConstitucional"></strong></div>
             <div class="constante-item"><span>Valor do Ponto de ADE (NS):</span><strong id="c_pontoADE"></strong></div>
@@ -1109,60 +1087,31 @@
             <div class="constante-item"><span>Mensalidade AudTCE-MG:</span><strong id="c_audtce"></strong></div>
         </div>
     </div>
+
+    <footer class="site-footer">
+        <p>
+            Este simulador é um projeto independente para fins informativos e não constitui uma ferramenta oficial do TCE-MG. Os cálculos podem conter imprecisões e não substituem os demonstrativos oficiais de pagamento.
+        </p>
+        <p>
+            Gostou da ferramenta ou quer sugerir melhorias?
+            <a href="https://github.com/gabrielgbs/simulador-tcemg" target="_blank" rel="noopener noreferrer">
+                Acompanhe e contribua com o projeto no GitHub 🚀
+            </a>
+        </p>
+    </footer>
+
     <script>
-        const CHAVE_STORAGE = "simulador_tcemg_estado_v6";
-        const CHAVE_STORAGE_TEMA = "simulador_tcemg_tema";
-        const CHAVE_STORAGE_MODO = "simulador_tcemg_modo";
-        const CHAVE_STORAGE_COMPARACAO = "simulador_tcemg_comparacao";
-
-        // Aplica o tema imediatamente antes de renderizar a página
-        function aplicarTemaInicial() {
-            const salvo = localStorage.getItem(CHAVE_STORAGE_TEMA);
-            if (salvo === "dark" || salvo === "light") {
-                document.documentElement.setAttribute('data-theme', salvo);
-            } else {
-                // Sincroniza com a preferência do dispositivo
-                const prefereEscuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                document.documentElement.setAttribute('data-theme', prefereEscuro ? 'dark' : 'light');
-            }
-        }
-        aplicarTemaInicial();
-
-        // Ouve mudanças automáticas no sistema caso o usuário não tenha forçado uma escolha manual
-        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
-            if (!localStorage.getItem(CHAVE_STORAGE_TEMA)) {
-                document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
-                atualizarBotaoTema();
-            }
-        });
-
-        function atualizarBotaoTema() {
-            const temaAtual = document.documentElement.getAttribute('data-theme');
-            const btn = document.getElementById('themeToggleBtn');
-            if (btn) {
-                btn.title = (temaAtual === 'dark') ? 'Mudar para modo claro' : 'Mudar para modo escuro';
-                btn.setAttribute('aria-label', btn.title);
-            }
-        }
-
-        function alternarTemaManual() {
-            const temaAtual = document.documentElement.getAttribute('data-theme');
-            const novoTema = (temaAtual === 'dark') ? 'light' : 'dark';
-            
-            document.documentElement.setAttribute('data-theme', novoTema);
-            localStorage.setItem(CHAVE_STORAGE_TEMA, novoTema);
-            atualizarBotaoTema();
-        }
-
-        function atualizarAvisoReajuste() {
-            const modo = document.getElementById('modoReajuste').value;
-            const alerta = document.getElementById('alertaReajusteComposto');
-
-            alerta.style.display =
-                modo === 'COMPOSTO' ? 'block' : 'none';
-        }
-
-        const CONSTANTES = {
+'use strict';
+(() => {
+// === src/data/vigencias.mjs ===
+const VIGENCIAS = {
+    '2026': {
+        id: '2026',
+        rotulo: 'Lei Estadual nº 25.808/2026',
+        rotuloCurto: 'Lei 25.808/2026',
+        urlTabelaOficial: 'https://www.tce.mg.gov.br/IMG/PrestaContas/Transparencia/2026/tabela-de-vencimentos-01012026.pdf',
+        constantes: {
+            PADRAO_MINIMO_CARREIRA: 59,
             PADRAO_MAXIMO: 94,
             VALOR_PONTO_ADE_NS: 76.16,
             AUXILIO_ALIMENTACAO: 2968.00,
@@ -1170,6 +1119,7 @@
             AUXILIO_CRECHE_PADRAO: 1200.00,
             AUXILIO_CRECHE_ESPECIAL: 1800.00,
             IDADE_MAXIMA_CRECHE: 6,
+            DIAS_UTEIS_BASE_FERIAS: 22,
             DEDUCAO_DEPENDENTE_IRPF: 189.59,
             TETO_RGPS: 8475.55,
             DESCONTO_RPPS_INSS_TETO: 1108.77,
@@ -1180,9 +1130,8 @@
             MENSALIDADE_ASSCONTAS: 32.46,
             DESCONTO_AUDTCE_MG: 75.00,
             TETO_CONSTITUCIONAL: 46366.19
-        };
-
-        const TABELA_VENCIMENTOS = {
+        },
+        tabelaVencimentos: {
             50: 10265.97, 51: 10614.99, 52: 10975.98, 53: 11349.13, 54: 11735.04,
             55: 12134.12, 56: 12546.77, 57: 12973.37, 58: 13414.53, 59: 13870.65,
             60: 14342.32, 61: 14829.95, 62: 15334.14, 63: 15855.48, 64: 16394.56,
@@ -1192,1267 +1141,1636 @@
             80: 27612.86, 81: 28165.11, 82: 28728.33, 83: 29302.92, 84: 29889.07,
             85: 30486.79, 86: 31096.48, 87: 31718.33, 88: 32352.75, 89: 32999.74,
             90: 33659.68, 91: 34332.79, 92: 35019.47, 93: 35719.90, 94: 36434.29
+        },
+        funcoesGratificadas: {
+            'Nenhuma': 0.00,
+            'FG-1': 14812.50,
+            'FG-2': 13465.91,
+            'FG-3': 12119.32,
+            'FG-4': 7877.56,
+            'FG-5': 6435.63,
+            'FG-6': 6435.63,
+            'FG-7': 3366.47,
+            'FGP-1': 12119.32,
+            'FGP-2': 6732.96,
+            'FGP-3': 4713.06,
+            'FGP-4': 3366.47,
+            'FGP-5': 2019.88,
+            'AADM-0': 16037.24,
+            'AADM-1': 9907.99,
+            'AADM-2': 7077.12,
+            'AADM-3': 4953.99,
+            'AADM-4': 3538.56,
+            'AADM-5': 1415.40,
+            'Procurador-Geral (Opção 65%)': 21559.37,
+            'Subprocurador-Geral (Opção 65%)': 19599.43,
+            'Consultor-Geral do Tribunal de Contas (Opção 65%)': 19599.43,
+            'Assessor (Opção 65%)': 19599.43,
+            'Chefe de Gabinete (Opção 65%)': 19599.43,
+            'Diretor (Opção 65%)': 19599.43,
+            'Supervisor (Opção 65%)': 14641.06,
+            'Assessor de Transporte e SI (Opção 65%)': 3538.56
+        },
+        padroesBaseCarreira: [
+            { ano: 1, padraoBase: 59 },
+            { ano: 2, padraoBase: 60 },
+            { ano: 3, padraoBase: 63 },
+            { ano: 4, padraoBase: 64 },
+            { ano: 5, padraoBase: 68 },
+            { ano: 6, padraoBase: 69 },
+            { ano: 7, padraoBase: 72 },
+            { ano: 8, padraoBase: 73 },
+            { ano: 9, padraoBase: 76 },
+            { ano: 10, padraoBase: 77 },
+            { ano: 11, padraoBase: 82 },
+            { ano: 12, padraoBase: 83 },
+            { ano: 13, padraoBase: 86 },
+            { ano: 14, padraoBase: 87 },
+            { ano: 15, padraoBase: 90 },
+            { ano: 16, padraoBase: 91 },
+            { ano: 17, padraoBase: 94 }
+        ]
+    }
+    // Para adicionar uma nova vigência (ex: '2027'), basta registrar uma nova entrada aqui
+    // usando criarVigenciaDerivada(VIGENCIAS['2026'], { id: '2027', ... }) e atualizar VIGENCIA_ATUAL_ID.
+};
+
+const VIGENCIA_ATUAL_ID = '2026';
+const VIGENCIA_ATUAL = VIGENCIAS[VIGENCIA_ATUAL_ID];
+
+function aplicarReajusteMapa(mapa, percentual) {
+    const fator = 1 + (percentual / 100);
+    return Object.fromEntries(
+        Object.entries(mapa).map(([chave, valor]) => [
+            chave,
+            Math.round(valor * fator * 100) / 100
+        ])
+    );
+}
+
+/**
+ * Cria uma nova vigência herdando os dados de uma vigência base e aplicando apenas
+ * o que mudou (constantes, tabelas explícitas ou reajuste percentual linear).
+ */
+function criarVigenciaDerivada(vigenciaBase, sobrescritas = {}) {
+    const percentual = Number(sobrescritas.percentualReajusteLinear) || 0;
+
+    const constantesBase = { ...vigenciaBase.constantes };
+    if (percentual !== 0 && sobrescritas.constantes?.VALOR_PONTO_ADE_NS === undefined) {
+        constantesBase.VALOR_PONTO_ADE_NS =
+            Math.round(constantesBase.VALOR_PONTO_ADE_NS * (1 + percentual / 100) * 100) / 100;
+    }
+
+    const tabelaVencimentosBase = percentual !== 0
+        ? aplicarReajusteMapa(vigenciaBase.tabelaVencimentos, percentual)
+        : { ...vigenciaBase.tabelaVencimentos };
+
+    const funcoesBase = percentual !== 0
+        ? aplicarReajusteMapa(vigenciaBase.funcoesGratificadas, percentual)
+        : { ...vigenciaBase.funcoesGratificadas };
+
+    return {
+        ...vigenciaBase,
+        id: sobrescritas.id ?? vigenciaBase.id,
+        rotulo: sobrescritas.rotulo ?? vigenciaBase.rotulo,
+        rotuloCurto: sobrescritas.rotuloCurto ?? vigenciaBase.rotuloCurto,
+        urlTabelaOficial: sobrescritas.urlTabelaOficial ?? vigenciaBase.urlTabelaOficial,
+        constantes: {
+            ...constantesBase,
+            ...(sobrescritas.constantes || {})
+        },
+        tabelaVencimentos: {
+            ...tabelaVencimentosBase,
+            ...(sobrescritas.tabelaVencimentos || {})
+        },
+        funcoesGratificadas: {
+            ...funcoesBase,
+            ...(sobrescritas.funcoesGratificadas || {})
+        },
+        padroesBaseCarreira: Array.isArray(sobrescritas.padroesBaseCarreira)
+            ? sobrescritas.padroesBaseCarreira.map((step) => ({ ...step }))
+            : vigenciaBase.padroesBaseCarreira.map((step) => ({ ...step }))
+    };
+}
+
+function obterVigencia(id = VIGENCIA_ATUAL_ID) {
+    return VIGENCIAS[id] || VIGENCIA_ATUAL;
+}
+
+function listarVigencias() {
+    return Object.values(VIGENCIAS).map(({ id, rotulo, rotuloCurto }) => ({
+        id,
+        rotulo,
+        rotuloCurto
+    }));
+}
+
+const OPCOES_TITULACAO = [
+    { value: '0', label: 'Nenhuma (0 padrões)' },
+    { value: '1', label: 'Mestrado (+1 padrão)' },
+    { value: '2', label: 'Doutorado (+2 padrões)' },
+    { value: '3', label: 'Mestrado + Doutorado (+3 padrões)' }
+];
+
+const OPCOES_REGIME_PREVIDENCIA = [
+    { value: 'NOVO_PREVCOM', label: 'Novo com Prevcom-MG' },
+    { value: 'NOVO_SEM_PREVCOM', label: 'Novo sem Prevcom-MG' },
+    { value: 'ANTIGO_RPPS', label: 'Antigo RPPS (Integral 16%)' }
+];
+
+const OPCOES_DECIMO_TERCEIRO = [
+    { value: 'NAO', label: 'Não' },
+    { value: 'PRIMEIRA', label: '1ª Parcela' },
+    { value: 'SEGUNDA', label: '2ª Parcela' }
+];
+
+const OPCOES_FERIAS = [
+    { value: '0', label: 'Não' },
+    { value: '5', label: '5 dias' },
+    { value: '10', label: '10 dias' },
+    { value: '11', label: '11 dias' },
+    { value: '12', label: '12 dias' },
+    { value: '13', label: '13 dias' },
+    { value: '14', label: '14 dias' },
+    { value: '15', label: '15 dias' },
+    { value: '25', label: '25 dias' }
+];
+
+// === src/state/storage.mjs ===
+const CHAVE_STORAGE = 'simulador_tcemg_estado_v6';
+const CHAVE_STORAGE_TEMA = 'simulador_tcemg_tema';
+const CHAVE_STORAGE_MODO_LEGADA = 'simulador_tcemg_modo';
+const CHAVE_STORAGE_COMPARACAO_LEGADA = 'simulador_tcemg_comparacao';
+const VERSAO_SCHEMA = 2;
+
+const ESTADO_PADRAO_CARREIRA = {
+    anoInicial: '1',
+    pontosADE: '100',
+    avancoTitulacao: '0',
+    funcaoGratificada: 'Nenhuma',
+    correcaoInflacao: '0.0',
+    modoReajuste: 'UNICO',
+    regimePrevidencia: 'NOVO_PREVCOM',
+    aliquotaPrevcom: '7.5',
+    incideAdePrev: true,
+    incideFuncaoPrev: true,
+    qtdDependentesIRPF: '0',
+    decimoTerceiroSalario: 'NAO',
+    outrasVerbasIndenizatorias: '0.00',
+    feriasDias: '0',
+    filhosCreche: [],
+    associadoAsscontas: false,
+    associadoAudtce: false,
+    outrosDescontos: '0.00'
+};
+
+const ESTADO_PADRAO_COMPARACAO = {
+    a: {
+        padraoAtual: 59,
+        pontosADE: 0,
+        avancoTitulacao: 0,
+        funcaoGratificada: 'Nenhuma',
+        correcaoInflacao: 0,
+        regimePrevidencia: 'NOVO_PREVCOM',
+        aliquotaPrevcom: 7.5,
+        qtdDependentesIRPF: 0,
+        decimoTerceiroSalario: 'NAO',
+        outrasVerbasIndenizatorias: 0,
+        feriasDias: 0,
+        associadoAsscontas: false,
+        associadoAudtce: false,
+        incideAdePrev: true,
+        incideFuncaoPrev: true,
+        outrosDescontos: 0,
+        filhosCreche: []
+    },
+    b: {
+        padraoAtual: 59,
+        pontosADE: 100,
+        avancoTitulacao: 0,
+        funcaoGratificada: 'Nenhuma',
+        correcaoInflacao: 0,
+        regimePrevidencia: 'NOVO_PREVCOM',
+        aliquotaPrevcom: 7.5,
+        qtdDependentesIRPF: 0,
+        decimoTerceiroSalario: 'NAO',
+        outrasVerbasIndenizatorias: 0,
+        feriasDias: 0,
+        associadoAsscontas: false,
+        associadoAudtce: false,
+        incideAdePrev: true,
+        incideFuncaoPrev: true,
+        outrosDescontos: 0,
+        filhosCreche: []
+    }
+};
+
+function normalizarCenarioComparacaoSalvo(cenario, schemaLegado = false) {
+    if (!cenario || typeof cenario !== 'object') {
+        return null;
+    }
+
+    const normalizado = { ...cenario };
+
+    if (normalizado.anoInicial !== undefined && normalizado.padraoAtual === undefined) {
+        normalizado.padraoAtual = normalizado.anoInicial;
+    }
+    delete normalizado.anoInicial;
+
+    if (normalizado.padraoAtual !== undefined) {
+        const numPadrao = Number(normalizado.padraoAtual);
+        if (Number.isFinite(numPadrao) && numPadrao >= 1 && numPadrao <= 17) {
+            normalizado.padraoAtual = Math.min(94, Math.max(59, numPadrao + 58));
+        }
+    }
+
+    // Somente converte formato decimal antigo (ex: 0.075 -> 7.5) em estados legados sem schemaVersion
+    if (schemaLegado && normalizado.aliquotaPrevcom !== undefined) {
+        const valor = Number(normalizado.aliquotaPrevcom);
+        if (Number.isFinite(valor) && valor > 0 && valor < 0.2) {
+            let percentual = valor * 100;
+            if (percentual < 0.2) {
+                percentual *= 100;
+            }
+            normalizado.aliquotaPrevcom = Number(percentual.toFixed(4));
+        }
+    }
+
+    if (!Array.isArray(normalizado.filhosCreche)) {
+        normalizado.filhosCreche = [];
+    }
+
+    return normalizado;
+}
+
+function obterModoSalvo(storage = window.localStorage) {
+    try {
+        const bruto = storage.getItem(CHAVE_STORAGE);
+        if (bruto) {
+            const parsed = JSON.parse(bruto);
+            if (parsed.modo === 'carreira' || parsed.modo === 'comparacao') {
+                return parsed.modo;
+            }
+        }
+        const modoLegado = storage.getItem(CHAVE_STORAGE_MODO_LEGADA);
+        if (modoLegado === 'carreira' || modoLegado === 'comparacao') {
+            return modoLegado;
+        }
+    } catch (e) {
+        console.warn('localStorage inacessível ao ler modo:', e);
+    }
+    return 'carreira';
+}
+
+function lerEstadoPersistido(storage = window.localStorage) {
+    try {
+        const bruto = storage.getItem(CHAVE_STORAGE);
+        const modoLegado = storage.getItem(CHAVE_STORAGE_MODO_LEGADA);
+        const comparacaoLegada = storage.getItem(CHAVE_STORAGE_COMPARACAO_LEGADA);
+
+        const estado = bruto ? JSON.parse(bruto) : {};
+        const schemaLegado = !estado.schemaVersion || estado.schemaVersion < VERSAO_SCHEMA;
+
+        let modo = 'carreira';
+        if (!schemaLegado && (estado.modo === 'comparacao' || estado.modo === 'carreira')) {
+            modo = estado.modo;
+        } else if (modoLegado === 'comparacao' || modoLegado === 'carreira') {
+            modo = modoLegado;
+        } else if (estado.modo === 'comparacao' || estado.modo === 'carreira') {
+            modo = estado.modo;
+        }
+
+        const comparacaoOrigem = (estado.comparacao && estado.comparacao.a && estado.comparacao.b)
+            ? estado.comparacao
+            : (comparacaoLegada ? JSON.parse(comparacaoLegada) : null);
+
+        const comparacao = comparacaoOrigem
+            ? {
+                a: normalizarCenarioComparacaoSalvo(comparacaoOrigem.a, schemaLegado),
+                b: normalizarCenarioComparacaoSalvo(comparacaoOrigem.b, schemaLegado)
+            }
+            : null;
+
+        return {
+            encontrado: Boolean(bruto || comparacaoLegada || modoLegado),
+            migradoDeLegado: Boolean(schemaLegado && (modoLegado || comparacaoLegada)),
+            modo,
+            carreira: estado,
+            comparacao
         };
-
-        const FUNCOES_GRATIFICADAS = {
-            "Nenhuma": 0.00,
-            "FG-1": 14812.50, 
-            "FG-2": 13465.91, 
-            "FG-3": 12119.32, 
-            "FG-4": 7877.56,
-            "FG-5": 6435.63, 
-            "FG-6": 6435.63, 
-            "FG-7": 3366.47,
-            "FGP-1": 12119.32, 
-            "FGP-2": 6732.96, 
-            "FGP-3": 4713.06, 
-            "FGP-4": 3366.47, 
-            "FGP-5": 2019.88,
-            "AADM-0": 16037.24,
-            "AADM-1": 9907.99,
-            "AADM-2": 7077.12,
-            "AADM-3": 4953.99,
-            "AADM-4": 3538.56,
-            "AADM-5": 1415.40,
-            "Procurador-Geral (Opção 65%)": 21559.37,
-            "Subprocurador-Geral (Opção 65%)": 19599.43,
-            "Consultor-Geral do Tribunal de Contas (Opção 65%)": 19599.43,
-            "Assessor (Opção 65%)": 19599.43,
-            "Chefe de Gabinete (Opção 65%)": 19599.43, 
-            "Diretor (Opção 65%)": 19599.43,
-            "Supervisor (Opção 65%)": 14641.06,
-            "Assessor de Transporte e SI (Opção 65%)": 3538.56
+    } catch (e) {
+        console.warn('Erro ao ler estado do localStorage:', e);
+        return {
+            encontrado: false,
+            migradoDeLegado: false,
+            modo: 'carreira',
+            carreira: {},
+            comparacao: null
         };
+    }
+}
 
-        //const PADROES_BASE_CARREIRA = [59, 60, 63, 64, 68, 69, 72, 73, 76, 77, 82, 83, 86, 87, 90, 91, 94];
-        const PADROES_BASE_CARREIRA = [ { ano: 1, padraoBase: 59 }, 
-                                        { ano: 2, padraoBase: 60 }, 
-                                        { ano: 3, padraoBase: 63 }, 
-                                        { ano: 4, padraoBase: 64 }, 
-                                        { ano: 5, padraoBase: 68 }, 
-                                        { ano: 6, padraoBase: 69 }, 
-                                        { ano: 7, padraoBase: 72 }, 
-                                        { ano: 8, padraoBase: 73 }, 
-                                        { ano: 9, padraoBase: 76 }, 
-                                        { ano: 10, padraoBase: 77 }, 
-                                        { ano: 11, padraoBase: 82 }, 
-                                        { ano: 12, padraoBase: 83 }, 
-                                        { ano: 13, padraoBase: 86 }, 
-                                        { ano: 14, padraoBase: 87 }, 
-                                        { ano: 15, padraoBase: 90 }, 
-                                        { ano: 16, padraoBase: 91 }, 
-                                        { ano: 17, padraoBase: 94 } 
-                                    ];
-
-        function alternarAba(event, idAba) {
-            document.querySelectorAll('.tab-panel').forEach(painel => {
-                painel.classList.remove('active');
-            });
-            document.querySelectorAll('.tab-btn').forEach(botao => {
-                botao.classList.remove('active');
-            });
-
-            document.getElementById(idAba).classList.add('active');
-            event.currentTarget.classList.add('active');
-        }
-
-        function obterModoAtual() {
-            const modoSalvo = localStorage.getItem(CHAVE_STORAGE_MODO);
-            if (modoSalvo === 'carreira' || modoSalvo === 'comparacao') {
-                return modoSalvo;
-            }
-            return 'carreira';
-        }
-
-        function alternarModo(modo) {
-            localStorage.setItem(CHAVE_STORAGE_MODO, modo);
-            const estadoSalvo = JSON.parse(localStorage.getItem(CHAVE_STORAGE) || '{}');
-            estadoSalvo.modo = modo;
-            localStorage.setItem(CHAVE_STORAGE, JSON.stringify(estadoSalvo));
-            atualizarModoVisual();
-
-            if (modo === 'carreira') {
-                calcularSimulacao();
-            }
-            if (modo === 'comparacao') {
-                calcularComparacao();
-            }
-        }
-
-        function atualizarModoVisual() {
-            const modoAtual = obterModoAtual();
-            document.querySelectorAll('.mode-btn').forEach(botao => {
-                botao.classList.toggle('active', botao.dataset.modo === modoAtual);
-            });
-
-            const emCarreira = modoAtual === 'carreira';
-            document.getElementById('panel-carreira').style.display = emCarreira ? 'block' : 'none';
-            document.getElementById('carreira-table-container').style.display = emCarreira ? 'block' : 'none';
-            document.getElementById('panel-comparacao').classList.toggle('active', !emCarreira);
-            document.getElementById('comparacao-results').classList.toggle('active', !emCarreira);
-        }
-
-        function persistirEstadoComparacao() {
-            const modoAtual = obterModoAtual();
-            const comparacao = {
-                a: coletarParametrosComparacao('a'),
-                b: coletarParametrosComparacao('b')
-            };
-
+function salvarEstadoPersistido(payload, storage = window.localStorage) {
+    try {
+        const estadoAtual = (() => {
             try {
-                const estadoSalvo = JSON.parse(localStorage.getItem(CHAVE_STORAGE) || '{}');
-                const estadoAtualizado = {
-                    ...estadoSalvo,
-                    modo: modoAtual,
-                    comparacao
-                };
-                localStorage.setItem(CHAVE_STORAGE, JSON.stringify(estadoAtualizado));
-                localStorage.setItem(CHAVE_STORAGE_MODO, modoAtual);
-                localStorage.setItem(CHAVE_STORAGE_COMPARACAO, JSON.stringify(comparacao));
-            } catch (e) {
-                console.warn("localStorage inacessível ao persistir modo/comparação:", e);
+                return JSON.parse(storage.getItem(CHAVE_STORAGE) || '{}');
+            } catch {
+                return {};
             }
-        }
-
-        function formatarMoeda(valor) {
-            return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-        }
-
-        function preencherOpcoesAno(select, valorPadrao = 1) {
-            select.innerHTML = '';
-            for (let a = 1; a <= 17; a++) {
-                const opt = document.createElement('option');
-                opt.value = String(a);
-                opt.textContent = `${a}º Ano` + (a === 1 ? ' (Ingresso / TC-59)' : '');
-                select.appendChild(opt);
-            }
-            select.value = String(valorPadrao);
-        }
-
-        function preencherOpcoesFuncao(select, valorPadrao = 'Nenhuma') {
-            select.innerHTML = '';
-            Object.keys(FUNCOES_GRATIFICADAS).forEach((fg) => {
-                const opt = document.createElement('option');
-                opt.value = fg;
-                opt.textContent = `${fg} (${formatarMoeda(FUNCOES_GRATIFICADAS[fg])})`;
-                select.appendChild(opt);
-            });
-            if (valorPadrao && Array.from(select.options).some(opt => opt.value === valorPadrao)) {
-                select.value = valorPadrao;
-            }
-        }
-
-        function construirCamposComparacao() {
-            const cenarios = ['a', 'b'];
-            cenarios.forEach((codigo) => {
-                const container = document.getElementById(`comparacao-coluna-${codigo}`);
-                if (!container) return;
-                container.innerHTML = '';
-
-                const campos = [
-                    { key: 'padraoAtual', label: 'Padrão atual na carreira:', type: 'number', min: 59, max: 94, step: 1, value: 59 },
-                    { key: 'pontosADE', label: 'Pontos de ADE (0 a 100):', type: 'number', min: 0, max: 100, value: 100 },
-                    { key: 'avancoTitulacao', label: 'Avanço por Titulação:', type: 'select', options: [
-                        { value: 0, label: 'Nenhuma (0 padrões)' },
-                        { value: 1, label: 'Mestrado (+1 padrão)' },
-                        { value: 2, label: 'Doutorado (+2 padrões)' },
-                        { value: 3, label: 'Mestrado + Doutorado (+3 padrões)' }
-                    ] },
-                    { key: 'funcaoGratificada', label: 'Função / Cargo Comissionado:', type: 'select', options: Object.keys(FUNCOES_GRATIFICADAS).map((fg) => ({ value: fg, label: fg })) },
-                    
-                    { key: 'regimePrevidencia', label: 'Regime de Previdência:', type: 'select', options: [
-                        { value: 'NOVO_PREVCOM', label: 'Novo com Prevcom-MG' },
-                        { value: 'NOVO_SEM_PREVCOM', label: 'Novo sem Prevcom-MG' },
-                        { value: 'ANTIGO_RPPS', label: 'Antigo RPPS (Integral 16%)' }
-                    ] },
-                    { key: 'aliquotaPrevcom', label: 'Alíquota Prevcom (%):', type: 'number', step: 0.5, min: 0, max: 15, value: 7.5 },
-                    { key: 'incideAdePrev', label: 'ADE incide sobre a previdência?', type: 'checkbox', checked: true },
-                    { key: 'incideFuncaoPrev', label: 'Função incide sobre a previdência?', type: 'checkbox', checked: true },
-                    { key: 'qtdDependentesIRPF', label: 'Dependentes para IRPF:', type: 'number', min: 0, value: 0 },
-                    { key: 'decimoTerceiroSalario', label: '13º Salário:', type: 'select', options: [
-                        { value: 'NAO', label: 'Não' },
-                        { value: 'PRIMEIRA', label: '1ª Parcela' },
-                        { value: 'SEGUNDA', label: '2ª Parcela' }
-                    ] },
-                    { key: 'outrasVerbasIndenizatorias', label: 'Outras verbas indenizatórias (R$):', type: 'number', step: 10, min: 0, value: 0 },
-                    { key: 'feriasDias', label: 'Férias:', type: 'select', options: [
-                        { value: 0, label: 'Não' },
-                        { value: 5, label: '5 dias' },
-                        { value: 10, label: '10 dias' },
-                        { value: 11, label: '11 dias' },
-                        { value: 12, label: '12 dias' },
-                        { value: 13, label: '13 dias' },
-                        { value: 14, label: '14 dias' },
-                        { value: 15, label: '15 dias' },
-                        { value: 25, label: '25 dias' }
-                    ] },
-                    { key: 'associadoAsscontas', label: 'É associado(a) da ASSCONTAS?', type: 'checkbox', checked: false },
-                    { key: 'associadoAudtce', label: 'É associado(a) da AudTCE-MG?', type: 'checkbox', checked: false },
-                    { key: 'outrosDescontos', label: 'Outros descontos em folha (R$):', type: 'number', step: 10, min: 0, value: 0 },
-                    { key: 'correcaoInflacao', label: 'Projeção Reajuste (%):', type: 'number', step: 0.5, min: 0, value: 0 },
-                ];
-
-                campos.forEach((campo) => {
-                    const group = document.createElement('div');
-                    group.className = 'form-group';
-                    if (campo.key === 'correcaoInflacao') {
-                        group.classList.add('form-group-destaque');
-                    }
-                    if (campo.type === 'checkbox') {
-                        group.classList.add('form-group-checkbox');
-                        const label = document.createElement('label');
-                        label.setAttribute('for', `comp-${codigo}-${campo.key}`);
-                        label.textContent = campo.label;
-                        const input = document.createElement('input');
-                        input.type = 'checkbox';
-                        input.checked = Boolean(campo.checked);
-                        input.id = `comp-${codigo}-${campo.key}`;
-                        input.onchange = () => calcularComparacao();
-                        group.appendChild(label);
-                        group.appendChild(input);
-                        container.appendChild(group);
-                        return;
-                    }
-
-                    const label = document.createElement('label');
-                    label.setAttribute('for', `comp-${codigo}-${campo.key}`);
-                    label.textContent = campo.label;
-
-                    const input = document.createElement(campo.type === 'select' ? 'select' : 'input');
-                    input.id = `comp-${codigo}-${campo.key}`;
-                    input.name = `comp-${codigo}-${campo.key}`;
-                    if (campo.type === 'number') {
-                        input.type = 'number';
-                        if (campo.step !== undefined) input.step = String(campo.step);
-                        if (campo.min !== undefined) input.min = String(campo.min);
-                        if (campo.max !== undefined) input.max = String(campo.max);
-                        input.value = campo.value ?? 0;
-                    } else if (campo.type === 'select') {
-                        if (campo.options) {
-                            campo.options.forEach((option) => {
-                                const opt = document.createElement('option');
-                                opt.value = String(option.value);
-                                opt.textContent = option.label;
-                                input.appendChild(opt);
-                            });
-                        }
-                        input.value = String(campo.value ?? campo.options?.[0]?.value ?? '');
-                    }
-                    input.onchange = () => {
-                        atualizarEstadoAliquotaPrevcomComparacao();
-                        calcularComparacao();
-                    };
-
-                    group.appendChild(label);
-                    group.appendChild(input);
-                    container.appendChild(group);
-                });
-            });
-
-            atualizarEstadoAliquotaPrevcomComparacao();
-
-            const valoresPadrao = {
-                a: { padraoAtual: 59, pontosADE: 0,   avancoTitulacao: 0, funcaoGratificada: 'Nenhuma', correcaoInflacao: 0, regimePrevidencia: 'NOVO_PREVCOM', aliquotaPrevcom: 7.5, qtdDependentesIRPF: 0, decimoTerceiroSalario: 'NAO', outrasVerbasIndenizatorias: 0, feriasDias: 0, associadoAsscontas: false, associadoAudtce: false, incideAdePrev: true, incideFuncaoPrev: true, outrosDescontos: 0 },
-                b: { padraoAtual: 59, pontosADE: 100, avancoTitulacao: 0, funcaoGratificada: 'Nenhuma', correcaoInflacao: 0, regimePrevidencia: 'NOVO_PREVCOM', aliquotaPrevcom: 7.5, qtdDependentesIRPF: 0, decimoTerceiroSalario: 'NAO', outrasVerbasIndenizatorias: 0, feriasDias: 0, associadoAsscontas: false, associadoAudtce: false, incideAdePrev: true, incideFuncaoPrev: true, outrosDescontos: 0 }
-            };
-
-            Object.keys(valoresPadrao).forEach((codigo) => {
-                Object.entries(valoresPadrao[codigo]).forEach(([key, value]) => {
-                    const input = document.getElementById(`comp-${codigo}-${key}`);
-                    if (!input) return;
-                    if (input.type === 'checkbox') {
-                        input.checked = Boolean(value);
-                    } else {
-                        input.value = String(value);
-                    }
-                });
-                renderizarListaFilhosCrecheComparacao(codigo, []);
-            });
-        }
-
-        function copiarParametrosComparacao(origem, destino) {
-            if (origem === destino) return;
-
-            const campos = [
-                'padraoAtual', 'pontosADE', 'avancoTitulacao', 'funcaoGratificada', 'correcaoInflacao',
-                'regimePrevidencia', 'aliquotaPrevcom', 'incideAdePrev', 'incideFuncaoPrev',
-                'qtdDependentesIRPF', 'decimoTerceiroSalario', 'outrasVerbasIndenizatorias',
-                'feriasDias', 'associadoAsscontas', 'associadoAudtce', 'outrosDescontos'
-            ];
-
-            campos.forEach((campo) => {
-                const origemInput = document.getElementById(`comp-${origem}-${campo}`);
-                const destinoInput = document.getElementById(`comp-${destino}-${campo}`);
-                if (!origemInput || !destinoInput) return;
-                if (origemInput.type === 'checkbox') {
-                    destinoInput.checked = origemInput.checked;
-                } else {
-                    destinoInput.value = origemInput.value;
-                }
-            });
-
-            atualizarEstadoAliquotaPrevcomComparacao();
-
-            const filhosOrigem = obterFilhosCrecheComparacao(origem);
-            renderizarListaFilhosCrecheComparacao(destino, filhosOrigem);
-            calcularComparacao();
-        }
-
-        function trocarParametrosComparacao() {
-            const filhosAOriginais = obterFilhosCrecheComparacao('a');
-            const filhosBOriginais = obterFilhosCrecheComparacao('b');
-
-            const campos = [
-                'padraoAtual', 'pontosADE', 'avancoTitulacao', 'funcaoGratificada', 'correcaoInflacao',
-                'regimePrevidencia', 'aliquotaPrevcom', 'incideAdePrev', 'incideFuncaoPrev',
-                'qtdDependentesIRPF', 'decimoTerceiroSalario', 'outrasVerbasIndenizatorias',
-                'feriasDias', 'associadoAsscontas', 'associadoAudtce', 'outrosDescontos'
-            ];
-
-            campos.forEach((campo) => {
-                const inputA = document.getElementById(`comp-a-${campo}`);
-                const inputB = document.getElementById(`comp-b-${campo}`);
-                if (!inputA || !inputB) return;
-                const valorA = inputA.type === 'checkbox' ? inputA.checked : inputA.value;
-                const valorB = inputB.type === 'checkbox' ? inputB.checked : inputB.value;
-                if (inputA.type === 'checkbox') {
-                    inputA.checked = valorB;
-                    inputB.checked = valorA;
-                } else {
-                    inputA.value = valorB;
-                    inputB.value = valorA;
-                }
-            });
-
-            atualizarEstadoAliquotaPrevcomComparacao();
-
-            renderizarListaFilhosCrecheComparacao('a', filhosBOriginais);
-            renderizarListaFilhosCrecheComparacao('b', filhosAOriginais);
-            calcularComparacao();
-        }
-
-        function renderizarListaFilhosCrecheComparacao(codigo, filhos = []) {
-            const container = document.getElementById(`comparacao-coluna-${codigo}`);
-            if (!container) return;
-
-            let blocoCreche = container.querySelector('.comparacao-creche-wrap');
-            if (!blocoCreche) {
-                blocoCreche = document.createElement('div');
-                blocoCreche.className = 'comparacao-creche-wrap';
-                blocoCreche.style.marginTop = '18px';
-                blocoCreche.innerHTML = `
-                    <div style="display:flex; justify-content:flex-end; align-items:center; gap:10px; margin-bottom:10px;">
-                        <button type="button" class="btn-adicionar-creche" onclick="adicionarFilhoCrecheComparacao('${codigo}')">Adicionar Auxílio-Creche</button>
-                    </div>
-                    <div class="comparacao-creche-list"></div>
-                `;
-                container.appendChild(blocoCreche);
-            }
-
-            const lista = blocoCreche.querySelector('.comparacao-creche-list');
-            if (!lista) return;
-            lista.innerHTML = '';
-
-            const itens = Array.isArray(filhos) && filhos.length > 0 ? filhos : [];
-            itens.forEach((filho, index) => {
-                const item = document.createElement('div');
-                item.className = 'filho-creche-item';
-
-                const label = document.createElement('div');
-                label.className = 'filho-creche-label';
-                label.textContent = `Auxílio-Creche ${index + 1}`;
-
-                const controls = document.createElement('div');
-                controls.className = 'filho-creche-controls';
-
-                const select = document.createElement('select');
-                select.id = `comp-${codigo}-filho-${index}-tipo`;
-                select.innerHTML = `
-                    <option value="PADRAO">Padrão</option>
-                    <option value="ESPECIAL">Especial</option>
-                `;
-
-                const tipoNormalizado = (filho.tipo === 'ESPECIAL_SEM_IDADE') ? 'ESPECIAL' : (filho.tipo || 'PADRAO');
-                select.value = (tipoNormalizado === 'NENHUM') ? 'PADRAO' : tipoNormalizado;
-                select.onchange = () => calcularComparacao();
-
-                const botaoRemover = document.createElement('button');
-                botaoRemover.type = 'button';
-                botaoRemover.className = 'btn-remover-creche';
-                botaoRemover.textContent = 'Remover';
-                botaoRemover.onclick = () => removerFilhoCrecheComparacao(codigo, index);
-
-                controls.appendChild(select);
-                controls.appendChild(botaoRemover);
-
-                item.appendChild(label);
-                item.appendChild(controls);
-                lista.appendChild(item);
-            });
-        }
-
-        function adicionarFilhoCrecheComparacao(codigo) {
-            const atual = obterFilhosCrecheComparacao(codigo);
-            atual.push({ tipo: 'PADRAO', idadeInicial: 0 });
-            renderizarListaFilhosCrecheComparacao(codigo, atual);
-            calcularComparacao();
-        }
-
-        function removerFilhoCrecheComparacao(codigo, index) {
-            const atual = obterFilhosCrecheComparacao(codigo);
-            atual.splice(index, 1);
-            renderizarListaFilhosCrecheComparacao(codigo, atual);
-            calcularComparacao();
-        }
-
-        function atualizarCamposFilhosComparacao(codigo) {
-            const container = document.getElementById(`comparacao-coluna-${codigo}`);
-            if (!container) return;
-
-            container.querySelectorAll('.comparacao-creche-list .filho-creche-item').forEach((item) => {
-                const selectTipo = item.querySelector('select');
-                if (selectTipo) {
-                    selectTipo.value = (selectTipo.value === 'ESPECIAL_SEM_IDADE') ? 'ESPECIAL' : selectTipo.value;
-                }
-            });
-        }
-
-        function obterFilhosCrecheComparacao(codigo) {
-            const container = document.getElementById(`comparacao-coluna-${codigo}`);
-            if (!container) return [];
-
-            const filhos = [];
-            container.querySelectorAll('.comparacao-creche-list .filho-creche-item').forEach((item) => {
-                const selectTipo = item.querySelector('select');
-                if (!selectTipo) return;
-                const tipo = (selectTipo.value === 'ESPECIAL_SEM_IDADE') ? 'ESPECIAL' : (selectTipo.value || 'PADRAO');
-                filhos.push({
-                    tipo,
-                    idadeInicial: 0
-                });
-            });
-            return filhos;
-        }
-
-        function coletarParametrosComparacao(codigo) {
-            const input = (key) => document.getElementById(`comp-${codigo}-${key}`);
-            const padraoAtual = Math.min(94, Math.max(59, Number(input('padraoAtual').value) || 59));
-            return {
-                padraoAtual,
-                pontosADE: Math.min(100, Math.max(0, Number(input('pontosADE').value) || 0)),
-                avancoTitulacao: Number(input('avancoTitulacao').value) || 0,
-                funcaoGratificada: input('funcaoGratificada').value,
-                correcaoInflacao: Number(input('correcaoInflacao').value) || 0,
-                regimePrevidencia: input('regimePrevidencia').value,
-                aliquotaPrevcom: Number(input('aliquotaPrevcom').value) || 0,
-                qtdDependentesIRPF: Number(input('qtdDependentesIRPF').value) || 0,
-                decimoTerceiroSalario: input('decimoTerceiroSalario').value,
-                outrasVerbasIndenizatorias: Math.max(0, Number(input('outrasVerbasIndenizatorias').value) || 0),
-                feriasDias: Number(input('feriasDias').value) || 0,
-                associadoAsscontas: input('associadoAsscontas').checked,
-                associadoAudtce: input('associadoAudtce').checked,
-                incideAdePrev: input('incideAdePrev').checked,
-                incideFuncaoPrev: input('incideFuncaoPrev').checked,
-                outrosDescontos: Math.max(0, Number(input('outrosDescontos').value) || 0),
-                filhosCreche: obterFilhosCrecheComparacao(codigo)
-            };
-        }
-
-        function calcularCenarioMensal(parametros) {
-            const padraoAtual = Math.min(CONSTANTES.PADRAO_MAXIMO, Math.max(59, Number(parametros.padraoAtual) || 59));
-            const padraoEfetivo = Math.min(CONSTANTES.PADRAO_MAXIMO, padraoAtual + (Number(parametros.avancoTitulacao) || 0));
-            const vencimentoBase = TABELA_VENCIMENTOS[padraoEfetivo] || 0.0;
-            const pctInflacao = (parametros.correcaoInflacao || 0) / 100.0;
-            const vencimentoBaseCorrigido = vencimentoBase * (1 + pctInflacao);
-            const valorADE = (parametros.pontosADE || 0) * CONSTANTES.VALOR_PONTO_ADE_NS * (1 + pctInflacao);
-            const valorFG = (FUNCOES_GRATIFICADAS[parametros.funcaoGratificada] || 0.0) * (1 + pctInflacao);
-            const valorAuxCreche = calcularAuxilioCrecheAno(parametros.filhosCreche || [], 1);
-            const valorFerias = parametros.feriasDias > 0 ? ((vencimentoBaseCorrigido + valorADE + valorFG) / (22 * 3)) * parametros.feriasDias : 0.0;
-            const remuneracaoBruta = vencimentoBaseCorrigido + valorADE + valorFG + CONSTANTES.AUXILIO_ALIMENTACAO + CONSTANTES.AUXILIO_SAUDE + parametros.outrasVerbasIndenizatorias + valorAuxCreche + valorFerias;
-            const tetoConstitucional = CONSTANTES.TETO_CONSTITUCIONAL;
-            const remunSujeitaTeto = vencimentoBaseCorrigido + valorADE + valorFG;
-            const abateTeto = Math.max(0.0, remunSujeitaTeto - tetoConstitucional);
-            const remunEfetivaTributavel = remunSujeitaTeto - abateTeto;
-
-            let basePrevidencia = vencimentoBaseCorrigido * (remunEfetivaTributavel > 0 ? (remunEfetivaTributavel / remunSujeitaTeto || 1) : 1);
-            if (parametros.incideAdePrev) basePrevidencia += valorADE;
-            if (parametros.incideFuncaoPrev) basePrevidencia += valorFG;
-            basePrevidencia = Math.max(0, basePrevidencia);
-
-            let descPrevidencia = 0.0;
-            if (parametros.regimePrevidencia === 'ANTIGO_RPPS') {
-                descPrevidencia = Math.max(0.0, (basePrevidencia * CONSTANTES.ALIQUOTA_RPPS_INTEGRAL) - CONSTANTES.PARCELA_DEDUZIR_RPPS);
-            } else if (basePrevidencia >= CONSTANTES.TETO_RGPS) {
-                descPrevidencia = CONSTANTES.DESCONTO_RPPS_INSS_TETO;
-            } else {
-                descPrevidencia = Math.max(0.0, (basePrevidencia * CONSTANTES.ALIQUOTA_RPPS_INTEGRAL) - CONSTANTES.PARCELA_DEDUZIR_RPPS);
-            }
-
-            let descPrevcom = 0.0;
-            if (parametros.regimePrevidencia === 'NOVO_PREVCOM') {
-                const basePrevcom = Math.max(0.0, basePrevidencia - CONSTANTES.TETO_RGPS);
-                const aliquotaPrevcomDecimal = (Number(parametros.aliquotaPrevcom) || 0) / 100.0;
-                descPrevcom = basePrevcom * aliquotaPrevcomDecimal;
-            }
-
-            const deducaoDependentesTotal = parametros.qtdDependentesIRPF * CONSTANTES.DEDUCAO_DEPENDENTE_IRPF;
-            const baseIRPF = Math.max(0.0, remunEfetivaTributavel - descPrevidencia - descPrevcom - deducaoDependentesTotal);
-            const descIRPF = Math.max(0.0, (baseIRPF * CONSTANTES.ALIQUOTA_MAX_IRPF) - CONSTANTES.PARCELA_DEDUZIR_IRPF);
-            const impostoFerias = valorFerias * CONSTANTES.ALIQUOTA_MAX_IRPF;
-            const descAsscontas = parametros.associadoAsscontas ? CONSTANTES.MENSALIDADE_ASSCONTAS : 0.0;
-            const descAudtce = parametros.associadoAudtce ? CONSTANTES.DESCONTO_AUDTCE_MG : 0.0;
-            const descOutros = Math.max(0, parametros.outrosDescontos || 0);
-            const totalDescontos = descPrevidencia + descPrevcom + descIRPF + impostoFerias + abateTeto + descAsscontas + descAudtce + descOutros;
-            const remuneracaoLiquida = remuneracaoBruta - totalDescontos;
-            const valorDecimo = (parametros.decimoTerceiroSalario === 'PRIMEIRA') ? ((remunSujeitaTeto / 2.0)) : ((parametros.decimoTerceiroSalario === 'SEGUNDA') ? (Math.max(0.0, remunSujeitaTeto - abateTeto - descPrevidencia - descPrevcom - descIRPF - (remunSujeitaTeto / 2.0))) : 0.0);
-
-            return {
-                padraoEfetivo,
-                vencimentoBase: vencimentoBaseCorrigido,
-                valorADE,
-                valorFG,
-                valorFerias,
-                valorAuxCreche,
-                auxAlimentacao: CONSTANTES.AUXILIO_ALIMENTACAO,
-                auxSaude: CONSTANTES.AUXILIO_SAUDE,
-                outrasVerbasIndenizatorias: parametros.outrasVerbasIndenizatorias,
-                remuneracaoBruta,
-                abateTeto,
-                descPrevidencia,
-                descPrevcom,
-                descIRPF,
-                impostoFerias,
-                descAsscontas,
-                descAudtce,
-                descOutros,
-                totalDescontos,
-                remuneracaoLiquida,
-                valorDecimo,
-                somaRemuneracaoLiquida: remuneracaoLiquida + valorDecimo
-            };
-        }
-
-        function calcularComparacao() {
-            const parametrosA = coletarParametrosComparacao('a');
-            const parametrosB = coletarParametrosComparacao('b');
-            const cenarioA = calcularCenarioMensal(parametrosA);
-            const cenarioB = calcularCenarioMensal(parametrosB);
-
-            const totalLiquidoMaisDecimoA = cenarioA.remuneracaoLiquida + cenarioA.valorDecimo;
-            const totalLiquidoMaisDecimoB = cenarioB.remuneracaoLiquida + cenarioB.valorDecimo;
-
-            document.getElementById('comparacao-liquido-a').textContent = formatarMoeda(totalLiquidoMaisDecimoA);
-            document.getElementById('comparacao-liquido-b').textContent = formatarMoeda(totalLiquidoMaisDecimoB);
-
-            const diferencaLiquida = totalLiquidoMaisDecimoB - totalLiquidoMaisDecimoA;
-            const ehEmpate = Math.abs(diferencaLiquida) < 0.01;
-            const valorDiferenca = ehEmpate ? 0 : diferencaLiquida;
-            const textoResultado = ehEmpate ? 'empate' : (valorDiferenca > 0 ? 'B vence A' : 'A vence B');
-            document.getElementById('comparacao-diferenca-liquida').textContent = `${valorDiferenca === 0 ? '' : (valorDiferenca > 0 ? '+' : '-')}${valorDiferenca === 0 ? formatarMoeda(0) : formatarMoeda(Math.abs(valorDiferenca))} (${textoResultado})`;
-
-            const linhas = [
-                ['Vencimento Base', cenarioA.vencimentoBase, cenarioB.vencimentoBase],
-                ['ADE', cenarioA.valorADE, cenarioB.valorADE],
-                ['Função Gratificada', cenarioA.valorFG, cenarioB.valorFG],
-                ['Férias', cenarioA.valorFerias, cenarioB.valorFerias],
-                ['Auxílio Creche', cenarioA.valorAuxCreche, cenarioB.valorAuxCreche],
-                ['Auxílio Alimentação', cenarioA.auxAlimentacao, cenarioB.auxAlimentacao],
-                ['Auxílio Saúde', cenarioA.auxSaude, cenarioB.auxSaude],
-                ['Outras Verbas', cenarioA.outrasVerbasIndenizatorias, cenarioB.outrasVerbasIndenizatorias],
-                ['Remuneração Bruta', cenarioA.remuneracaoBruta, cenarioB.remuneracaoBruta],
-                ['Abate-Teto', cenarioA.abateTeto, cenarioB.abateTeto],
-                ['Desc. Previdência', cenarioA.descPrevidencia, cenarioB.descPrevidencia],
-                ['Desc. Prevcom', cenarioA.descPrevcom, cenarioB.descPrevcom],
-                ['Desc. IRPF', cenarioA.descIRPF, cenarioB.descIRPF],
-                ['IRPF Férias', cenarioA.impostoFerias, cenarioB.impostoFerias],
-                ['ASSCONTAS', cenarioA.descAsscontas, cenarioB.descAsscontas],
-                ['AudTCE-MG', cenarioA.descAudtce, cenarioB.descAudtce],
-                ['Outros Descontos', cenarioA.descOutros, cenarioB.descOutros],
-                ['Total de Descontos', cenarioA.totalDescontos, cenarioB.totalDescontos],
-                ['Remuneração Líquida', cenarioA.remuneracaoLiquida, cenarioB.remuneracaoLiquida],
-                ['13º Salário (Líq.)', cenarioA.valorDecimo, cenarioB.valorDecimo],
-                ['Remuneração Líquida + 13º', totalLiquidoMaisDecimoA, totalLiquidoMaisDecimoB]
-            ];
-
-            const tbody = document.getElementById('comparacao-tabela-corpo');
-            tbody.innerHTML = '';
-
-            const linhasBrutas = [
-                'Remuneração Bruta'
-            ];
-
-            const linhasLiquidas = [
-                'Remuneração Líquida',
-                '13º Salário (Líq.)',
-                'Remuneração Líquida + 13º'
-            ];
-
-            const linhasDesconto = [
-                'Abate-Teto',
-                'Desc. Previdência',
-                'Desc. Prevcom',
-                'Desc. IRPF',
-                'IRPF Férias',
-                'ASSCONTAS',
-                'AudTCE-MG',
-                'Outros Descontos',
-                'Total de Descontos'
-            ];
-            linhas.forEach(([label, valorA, valorB]) => {
-
-                const semDecimoNosDoisCenarios =
-                    label === 'Remuneração Líquida + 13º' &&
-                    cenarioA.valorDecimo === 0 &&
-                    cenarioB.valorDecimo === 0;
-
-                if (semDecimoNosDoisCenarios) {
-                    return;
-                }
-
-                const ambosZero =
-                    Math.abs(Number(valorA)) < 0.01 &&
-                    Math.abs(Number(valorB)) < 0.01;
-
-                if (ambosZero) {
-                    return;
-                }
-
-                const tr = document.createElement('tr');
-
-                const valoresDiferentes =
-                    Math.abs(Number(valorA) - Number(valorB)) > 0.01;
-                
-                if (valoresDiferentes) {
-                    tr.classList.add('diff-row');
-                }
-
-                const valorAFormatado = formatarMoeda(valorA);
-                const valorBFormatado = formatarMoeda(valorB);
-                const classeDesconto = linhasDesconto.includes(label)
-                    ? 'class="col-desconto"'
-                    : '';
-
-                let classeLinha = '';
-
-                if (linhasBrutas.includes(label)) {
-                    classeLinha = 'comp-bruta';
-                }
-                else if (linhasLiquidas.includes(label)) {
-                    classeLinha = 'comp-liquido';
-                }
-                else if (linhasDesconto.includes(label)) {
-                    classeLinha = 'comp-desconto';
-                }
-
-                tr.innerHTML = `
-                    <td class="${classeLinha}">${label}</td>
-                    <td class="${classeLinha}">${valorAFormatado}</td>
-                    <td class="${classeLinha}">${valorBFormatado}</td>
-                `;
-                tbody.appendChild(tr);
-            });
-
-            const linhaResumo = document.createElement('tr');
-            linhaResumo.classList.add('total-row');
-            const textoResultadoTabela = ehEmpate ? 'empate' : (valorDiferenca > 0 ? 'B vence A' : 'A vence B');
-            linhaResumo.innerHTML = `
-                <td>Diferença entre Cenários</td>
-                <td colspan="2">${valorDiferenca === 0 ? formatarMoeda(0) : `${valorDiferenca > 0 ? '+' : '-'}${formatarMoeda(Math.abs(valorDiferenca))}`} (${textoResultadoTabela})</td>
-            `;
-            tbody.appendChild(linhaResumo);
-
-            localStorage.setItem(CHAVE_STORAGE_COMPARACAO, JSON.stringify({
-                a: parametrosA,
-                b: parametrosB
-            }));
-            persistirEstadoComparacao();
-        }
-
-        function salvarEstado() {
-            const filhosCreche = Array.from(document.querySelectorAll('#listaFilhosCreche .filho-creche-item')).map((item) => ({
-                tipo: item.querySelector('select').value,
-                idadeInicial: parseInt(item.querySelector('input').value) || 0,
-            }));
-
-            const estado = {
-                modo: obterModoAtual(),
-                anoInicial: document.getElementById('anoInicial').value,
-                pontosADE: document.getElementById('pontosADE').value,
-                avancoTitulacao: document.getElementById('avancoTitulacao').value,
-                correcaoInflacao: document.getElementById('correcaoInflacao').value,
-                regimePrevidencia: document.getElementById('regimePrevidencia').value,
-                aliquotaPrevcom: document.getElementById('aliquotaPrevcom').value,
-                qtdDependentesIRPF: document.getElementById('qtdDependentesIRPF').value,
-                funcaoGratificada: document.getElementById('funcaoGratificada').value,
-                decimoTerceiroSalario: document.getElementById('decimoTerceiroSalario').value,
-                outrasVerbasIndenizatorias: document.getElementById('outrasVerbasIndenizatorias').value,
-                feriasDias: document.getElementById('feriasDias').value,
-                filhosCreche: filhosCreche,
-                associadoAsscontas: document.getElementById('associadoAsscontas').checked,
-                associadoAudtce: document.getElementById('associadoAudtce').checked,
-                incideAdePrev: document.getElementById('incideAdePrev').checked,
-                incideFuncaoPrev: document.getElementById('incideFuncaoPrev').checked,
-                outrosDescontos: document.getElementById('outrosDescontos').value,
-                modoReajuste: document.getElementById('modoReajuste').value,
-                comparacao: {
-                    a: coletarParametrosComparacao('a'),
-                    b: coletarParametrosComparacao('b')
-                }                
-            };
-            try {
-                localStorage.setItem(CHAVE_STORAGE, JSON.stringify(estado));
-                localStorage.setItem(CHAVE_STORAGE_MODO, estado.modo);
-                localStorage.setItem(CHAVE_STORAGE_COMPARACAO, JSON.stringify(estado.comparacao));
-            } catch (e) {
-                console.warn("localStorage inacessível:", e);
-            }
-        }
-
-        function carregarEstado() {
-            try {
-                const modoPersistido = localStorage.getItem(CHAVE_STORAGE_MODO);
-                if (modoPersistido === 'carreira' || modoPersistido === 'comparacao') {
-                    localStorage.setItem(CHAVE_STORAGE_MODO, modoPersistido);
-                }
-
-                const salvo = localStorage.getItem(CHAVE_STORAGE);
-                if (salvo) {
-                    const estado = JSON.parse(salvo);
-                    const modoFinal = (modoPersistido === 'comparacao' || modoPersistido === 'carreira') ? modoPersistido : (estado.modo === 'comparacao' || estado.modo === 'carreira' ? estado.modo : 'carreira');
-                    localStorage.setItem(CHAVE_STORAGE_MODO, modoFinal);
-
-                    if (estado.anoInicial !== undefined) document.getElementById('anoInicial').value = estado.anoInicial;
-                    if (estado.pontosADE !== undefined) document.getElementById('pontosADE').value = estado.pontosADE;
-                    if (estado.avancoTitulacao !== undefined) document.getElementById('avancoTitulacao').value = estado.avancoTitulacao;
-                    if (estado.correcaoInflacao !== undefined) document.getElementById('correcaoInflacao').value = estado.correcaoInflacao;
-                    if (estado.regimePrevidencia !== undefined) document.getElementById('regimePrevidencia').value = estado.regimePrevidencia;
-                    if (estado.aliquotaPrevcom !== undefined) document.getElementById('aliquotaPrevcom').value = estado.aliquotaPrevcom;
-                    if (estado.qtdDependentesIRPF !== undefined) document.getElementById('qtdDependentesIRPF').value = estado.qtdDependentesIRPF;
-                    if (estado.funcaoGratificada !== undefined) document.getElementById('funcaoGratificada').value = estado.funcaoGratificada;
-                    if (estado.decimoTerceiroSalario !== undefined) document.getElementById('decimoTerceiroSalario').value = estado.decimoTerceiroSalario;
-                    if (estado.outrasVerbasIndenizatorias !== undefined) document.getElementById('outrasVerbasIndenizatorias').value = estado.outrasVerbasIndenizatorias;
-                    if (estado.feriasDias !== undefined) document.getElementById('feriasDias').value = estado.feriasDias;
-                    if (estado.associadoAsscontas !== undefined) document.getElementById('associadoAsscontas').checked = estado.associadoAsscontas;
-                    if (estado.associadoAudtce !== undefined) document.getElementById('associadoAudtce').checked = estado.associadoAudtce;
-                    if (estado.incideAdePrev !== undefined) document.getElementById('incideAdePrev').checked = estado.incideAdePrev;
-                    if (estado.incideFuncaoPrev !== undefined) document.getElementById('incideFuncaoPrev').checked = estado.incideFuncaoPrev;
-                    if (estado.outrosDescontos !== undefined) document.getElementById('outrosDescontos').value = estado.outrosDescontos;
-                    if (estado.modoReajuste !== undefined) document.getElementById('modoReajuste').value = estado.modoReajuste;
-                    if (estado.filhosCreche && Array.isArray(estado.filhosCreche)) {
-                        renderizarListaFilhosCreche(estado.filhosCreche);
-                    }
-
-                    const comparacaoPersistida = localStorage.getItem(CHAVE_STORAGE_COMPARACAO);
-                    const comparacaoEscolhida = (estado.comparacao && estado.comparacao.a && estado.comparacao.b) ? estado.comparacao : (comparacaoPersistida ? JSON.parse(comparacaoPersistida) : null);
-                    if (comparacaoEscolhida && comparacaoEscolhida.a && comparacaoEscolhida.b) {
-                        const filhosA = Array.isArray(comparacaoEscolhida.a.filhosCreche) ? comparacaoEscolhida.a.filhosCreche : [];
-                        const filhosB = Array.isArray(comparacaoEscolhida.b.filhosCreche) ? comparacaoEscolhida.b.filhosCreche : [];
-                        renderizarListaFilhosCrecheComparacao('a', filhosA);
-                        renderizarListaFilhosCrecheComparacao('b', filhosB);
-
-                        Object.entries(comparacaoEscolhida.a).forEach(([key, value]) => {
-                            const inputKey = key === 'anoInicial' ? 'padraoAtual' : key;
-                            const input = document.getElementById(`comp-a-${inputKey}`);
-                            if (!input) return;
-                            if (input.type === 'checkbox') input.checked = Boolean(value);
-                            else {
-                                let valorFinal = String(value);
-                                if (inputKey === 'padraoAtual' && Number(value) >= 1 && Number(value) <= 17) {
-                                    valorFinal = String(Math.min(94, Math.max(59, Number(value) + 58)));
-                                }
-                                if (key === 'aliquotaPrevcom' && Number(value) <= 1) {
-                                    let valorPercentual = Number(value) * 100;
-                                    if (valorPercentual < 1) valorPercentual *= 100;
-                                    valorFinal = String(valorPercentual);
-                                }
-                                input.value = valorFinal;
-                            }
-                        });
-                        Object.entries(comparacaoEscolhida.b).forEach(([key, value]) => {
-                            const inputKey = key === 'anoInicial' ? 'padraoAtual' : key;
-                            const input = document.getElementById(`comp-b-${inputKey}`);
-                            if (!input) return;
-                            if (input.type === 'checkbox') input.checked = Boolean(value);
-                            else {
-                                let valorFinal = String(value);
-                                if (inputKey === 'padraoAtual' && Number(value) >= 1 && Number(value) <= 17) {
-                                    valorFinal = String(Math.min(94, Math.max(59, Number(value) + 58)));
-                                }
-                                if (key === 'aliquotaPrevcom' && Number(value) <= 1) {
-                                    let valorPercentual = Number(value) * 100;
-                                    if (valorPercentual < 1) valorPercentual *= 100;
-                                    valorFinal = String(valorPercentual);
-                                }
-                                input.value = valorFinal;
-                            }
-                        });
-                    }
-                }
-
-                atualizarCamposFilhos();
-                atualizarEstadoAliquotaPrevcomComparacao();
-            } catch (e) {
-                console.warn("Erro ao ler estado do localStorage:", e);
-            }
-        }
-
-        function inicializarInterface() {
-            // Preenche opções do padrão inicial (TC-50 a TC-94)
-            const selectAno = document.getElementById('anoInicial');
-            selectAno.innerHTML = '';
-            for (let a = 1; a <= 17; a++) {
-                let opt = document.createElement('option');
-                opt.value = a;
-                opt.innerText = `${a}º Ano` + (a === 1 ? ' (Ingresso / TC-59)' : '');
-                selectAno.appendChild(opt);
-            }
-            selectAno.value = "1";
-
-            construirCamposComparacao();
-
-            document.getElementById('c_pontoADE').innerText = formatarMoeda(CONSTANTES.VALOR_PONTO_ADE_NS);
-            document.getElementById('c_auxAlimentacao').innerText = formatarMoeda(CONSTANTES.AUXILIO_ALIMENTACAO);
-            document.getElementById('c_auxSaude').innerText = formatarMoeda(CONSTANTES.AUXILIO_SAUDE);
-            document.getElementById('c_auxCreche').innerText = formatarMoeda(CONSTANTES.AUXILIO_CRECHE_PADRAO);
-            document.getElementById('c_auxCrecheEsp').innerText = formatarMoeda(CONSTANTES.AUXILIO_CRECHE_ESPECIAL);
-            document.getElementById('c_idadeMaxCreche').innerText = `${CONSTANTES.IDADE_MAXIMA_CRECHE} anos`;
-            document.getElementById('c_aliquotaRpps').innerText = (100.0 * CONSTANTES.ALIQUOTA_RPPS_INTEGRAL) + '%';
-            document.getElementById('c_deducaoRpps').innerText = formatarMoeda(CONSTANTES.PARCELA_DEDUZIR_RPPS);
-            document.getElementById('c_deducaoDepIRPF').innerText = formatarMoeda(CONSTANTES.DEDUCAO_DEPENDENTE_IRPF);
-            document.getElementById('c_tetoRGPS').innerText = `${formatarMoeda(CONSTANTES.TETO_RGPS)} (${formatarMoeda(CONSTANTES.DESCONTO_RPPS_INSS_TETO)})`;
-            document.getElementById('c_asscontas').innerText = formatarMoeda(CONSTANTES.MENSALIDADE_ASSCONTAS);
-            document.getElementById('c_audtce').innerText = formatarMoeda(CONSTANTES.DESCONTO_AUDTCE_MG);
-            document.getElementById('c_tetoConstitucional').innerText = formatarMoeda(CONSTANTES.TETO_CONSTITUCIONAL);
-
-
-            const selectFG = document.getElementById('funcaoGratificada');
-            selectFG.innerHTML = '';
-            for (let fg in FUNCOES_GRATIFICADAS) {
-                let opt = document.createElement('option');
-                opt.value = fg;
-                opt.innerText = `${fg} (${formatarMoeda(FUNCOES_GRATIFICADAS[fg])})`;
-                selectFG.appendChild(opt);
-            }
-
-            renderizarListaFilhosCreche();
-            carregarEstado();
-            atualizarCamposFilhos();
-            atualizarEstadoAliquotaPrevcomComparacao();
-            atualizarModoVisual();
-            calcularSimulacao();
-            calcularComparacao();
-            atualizarBotaoTema();
-            atualizarAvisoReajuste();
-        }
-
-        function calcularAuxilioCrecheAno(filhos, anoSimulacao) {
-            let total = 0.0;
-            filhos.forEach(filho => {
-                if (filho.tipo !== "NENHUM") {
-                    let idadeNoAno = filho.idadeInicial + (anoSimulacao - 1);
-                    const aplicaSemLimite = filho.tipo === "ESPECIAL_SEM_IDADE";
-
-                    if (aplicaSemLimite || idadeNoAno <= CONSTANTES.IDADE_MAXIMA_CRECHE) {
-                        if (filho.tipo === "PADRAO") {
-                            total += CONSTANTES.AUXILIO_CRECHE_PADRAO;
-                        } else if (filho.tipo === "ESPECIAL" || filho.tipo === "ESPECIAL_SEM_IDADE") {
-                            total += CONSTANTES.AUXILIO_CRECHE_ESPECIAL;
-                        }
-                    }
-                }
-            });
-            return total;
-        }
-
-        function renderizarListaFilhosCreche(filhos = []) {
-            const container = document.getElementById('listaFilhosCreche');
-            if (!container) return;
-
-            container.innerHTML = '';
-
-            const dadosFilhos = Array.isArray(filhos) && filhos.length > 0 ? filhos : [];
-
-            dadosFilhos.forEach((filho, index) => {
-                const item = document.createElement('div');
-                item.className = 'filho-creche-item';
-
-                const label = document.createElement('div');
-                label.className = 'filho-creche-label';
-                label.textContent = `Auxílio-Creche ${index + 1}`;
-
-                const controls = document.createElement('div');
-                controls.className = 'filho-creche-controls';
-
-                const select = document.createElement('select');
-                select.id = `filho${index + 1}Tipo`;
-                select.setAttribute('onchange', 'atualizarCamposFilhos(); calcularSimulacao();');
-                select.innerHTML = `
-                    <option value="PADRAO">Padrão</option>
-                    <option value="ESPECIAL">Especial</option>
-                    <option value="ESPECIAL_SEM_IDADE">Especial sem limite de idade</option>
-                `;
-                select.value = (filho.tipo && filho.tipo !== 'NENHUM') ? filho.tipo : 'PADRAO';
-
-                const input = document.createElement('input');
-                input.type = 'number';
-                input.id = `filho${index + 1}Idade`;
-                input.value = filho.idadeInicial ?? 0;
-                input.min = '0';
-                input.max = '6';
-                input.setAttribute('onchange', 'calcularSimulacao();');
-
-                const labelIdade = document.createElement('label');
-                labelIdade.setAttribute('for', input.id);
-                labelIdade.textContent = 'Idade:';
-
-                const botaoRemover = document.createElement('button');
-                botaoRemover.type = 'button';
-                botaoRemover.className = 'btn-remover-creche';
-                botaoRemover.textContent = 'Remover';
-                botaoRemover.onclick = () => {
-                    removerFilhoCreche(index);
-                };
-
-                controls.appendChild(select);
-                controls.appendChild(labelIdade);
-                controls.appendChild(input);
-                controls.appendChild(botaoRemover);
-
-                item.appendChild(label);
-                item.appendChild(controls);
-                container.appendChild(item);
-            });
-
-            atualizarCamposFilhos();
-        }
-
-        function adicionarFilhoCreche() {
-            const container = document.getElementById('listaFilhosCreche');
-            if (!container) return;
-
-            const filhosAtuais = obterFilhosCreche();
-            filhosAtuais.push({ tipo: 'NENHUM', idadeInicial: 0 });
-            renderizarListaFilhosCreche(filhosAtuais);
-            calcularSimulacao();
-        }
-
-        function removerFilhoCreche(index) {
-            const filhosAtuais = obterFilhosCreche();
-            filhosAtuais.splice(index, 1);
-            renderizarListaFilhosCreche(filhosAtuais);
-            calcularSimulacao();
-        }
-
-        function atualizarCamposFilhos() {
-            document.querySelectorAll('#listaFilhosCreche .filho-creche-item').forEach((item) => {
-                const selectTipo = item.querySelector('select');
-                const inputIdade = item.querySelector('input');
-                if (selectTipo && inputIdade) {
-                    const semIdade = (selectTipo.value === "NENHUM" || selectTipo.value === "ESPECIAL_SEM_IDADE");
-                    inputIdade.disabled = semIdade;
-                    inputIdade.placeholder = 'Idade';
-                    if (selectTipo.value === 'NENHUM') {
-                        inputIdade.value = '0';
-                    }
-                }
-            });
-            const selectRegime = document.getElementById('regimePrevidencia');
-            const inputAliquotaPrevcom = document.getElementById('aliquotaPrevcom');
-            const groupAliquota = inputAliquotaPrevcom ? inputAliquotaPrevcom.closest('.form-group') : null;
-            const isPrevcomAtivo = selectRegime ? (selectRegime.value === "NOVO_PREVCOM") : false;
-            if (inputAliquotaPrevcom) {
-                inputAliquotaPrevcom.disabled = !isPrevcomAtivo;
-            }
-            if (groupAliquota) {
-                groupAliquota.classList.toggle('campo-desabilitado', !isPrevcomAtivo);
-            }
-        }
-
-        function atualizarEstadoAliquotaPrevcomComparacao() {
-            ['a', 'b'].forEach((codigo) => {
-                const selectRegime = document.getElementById(`comp-${codigo}-regimePrevidencia`);
-                const inputAliquotaPrevcom = document.getElementById(`comp-${codigo}-aliquotaPrevcom`);
-                const groupAliquota = inputAliquotaPrevcom ? inputAliquotaPrevcom.closest('.form-group') : null;
-                const isPrevcomAtivo = selectRegime ? (selectRegime.value === 'NOVO_PREVCOM') : false;
-
-                if (inputAliquotaPrevcom) {
-                    inputAliquotaPrevcom.disabled = !isPrevcomAtivo;
-                }
-                if (groupAliquota) {
-                    groupAliquota.classList.toggle('campo-desabilitado', !isPrevcomAtivo);
-                }
-            });
-        }
-
-        function obterFilhosCreche() {
-            const filhos = [];
-            document.querySelectorAll('#listaFilhosCreche .filho-creche-item').forEach((item) => {
-                const selectTipo = item.querySelector('select');
-                const inputIdade = item.querySelector('input');
-                if (!selectTipo || !inputIdade) return;
-                filhos.push({
-                    tipo: selectTipo.value,
-                    idadeInicial: parseInt(inputIdade.value) || 0
-                });
-            });
-            return filhos;
-        }
-
-        function ocultarColunasZero() {
-            const tabela = document.querySelector('.table-container table');
-            if (!tabela) return;
-
-            const headers = tabela.querySelectorAll('thead th');
-            const linhas = tabela.querySelectorAll('tbody tr');
-            if (linhas.length === 0) return;
-
-            const numColunas = headers.length;
-            const opcaoDecimoTerceiro = document.getElementById('decimoTerceiroSalario').value || 'NAO';
-            const headerRemuneracaoLiquida = document.getElementById('header-remuneracao-liquida');
-            const indiceColunaRemuneracaoLiquida = headerRemuneracaoLiquida ? Array.from(headers).indexOf(headerRemuneracaoLiquida) : -1;
-            const indiceColunaSoma = Array.from(headers).findIndex(th => th.textContent.includes('Soma Rem. Líq.'));
-
-            if (headerRemuneracaoLiquida) {
-                if (opcaoDecimoTerceiro !== 'NAO') {
-                    headerRemuneracaoLiquida.textContent = 'Remuneração Líq. do Mês';
-                } else {
-                    headerRemuneracaoLiquida.textContent = 'Remuneração Líquida';
-                }
-            }
-
-            for (let colIndex = 0; colIndex < numColunas; colIndex++) {
-                let todosZero = true;
-
-                if (colIndex === indiceColunaSoma && opcaoDecimoTerceiro === 'NAO') {
-                    const displayVal = 'none';
-                    headers[colIndex].style.display = displayVal;
-                    linhas.forEach(linha => {
-                        if (linha.children[colIndex]) {
-                            linha.children[colIndex].style.display = displayVal;
-                        }
-                    });
-                    continue;
-                }
-
-                linhas.forEach(linha => {
-                    const celula = linha.children[colIndex];
-                    if (celula) {
-                        const texto = celula.innerText.trim();
-                        const valorNumerico = parseFloat(texto.replace(/[^\d,-]/g, '').replace(',', '.'));
-
-                        if (!isNaN(valorNumerico) && Math.abs(valorNumerico) > 0.001) {
-                            todosZero = false;
-                        }
-                    }
-                });
-
-                const displayVal = todosZero ? 'none' : '';
-                headers[colIndex].style.display = displayVal;
-                linhas.forEach(linha => {
-                    if (linha.children[colIndex]) {
-                        linha.children[colIndex].style.display = displayVal;
-                    }
-                });
-            }
-        }
-
-        function calcularSimulacao() {
-            if (obterModoAtual() === 'comparacao') {
-                calcularComparacao();
-                return;
-            }
-
-            atualizarCamposFilhos();
-            const anoInicial = parseInt(document.getElementById('anoInicial').value) || 1;
-            const pontosADE = Math.min(100, Math.max(0, parseFloat(document.getElementById('pontosADE').value) || 0));
-            const avancoTitulacao = parseInt(document.getElementById('avancoTitulacao').value) || 0;
-            const pctInflacao = (parseFloat(document.getElementById('correcaoInflacao').value) || 0) / 100.0;
-            const modoReajuste = document.getElementById('modoReajuste').value;
-            const tetoConstitucional = CONSTANTES.TETO_CONSTITUCIONAL;
-            const regimePrev = document.getElementById('regimePrevidencia').value;
-            const aliquotaPrevcom = (parseFloat(document.getElementById('aliquotaPrevcom').value) || 0) / 100.0;
-            const qtdDependentesIRPF = parseInt(document.getElementById('qtdDependentesIRPF').value) || 0;
-            const opcaoDecimoTerceiro = document.getElementById('decimoTerceiroSalario').value || 'NAO';
-            const outrasVerbasIndenizatorias = Math.max(0.0, parseFloat(document.getElementById('outrasVerbasIndenizatorias').value) || 0.0);
-            const diasFerias = Math.max(0, parseInt(document.getElementById('feriasDias').value) || 0);
-            const incideAdePrev = document.getElementById('incideAdePrev').checked;
-            const incideFuncaoPrev = document.getElementById('incideFuncaoPrev').checked;
-            const nomeFG = document.getElementById('funcaoGratificada').value;
-
-            const filhos = obterFilhosCreche();
-
-            const valorFGBase = FUNCOES_GRATIFICADAS[nomeFG] || 0.0;
-            const tbody = document.getElementById('tabelaCorpo');
-            tbody.innerHTML = '';
-
-            const classeCorrigida = (pctInflacao > 0) ? 'valor-corrigido' : '';
-            let alcancouTopo = false;
-
-            // Loop a partir do Ano Inicial selecionado até o 17º Ano
-            for (let ano = anoInicial; ano <= 17; ano++) {
-                if (alcancouTopo) {
-                    break; // Interrompe a renderização após exibir o ano em que o topo TC-94 foi atingido
-                }
-
-                const step = PADROES_BASE_CARREIRA[ano - 1];
-                const padraoEfetivo = Math.min(CONSTANTES.PADRAO_MAXIMO, step.padraoBase + avancoTitulacao);
-
-                if (padraoEfetivo >= CONSTANTES.PADRAO_MAXIMO) {
-                    alcancouTopo = true;
-                }
-
-                const vencimentoOriginal = TABELA_VENCIMENTOS[padraoEfetivo] || 0.0;
-                
-                const anosPassados = ano - anoInicial;
-
-                const fatorReajuste =
-                    modoReajuste === 'COMPOSTO'
-                        ? Math.pow(1 + pctInflacao, anosPassados + 1)
-                        : (1 + pctInflacao);
-
-                const vencimentoBase =
-                    vencimentoOriginal * fatorReajuste;
-                                
-                // ADE é pago a partir do 2º ano de carreira (ano > 1)
-                const recebeADE = (ano > 1);
-                
-                const valorADE =
-                    recebeADE
-                        ? (pontosADE * CONSTANTES.VALOR_PONTO_ADE_NS * fatorReajuste)
-                        : 0.0;
-
-                const valorFG = valorFGBase * fatorReajuste;
-
-                const remunSujeitaTeto = vencimentoBase + valorADE + valorFG;
-                const abateTeto = Math.max(0.0, remunSujeitaTeto - tetoConstitucional);
-                const remunEfetivaTributavel = remunSujeitaTeto - abateTeto;
-
-                // Cálculo da base de cálculo previdenciária conforme os checkboxes
-                const fatorTeto = remunSujeitaTeto > 0 ? (remunEfetivaTributavel / remunSujeitaTeto) : 1;
-                let basePrevidencia = vencimentoBase * fatorTeto;
-                if (incideAdePrev) basePrevidencia += (valorADE * fatorTeto);
-                if (incideFuncaoPrev) basePrevidencia += (valorFG * fatorTeto);
-
-                // Idade da criança evolui a partir do ano inicial visível da simulação
-                const anosPassadosNaSimulacao = (ano - anoInicial) + 1;
-                const valorAuxCrecheAno = calcularAuxilioCrecheAno(filhos, anosPassadosNaSimulacao);
-                const valorFerias = diasFerias > 0 ? ((remunEfetivaTributavel) / (22 * 3)) * diasFerias : 0.0;
-                const remunBrutaTotal = vencimentoBase + valorADE + valorFG + CONSTANTES.AUXILIO_ALIMENTACAO + CONSTANTES.AUXILIO_SAUDE + outrasVerbasIndenizatorias + valorAuxCrecheAno + valorFerias;
-
-                let descPrevidencia = 0.0;
-                if (regimePrev === "ANTIGO_RPPS") {
-                    descPrevidencia = Math.max(0.0, (basePrevidencia * CONSTANTES.ALIQUOTA_RPPS_INTEGRAL) - CONSTANTES.PARCELA_DEDUZIR_RPPS);
-                } else {
-                    // Novo regime: desconta o teto do RGPS ou a alíquota sobre a base se esta for inferior ao teto
-                    if (basePrevidencia >= CONSTANTES.TETO_RGPS) {
-                        descPrevidencia = CONSTANTES.DESCONTO_RPPS_INSS_TETO;
-                    } else {
-                        descPrevidencia = Math.max(0.0, (basePrevidencia * CONSTANTES.ALIQUOTA_RPPS_INTEGRAL) - CONSTANTES.PARCELA_DEDUZIR_RPPS);
-                    }
-                }
-
-                let descPrevcom = 0.0;
-                if (regimePrev === "NOVO_PREVCOM") {
-                    const basePrevcomAposAbate = Math.max(0.0, basePrevidencia - CONSTANTES.TETO_RGPS);
-                    descPrevcom = basePrevcomAposAbate * aliquotaPrevcom;
-                }
-
-                const deducaoDependentesTotal = qtdDependentesIRPF * CONSTANTES.DEDUCAO_DEPENDENTE_IRPF;
-                const baseIRPF = Math.max(0.0, remunEfetivaTributavel - descPrevidencia - descPrevcom - deducaoDependentesTotal);
-                const descIRPF = Math.max(0.0, (baseIRPF * CONSTANTES.ALIQUOTA_MAX_IRPF) - CONSTANTES.PARCELA_DEDUZIR_IRPF);
-                const impostoFerias = valorFerias * CONSTANTES.ALIQUOTA_MAX_IRPF;
-
-                const valorBaseDecimo = remunSujeitaTeto;
-                const primeiraParcelaDecimo = valorBaseDecimo / 2.0;
-                const segundaParcelaDecimo = Math.max(0.0, valorBaseDecimo - abateTeto - descPrevidencia - descPrevcom - descIRPF - primeiraParcelaDecimo);
-
-                let valorDecimoSalario = 0.0;
-                if (opcaoDecimoTerceiro === 'PRIMEIRA') {
-                    valorDecimoSalario = primeiraParcelaDecimo;
-                } else if (opcaoDecimoTerceiro === 'SEGUNDA') {
-                    valorDecimoSalario = segundaParcelaDecimo;
-                }
-
-                const eAssociado = document.getElementById('associadoAsscontas').checked;
-                const eAssociadoAudtce = document.getElementById('associadoAudtce').checked;
-                const descAsscontas = eAssociado ? CONSTANTES.MENSALIDADE_ASSCONTAS : 0.0;
-                const descAudtce = eAssociadoAudtce ? CONSTANTES.DESCONTO_AUDTCE_MG : 0.0;
-                const descOutros = Math.max(0.0, parseFloat(document.getElementById('outrosDescontos').value) || 0.0);
-
-                // Soma total dos descontos (Previdência + Prevcom + IRPF + IRPF Férias + Abate-Teto + ASSCONTAS + AudTCE-MG + Outros)
-                const totalDescontosComAbate = descPrevidencia + descPrevcom + descIRPF + impostoFerias + abateTeto + descAsscontas + descAudtce + descOutros;
-
-                // Remuneração Líquida Final (bruta total menos os descontos de folha efetivos)
-                const remunLiquida = remunBrutaTotal - totalDescontosComAbate;
-                const somaRemuneracaoLiquida = remunLiquida + valorDecimoSalario;
-
-                // Renderização das células da tabela (incluindo as colunas do 13º e da soma final)
-                let tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td class="text-center font-bold">${ano}º Ano</td>
-                    <td class="text-center font-bold">TC-${padraoEfetivo}</td>
-                    <td class="${classeCorrigida}">${formatarMoeda(vencimentoBase)}</td>
-                    <td class="${classeCorrigida}">${formatarMoeda(valorADE)}</td>
-                    <td class="${classeCorrigida}">${formatarMoeda(valorFG)}</td>
-                    <td>${formatarMoeda(valorFerias)}</td>
-                    <td>${formatarMoeda(valorAuxCrecheAno)}</td>
-                    <td>${formatarMoeda(CONSTANTES.AUXILIO_ALIMENTACAO)}</td>
-                    <td>${formatarMoeda(CONSTANTES.AUXILIO_SAUDE)}</td>
-                    <td>${formatarMoeda(outrasVerbasIndenizatorias)}</td>
-                    <td class="col-bruta">${formatarMoeda(remunBrutaTotal)}</td>
-                    <td class="col-desconto">${formatarMoeda(abateTeto)}</td>
-                    <td class="col-desconto">${formatarMoeda(descPrevidencia)}</td>
-                    <td class="col-desconto">${formatarMoeda(descPrevcom)}</td>
-                    <td class="col-desconto">${formatarMoeda(descIRPF)}</td>
-                    <td class="col-desconto">${formatarMoeda(impostoFerias)}</td>
-                    <td class="col-desconto">${formatarMoeda(descAsscontas)}</td>
-                    <td class="col-desconto">${formatarMoeda(descAudtce)}</td>
-                    <td class="col-desconto">${formatarMoeda(descOutros)}</td>
-                    <td class="col-desconto col-destaque">${formatarMoeda(totalDescontosComAbate)}</td>
-                    <td class="col-liquido">${formatarMoeda(remunLiquida)}</td>
-                    <td class="col-decimo">${formatarMoeda(valorDecimoSalario)}</td>
-                    <td class="col-liquido">${formatarMoeda(somaRemuneracaoLiquida)}</td>
-                `;
-                tbody.appendChild(tr);
-            }
-            // Oculta automaticamente as colunas que estiverem zeradas em todas as linhas
-            ocultarColunasZero();
-            salvarEstado();
-        }
-        (function registrarHit() {
-            const host = window.location.hostname;
-            const isLocalhost = host === "localhost" || host === "127.0.0.1" || host.endsWith(".local");
-            const isFileProtocol = window.location.protocol === "file:";
-            const ua = navigator.userAgent || "";
-            const isAutomationBrowser = Boolean(
-                window.navigator.webdriver ||
-                window.__playwright__ ||
-                window.__pw__ ||
-                /playwright|puppeteer|selenium|webdriver|headless/i.test(ua)
-            );
-
-            // Ignora acessos em ambientes locais e em browsers automatizados (ex.: Copilot/Playwright)
-            if (isLocalhost || isFileProtocol || isAutomationBrowser) {
-                console.log("[Analytics] Ambiente de teste/automação detectado: hit ignorado.");
-                return;
-            }
-
-            const pixel = new Image();
-            pixel.src = "https://hitscounter.dev/api/hit?url=https%3A%2F%2Fgabrielgbs.github.io%2Fsimulador-tcemg%2F&label=Visitas&icon=suit-heart-fill&color=%230d6efd&message=&style=flat&tz=UTC";
         })();
 
-        window.onload = inicializarInterface;
+        const combinado = {
+            ...estadoAtual,
+            ...payload,
+            schemaVersion: VERSAO_SCHEMA
+        };
+
+        storage.setItem(CHAVE_STORAGE, JSON.stringify(combinado));
+
+        // Remove chaves legadas redundantes após unificação na chave única versionada
+        storage.removeItem?.(CHAVE_STORAGE_MODO_LEGADA);
+        storage.removeItem?.(CHAVE_STORAGE_COMPARACAO_LEGADA);
+    } catch (e) {
+        console.warn('localStorage inacessível ao salvar estado:', e);
+    }
+}
+
+// === src/ui/analytics.mjs ===
+function registrarHit() {
+    const host = window.location.hostname;
+    const isLocalhost = host === 'localhost' || host === '127.0.0.1' || host.endsWith('.local');
+    const isFileProtocol = window.location.protocol === 'file:';
+    const ua = navigator.userAgent || '';
+    const isAutomationBrowser = Boolean(
+        window.navigator.webdriver ||
+        window.__playwright__ ||
+        window.__pw__ ||
+        /playwright|puppeteer|selenium|webdriver|headless/i.test(ua)
+    );
+
+    if (isLocalhost || isFileProtocol || isAutomationBrowser) {
+        console.log('[Analytics] Ambiente de teste/automação detectado: hit ignorado.');
+        return;
+    }
+
+    const pixel = new Image();
+    pixel.src = 'https://hitscounter.dev/api/hit?url=https%3A%2F%2Fgabrielgbs.github.io%2Fsimulador-tcemg%2F&label=Visitas&icon=suit-heart-fill&color=%230d6efd&message=&style=flat&tz=UTC';
+}
+
+// === src/engine/calculo.mjs ===
+function limitarNumero(valor, minimo, maximo, fallback = minimo) {
+    const numero = Number(valor);
+    if (!Number.isFinite(numero)) {
+        return fallback;
+    }
+    return Math.min(maximo, Math.max(minimo, numero));
+}
+
+function calcularAuxilioCrecheAno(filhos, anoSimulacao = 1, constantes = VIGENCIA_ATUAL.constantes) {
+    if (!Array.isArray(filhos) || filhos.length === 0) {
+        return 0.0;
+    }
+
+    let total = 0.0;
+    for (const filho of filhos) {
+        if (!filho || filho.tipo === 'NENHUM') {
+            continue;
+        }
+        const idadeInicial = Math.max(0, Number(filho.idadeInicial) || 0);
+        const idadeNoAno = idadeInicial + (anoSimulacao - 1);
+        const aplicaSemLimite = filho.tipo === 'ESPECIAL_SEM_IDADE';
+
+        if (aplicaSemLimite || idadeNoAno <= constantes.IDADE_MAXIMA_CRECHE) {
+            if (filho.tipo === 'PADRAO') {
+                total += constantes.AUXILIO_CRECHE_PADRAO;
+            } else if (filho.tipo === 'ESPECIAL' || filho.tipo === 'ESPECIAL_SEM_IDADE') {
+                total += constantes.AUXILIO_CRECHE_ESPECIAL;
+            }
+        }
+    }
+    return total;
+}
+
+function calcularCenarioMensal(parametros, vigencia = VIGENCIA_ATUAL) {
+    const { constantes, tabelaVencimentos, funcoesGratificadas } = vigencia;
+
+    const padraoBase = limitarNumero(
+        parametros.padraoBase ?? parametros.padraoAtual,
+        constantes.PADRAO_MINIMO_CARREIRA,
+        constantes.PADRAO_MAXIMO,
+        constantes.PADRAO_MINIMO_CARREIRA
+    );
+    const avancoTitulacao = Math.max(0, parseInt(parametros.avancoTitulacao, 10) || 0);
+    const padraoEfetivo = Math.min(constantes.PADRAO_MAXIMO, padraoBase + avancoTitulacao);
+
+    const vencimentoOriginal = tabelaVencimentos[padraoEfetivo] || 0.0;
+    const pctInflacao = Math.max(0, Number(parametros.correcaoInflacao) || 0) / 100.0;
+    const fatorReajuste = Number.isFinite(Number(parametros.fatorReajuste))
+        ? Number(parametros.fatorReajuste)
+        : (1 + pctInflacao);
+
+    const vencimentoBase = vencimentoOriginal * fatorReajuste;
+
+    const recebeADE = parametros.recebeADE !== undefined ? Boolean(parametros.recebeADE) : true;
+    const pontosADE = limitarNumero(parametros.pontosADE, 0, 100, 0);
+    const valorADE = recebeADE
+        ? (pontosADE * constantes.VALOR_PONTO_ADE_NS * fatorReajuste)
+        : 0.0;
+
+    const valorFGBase = funcoesGratificadas[parametros.funcaoGratificada] || 0.0;
+    const valorFG = valorFGBase * fatorReajuste;
+
+    const remunSujeitaTeto = vencimentoBase + valorADE + valorFG;
+    const abateTeto = Math.max(0.0, remunSujeitaTeto - constantes.TETO_CONSTITUCIONAL);
+    const remunEfetivaTributavel = remunSujeitaTeto - abateTeto;
+
+    const fatorTeto = remunSujeitaTeto > 0 ? (remunEfetivaTributavel / remunSujeitaTeto) : 1;
+    let basePrevidencia = vencimentoBase * fatorTeto;
+    if (parametros.incideAdePrev) {
+        basePrevidencia += valorADE * fatorTeto;
+    }
+    if (parametros.incideFuncaoPrev) {
+        basePrevidencia += valorFG * fatorTeto;
+    }
+    basePrevidencia = Math.max(0.0, basePrevidencia);
+
+    const anoSimulacao = Math.max(1, parseInt(parametros.anoSimulacao, 10) || 1);
+    const valorAuxCreche = calcularAuxilioCrecheAno(parametros.filhosCreche || [], anoSimulacao, constantes);
+    const outrasVerbasIndenizatorias = Math.max(0.0, Number(parametros.outrasVerbasIndenizatorias) || 0.0);
+
+    const feriasDias = Math.max(0, parseInt(parametros.feriasDias, 10) || 0);
+    const valorFerias = feriasDias > 0
+        ? (remunEfetivaTributavel / (constantes.DIAS_UTEIS_BASE_FERIAS * 3)) * feriasDias
+        : 0.0;
+
+    const auxAlimentacao = constantes.AUXILIO_ALIMENTACAO;
+    const auxSaude = constantes.AUXILIO_SAUDE;
+
+    const remuneracaoBruta =
+        vencimentoBase +
+        valorADE +
+        valorFG +
+        auxAlimentacao +
+        auxSaude +
+        outrasVerbasIndenizatorias +
+        valorAuxCreche +
+        valorFerias;
+
+    let descPrevidencia = 0.0;
+    if (parametros.regimePrevidencia === 'ANTIGO_RPPS') {
+        descPrevidencia = Math.max(
+            0.0,
+            (basePrevidencia * constantes.ALIQUOTA_RPPS_INTEGRAL) - constantes.PARCELA_DEDUZIR_RPPS
+        );
+    } else if (basePrevidencia >= constantes.TETO_RGPS) {
+        descPrevidencia = constantes.DESCONTO_RPPS_INSS_TETO;
+    } else {
+        descPrevidencia = Math.max(
+            0.0,
+            (basePrevidencia * constantes.ALIQUOTA_RPPS_INTEGRAL) - constantes.PARCELA_DEDUZIR_RPPS
+        );
+    }
+
+    let descPrevcom = 0.0;
+    if (parametros.regimePrevidencia === 'NOVO_PREVCOM') {
+        const basePrevcom = Math.max(0.0, basePrevidencia - constantes.TETO_RGPS);
+        const aliquotaPrevcomDecimal = Math.max(0.0, Number(parametros.aliquotaPrevcom) || 0) / 100.0;
+        descPrevcom = basePrevcom * aliquotaPrevcomDecimal;
+    }
+
+    const qtdDependentesIRPF = Math.max(0, parseInt(parametros.qtdDependentesIRPF, 10) || 0);
+    const deducaoDependentesTotal = qtdDependentesIRPF * constantes.DEDUCAO_DEPENDENTE_IRPF;
+    const baseIRPF = Math.max(
+        0.0,
+        remunEfetivaTributavel - descPrevidencia - descPrevcom - deducaoDependentesTotal
+    );
+    const descIRPF = Math.max(
+        0.0,
+        (baseIRPF * constantes.ALIQUOTA_MAX_IRPF) - constantes.PARCELA_DEDUZIR_IRPF
+    );
+    const impostoFerias = valorFerias * constantes.ALIQUOTA_MAX_IRPF;
+
+    const descAsscontas = parametros.associadoAsscontas ? constantes.MENSALIDADE_ASSCONTAS : 0.0;
+    const descAudtce = parametros.associadoAudtce ? constantes.DESCONTO_AUDTCE_MG : 0.0;
+    const descOutros = Math.max(0.0, Number(parametros.outrosDescontos) || 0.0);
+
+    const totalDescontos =
+        descPrevidencia +
+        descPrevcom +
+        descIRPF +
+        impostoFerias +
+        abateTeto +
+        descAsscontas +
+        descAudtce +
+        descOutros;
+
+    const remuneracaoLiquida = remuneracaoBruta - totalDescontos;
+
+    const valorBaseDecimo = remunSujeitaTeto;
+    const primeiraParcelaDecimo = valorBaseDecimo / 2.0;
+    const segundaParcelaDecimo = Math.max(
+        0.0,
+        valorBaseDecimo - abateTeto - descPrevidencia - descPrevcom - descIRPF - primeiraParcelaDecimo
+    );
+
+    let valorDecimo = 0.0;
+    if (parametros.decimoTerceiroSalario === 'PRIMEIRA') {
+        valorDecimo = primeiraParcelaDecimo;
+    } else if (parametros.decimoTerceiroSalario === 'SEGUNDA') {
+        valorDecimo = segundaParcelaDecimo;
+    }
+
+    return {
+        padraoBase,
+        padraoEfetivo,
+        vencimentoBase,
+        valorADE,
+        valorFG,
+        valorFerias,
+        valorAuxCreche,
+        auxAlimentacao,
+        auxSaude,
+        outrasVerbasIndenizatorias,
+        remuneracaoBruta,
+        remunSujeitaTeto,
+        remunEfetivaTributavel,
+        basePrevidencia,
+        abateTeto,
+        descPrevidencia,
+        descPrevcom,
+        descIRPF,
+        impostoFerias,
+        descAsscontas,
+        descAudtce,
+        descOutros,
+        totalDescontos,
+        remuneracaoLiquida,
+        valorDecimo,
+        somaRemuneracaoLiquida: remuneracaoLiquida + valorDecimo
+    };
+}
+
+function calcularSimulacaoCarreira(parametros, vigencia = VIGENCIA_ATUAL) {
+    const { constantes, padroesBaseCarreira } = vigencia;
+    const totalAnos = padroesBaseCarreira.length;
+    const anoInicial = limitarNumero(parseInt(parametros.anoInicial, 10) || 1, 1, totalAnos, 1);
+    const pctInflacao = Math.max(0, Number(parametros.correcaoInflacao) || 0) / 100.0;
+    const modoReajuste = parametros.modoReajuste === 'COMPOSTO' ? 'COMPOSTO' : 'UNICO';
+
+    const linhas = [];
+    let alcancouTopo = false;
+
+    for (let ano = anoInicial; ano <= totalAnos; ano++) {
+        if (alcancouTopo) {
+            break;
+        }
+
+        const step = padroesBaseCarreira[ano - 1];
+        const anosPassados = ano - anoInicial;
+        const fatorReajuste = modoReajuste === 'COMPOSTO'
+            ? Math.pow(1 + pctInflacao, anosPassados + 1)
+            : (1 + pctInflacao);
+
+        const resultado = calcularCenarioMensal(
+            {
+                ...parametros,
+                padraoBase: step.padraoBase,
+                recebeADE: ano > 1,
+                fatorReajuste,
+                anoSimulacao: anosPassados + 1
+            },
+            vigencia
+        );
+
+        if (resultado.padraoEfetivo >= constantes.PADRAO_MAXIMO) {
+            alcancouTopo = true;
+        }
+
+        linhas.push({
+            ano,
+            ...resultado
+        });
+    }
+
+    return linhas;
+}
+
+function compararCenarios(parametrosA, parametrosB, vigencia = VIGENCIA_ATUAL) {
+    const cenarioA = calcularCenarioMensal({ ...parametrosA, recebeADE: true, anoSimulacao: 1 }, vigencia);
+    const cenarioB = calcularCenarioMensal({ ...parametrosB, recebeADE: true, anoSimulacao: 1 }, vigencia);
+
+    const totalA = cenarioA.somaRemuneracaoLiquida;
+    const totalB = cenarioB.somaRemuneracaoLiquida;
+    const diferencaBruta = totalB - totalA;
+    const ehEmpate = Math.abs(diferencaBruta) < 0.01;
+    const diferencaLiquida = ehEmpate ? 0 : diferencaBruta;
+    const vencedor = ehEmpate ? 'EMPATE' : (diferencaLiquida > 0 ? 'B' : 'A');
+
+    return {
+        cenarioA,
+        cenarioB,
+        totalA,
+        totalB,
+        ehEmpate,
+        diferencaLiquida,
+        vencedor
+    };
+}
+
+// === src/ui/formatters.mjs ===
+function formatarMoeda(valor) {
+    return (Number(valor) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function formatarDiferencaComparacao(diferencaLiquida, ehEmpate) {
+    const textoResultado = ehEmpate ? 'empate' : (diferencaLiquida > 0 ? 'B vence A' : 'A vence B');
+    if (ehEmpate || diferencaLiquida === 0) {
+        return `${formatarMoeda(0)} (${textoResultado})`;
+    }
+    const sinal = diferencaLiquida > 0 ? '+' : '-';
+    return `${sinal}${formatarMoeda(Math.abs(diferencaLiquida))} (${textoResultado})`;
+}
+
+// === src/ui/carreiraView.mjs ===
+const CAMPOS_TEXTO_CARREIRA = [
+    'anoInicial',
+    'pontosADE',
+    'avancoTitulacao',
+    'correcaoInflacao',
+    'modoReajuste',
+    'regimePrevidencia',
+    'aliquotaPrevcom',
+    'qtdDependentesIRPF',
+    'funcaoGratificada',
+    'decimoTerceiroSalario',
+    'outrasVerbasIndenizatorias',
+    'feriasDias',
+    'outrosDescontos'
+];
+
+const CAMPOS_CHECKBOX_CARREIRA = [
+    'associadoAsscontas',
+    'associadoAudtce',
+    'incideAdePrev',
+    'incideFuncaoPrev'
+];
+
+function preencherConstantesLegais(vigencia) {
+    const c = vigencia.constantes;
+    const subtituloVigencia = document.getElementById('subtitulo-vigencia');
+    if (subtituloVigencia) {
+        subtituloVigencia.textContent = `Base de Cálculo: ${vigencia.rotulo} · `;
+    }
+    const linkTabelaOficial = document.getElementById('link-tabela-oficial');
+    if (linkTabelaOficial) {
+        linkTabelaOficial.href = vigencia.urlTabelaOficial;
+    }
+    const tituloConstantes = document.getElementById('titulo-constantes');
+    if (tituloConstantes) {
+        tituloConstantes.textContent = `Constantes Utilizadas (${vigencia.rotuloCurto})`;
+    }
+
+    const mapa = {
+        c_tetoConstitucional: formatarMoeda(c.TETO_CONSTITUCIONAL),
+        c_pontoADE: formatarMoeda(c.VALOR_PONTO_ADE_NS),
+        c_auxAlimentacao: formatarMoeda(c.AUXILIO_ALIMENTACAO),
+        c_auxSaude: formatarMoeda(c.AUXILIO_SAUDE),
+        c_auxCreche: formatarMoeda(c.AUXILIO_CRECHE_PADRAO),
+        c_auxCrecheEsp: formatarMoeda(c.AUXILIO_CRECHE_ESPECIAL),
+        c_idadeMaxCreche: `${c.IDADE_MAXIMA_CRECHE} anos`,
+        c_aliquotaRpps: `${100.0 * c.ALIQUOTA_RPPS_INTEGRAL}%`,
+        c_deducaoRpps: formatarMoeda(c.PARCELA_DEDUZIR_RPPS),
+        c_deducaoDepIRPF: formatarMoeda(c.DEDUCAO_DEPENDENTE_IRPF),
+        c_tetoRGPS: `${formatarMoeda(c.TETO_RGPS)} (${formatarMoeda(c.DESCONTO_RPPS_INSS_TETO)})`,
+        c_asscontas: formatarMoeda(c.MENSALIDADE_ASSCONTAS),
+        c_audtce: formatarMoeda(c.DESCONTO_AUDTCE_MG)
+    };
+
+    Object.entries(mapa).forEach(([id, texto]) => {
+        const el = document.getElementById(id);
+        if (el) el.innerText = texto;
+    });
+}
+
+function preencherSelectsCarreira(vigencia) {
+    const selectAno = document.getElementById('anoInicial');
+    if (selectAno) {
+        selectAno.innerHTML = '';
+        vigencia.padroesBaseCarreira.forEach(({ ano, padraoBase }) => {
+            const opt = document.createElement('option');
+            opt.value = String(ano);
+            opt.innerText = `${ano}º Ano` + (ano === 1 ? ` (Ingresso / TC-${padraoBase})` : '');
+            selectAno.appendChild(opt);
+        });
+        selectAno.value = '1';
+    }
+
+    const selectFG = document.getElementById('funcaoGratificada');
+    if (selectFG) {
+        selectFG.innerHTML = '';
+        Object.entries(vigencia.funcoesGratificadas).forEach(([fg, valor]) => {
+            const opt = document.createElement('option');
+            opt.value = fg;
+            opt.innerText = `${fg} (${formatarMoeda(valor)})`;
+            selectFG.appendChild(opt);
+        });
+    }
+}
+
+function alternarAbaCarreira(idAba, botaoAtivo) {
+    document.querySelectorAll('#panel-carreira .tab-panel').forEach((painel) => {
+        painel.classList.remove('active');
+    });
+    document.querySelectorAll('#panel-carreira .tab-btn').forEach((botao) => {
+        botao.classList.remove('active');
+    });
+
+    const alvo = document.getElementById(idAba);
+    if (alvo) alvo.classList.add('active');
+    if (botaoAtivo) botaoAtivo.classList.add('active');
+}
+
+function atualizarAvisoReajuste() {
+    const modoEl = document.getElementById('modoReajuste');
+    const alerta = document.getElementById('alertaReajusteComposto');
+    if (modoEl && alerta) {
+        alerta.style.display = modoEl.value === 'COMPOSTO' ? 'block' : 'none';
+    }
+}
+
+function obterFilhosCrecheCarreira() {
+    const filhos = [];
+    document.querySelectorAll('#listaFilhosCreche .filho-creche-item').forEach((item) => {
+        const selectTipo = item.querySelector('select');
+        const inputIdade = item.querySelector('input');
+        if (!selectTipo || !inputIdade) return;
+        filhos.push({
+            tipo: selectTipo.value,
+            idadeInicial: parseInt(inputIdade.value, 10) || 0
+        });
+    });
+    return filhos;
+}
+
+function atualizarEstadoCamposCarreira() {
+    document.querySelectorAll('#listaFilhosCreche .filho-creche-item').forEach((item) => {
+        const selectTipo = item.querySelector('select');
+        const inputIdade = item.querySelector('input');
+        if (selectTipo && inputIdade) {
+            const semIdade = selectTipo.value === 'NENHUM' || selectTipo.value === 'ESPECIAL_SEM_IDADE';
+            inputIdade.disabled = semIdade;
+            inputIdade.placeholder = 'Idade';
+            if (selectTipo.value === 'NENHUM') {
+                inputIdade.value = '0';
+            }
+        }
+    });
+
+    const selectRegime = document.getElementById('regimePrevidencia');
+    const inputAliquotaPrevcom = document.getElementById('aliquotaPrevcom');
+    const groupAliquota = inputAliquotaPrevcom ? inputAliquotaPrevcom.closest('.form-group') : null;
+    const isPrevcomAtivo = selectRegime ? selectRegime.value === 'NOVO_PREVCOM' : false;
+
+    if (inputAliquotaPrevcom) {
+        inputAliquotaPrevcom.disabled = !isPrevcomAtivo;
+    }
+    if (groupAliquota) {
+        groupAliquota.classList.toggle('campo-desabilitado', !isPrevcomAtivo);
+    }
+}
+
+function renderizarListaFilhosCrecheCarreira(filhos = [], onChange) {
+    const container = document.getElementById('listaFilhosCreche');
+    if (!container) return;
+
+    container.innerHTML = '';
+    const dadosFilhos = Array.isArray(filhos) ? filhos : [];
+
+    dadosFilhos.forEach((filho, index) => {
+        const item = document.createElement('div');
+        item.className = 'filho-creche-item';
+
+        const label = document.createElement('div');
+        label.className = 'filho-creche-label';
+        label.textContent = `Auxílio-Creche ${index + 1}`;
+
+        const controls = document.createElement('div');
+        controls.className = 'filho-creche-controls';
+
+        const select = document.createElement('select');
+        select.id = `filho${index + 1}Tipo`;
+        select.innerHTML = `
+            <option value="PADRAO">Padrão</option>
+            <option value="ESPECIAL">Especial</option>
+            <option value="ESPECIAL_SEM_IDADE">Especial sem limite de idade</option>
+        `;
+        select.value = (filho.tipo && filho.tipo !== 'NENHUM') ? filho.tipo : 'PADRAO';
+        select.addEventListener('change', () => {
+            atualizarEstadoCamposCarreira();
+            onChange();
+        });
+
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.id = `filho${index + 1}Idade`;
+        input.value = String(filho.idadeInicial ?? 0);
+        input.min = '0';
+        input.max = '6';
+        input.addEventListener('change', onChange);
+
+        const labelIdade = document.createElement('label');
+        labelIdade.setAttribute('for', input.id);
+        labelIdade.textContent = 'Idade:';
+
+        const botaoRemover = document.createElement('button');
+        botaoRemover.type = 'button';
+        botaoRemover.className = 'btn-remover-creche';
+        botaoRemover.textContent = 'Remover';
+        botaoRemover.addEventListener('click', () => {
+            const atuais = obterFilhosCrecheCarreira();
+            atuais.splice(index, 1);
+            renderizarListaFilhosCrecheCarreira(atuais, onChange);
+            onChange();
+        });
+
+        controls.appendChild(select);
+        controls.appendChild(labelIdade);
+        controls.appendChild(input);
+        controls.appendChild(botaoRemover);
+
+        item.appendChild(label);
+        item.appendChild(controls);
+        container.appendChild(item);
+    });
+
+    atualizarEstadoCamposCarreira();
+}
+
+function adicionarFilhoCrecheCarreira(onChange) {
+    const atuais = obterFilhosCrecheCarreira();
+    atuais.push({ tipo: 'PADRAO', idadeInicial: 0 });
+    renderizarListaFilhosCrecheCarreira(atuais, onChange);
+    onChange();
+}
+
+function coletarParametrosCarreira() {
+    const getVal = (id) => document.getElementById(id)?.value;
+    const getChecked = (id) => Boolean(document.getElementById(id)?.checked);
+
+    return {
+        anoInicial: parseInt(getVal('anoInicial'), 10) || 1,
+        pontosADE: parseFloat(getVal('pontosADE')) || 0,
+        avancoTitulacao: parseInt(getVal('avancoTitulacao'), 10) || 0,
+        correcaoInflacao: Math.max(0, parseFloat(getVal('correcaoInflacao')) || 0),
+        modoReajuste: getVal('modoReajuste') || 'UNICO',
+        regimePrevidencia: getVal('regimePrevidencia') || 'NOVO_PREVCOM',
+        aliquotaPrevcom: parseFloat(getVal('aliquotaPrevcom')) || 0,
+        qtdDependentesIRPF: parseInt(getVal('qtdDependentesIRPF'), 10) || 0,
+        funcaoGratificada: getVal('funcaoGratificada') || 'Nenhuma',
+        decimoTerceiroSalario: getVal('decimoTerceiroSalario') || 'NAO',
+        outrasVerbasIndenizatorias: Math.max(0.0, parseFloat(getVal('outrasVerbasIndenizatorias')) || 0.0),
+        feriasDias: Math.max(0, parseInt(getVal('feriasDias'), 10) || 0),
+        incideAdePrev: getChecked('incideAdePrev'),
+        incideFuncaoPrev: getChecked('incideFuncaoPrev'),
+        associadoAsscontas: getChecked('associadoAsscontas'),
+        associadoAudtce: getChecked('associadoAudtce'),
+        outrosDescontos: Math.max(0.0, parseFloat(getVal('outrosDescontos')) || 0.0),
+        filhosCreche: obterFilhosCrecheCarreira()
+    };
+}
+
+function coletarEstadoFormularioCarreira() {
+    const estado = {};
+    CAMPOS_TEXTO_CARREIRA.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) estado[id] = el.value;
+    });
+    CAMPOS_CHECKBOX_CARREIRA.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) estado[id] = el.checked;
+    });
+    estado.filhosCreche = obterFilhosCrecheCarreira();
+    return estado;
+}
+
+function aplicarEstadoCarreira(estado, onChange) {
+    if (!estado || typeof estado !== 'object') return;
+
+    CAMPOS_TEXTO_CARREIRA.forEach((id) => {
+        if (estado[id] !== undefined) {
+            const el = document.getElementById(id);
+            if (el) el.value = String(estado[id]);
+        }
+    });
+    CAMPOS_CHECKBOX_CARREIRA.forEach((id) => {
+        if (estado[id] !== undefined) {
+            const el = document.getElementById(id);
+            if (el) el.checked = Boolean(estado[id]);
+        }
+    });
+    if (Array.isArray(estado.filhosCreche)) {
+        renderizarListaFilhosCrecheCarreira(estado.filhosCreche, onChange);
+    }
+    atualizarEstadoCamposCarreira();
+    atualizarAvisoReajuste();
+}
+
+function ocultarColunasZero() {
+    const tabela = document.querySelector('#carreira-table-container table');
+    if (!tabela) return;
+
+    const headers = tabela.querySelectorAll('thead th');
+    const linhas = tabela.querySelectorAll('tbody tr');
+    if (linhas.length === 0) return;
+
+    const numColunas = headers.length;
+    const opcaoDecimoTerceiro = document.getElementById('decimoTerceiroSalario')?.value || 'NAO';
+    const headerRemuneracaoLiquida = document.getElementById('header-remuneracao-liquida');
+    const indiceColunaSoma = Array.from(headers).findIndex((th) => th.textContent.includes('Soma Rem. Líq.'));
+
+    if (headerRemuneracaoLiquida) {
+        headerRemuneracaoLiquida.textContent = opcaoDecimoTerceiro !== 'NAO'
+            ? 'Remuneração Líq. do Mês'
+            : 'Remuneração Líquida';
+    }
+
+    for (let colIndex = 0; colIndex < numColunas; colIndex++) {
+        if (colIndex === indiceColunaSoma && opcaoDecimoTerceiro === 'NAO') {
+            headers[colIndex].style.display = 'none';
+            linhas.forEach((linha) => {
+                if (linha.children[colIndex]) linha.children[colIndex].style.display = 'none';
+            });
+            continue;
+        }
+
+        let todosZero = true;
+        linhas.forEach((linha) => {
+            const celula = linha.children[colIndex];
+            if (celula) {
+                const texto = celula.innerText.trim();
+                const valorNumerico = parseFloat(texto.replace(/[^\d,-]/g, '').replace(',', '.'));
+                if (!Number.isNaN(valorNumerico) && Math.abs(valorNumerico) > 0.001) {
+                    todosZero = false;
+                }
+            }
+        });
+
+        const displayVal = todosZero ? 'none' : '';
+        headers[colIndex].style.display = displayVal;
+        linhas.forEach((linha) => {
+            if (linha.children[colIndex]) linha.children[colIndex].style.display = displayVal;
+        });
+    }
+}
+
+function renderizarSimulacaoCarreira(vigencia) {
+    atualizarEstadoCamposCarreira();
+    const parametros = coletarParametrosCarreira();
+    const linhas = calcularSimulacaoCarreira(parametros, vigencia);
+
+    const tbody = document.getElementById('tabelaCorpo');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    const classeCorrigida = parametros.correcaoInflacao > 0 ? 'valor-corrigido' : '';
+
+    linhas.forEach((item) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td class="text-center font-bold">${item.ano}º Ano</td>
+            <td class="text-center font-bold">TC-${item.padraoEfetivo}</td>
+            <td class="${classeCorrigida}">${formatarMoeda(item.vencimentoBase)}</td>
+            <td class="${classeCorrigida}">${formatarMoeda(item.valorADE)}</td>
+            <td class="${classeCorrigida}">${formatarMoeda(item.valorFG)}</td>
+            <td>${formatarMoeda(item.valorFerias)}</td>
+            <td>${formatarMoeda(item.valorAuxCreche)}</td>
+            <td>${formatarMoeda(item.auxAlimentacao)}</td>
+            <td>${formatarMoeda(item.auxSaude)}</td>
+            <td>${formatarMoeda(item.outrasVerbasIndenizatorias)}</td>
+            <td class="col-bruta">${formatarMoeda(item.remuneracaoBruta)}</td>
+            <td class="col-desconto">${formatarMoeda(item.abateTeto)}</td>
+            <td class="col-desconto">${formatarMoeda(item.descPrevidencia)}</td>
+            <td class="col-desconto">${formatarMoeda(item.descPrevcom)}</td>
+            <td class="col-desconto">${formatarMoeda(item.descIRPF)}</td>
+            <td class="col-desconto">${formatarMoeda(item.impostoFerias)}</td>
+            <td class="col-desconto">${formatarMoeda(item.descAsscontas)}</td>
+            <td class="col-desconto">${formatarMoeda(item.descAudtce)}</td>
+            <td class="col-desconto">${formatarMoeda(item.descOutros)}</td>
+            <td class="col-desconto col-destaque">${formatarMoeda(item.totalDescontos)}</td>
+            <td class="col-liquido">${formatarMoeda(item.remuneracaoLiquida)}</td>
+            <td class="col-decimo">${formatarMoeda(item.valorDecimo)}</td>
+            <td class="col-liquido">${formatarMoeda(item.somaRemuneracaoLiquida)}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    ocultarColunasZero();
+}
+
+// === src/ui/comparacaoView.mjs ===
+const CHAVES_CAMPOS_COMPARACAO = [
+    'padraoAtual',
+    'pontosADE',
+    'avancoTitulacao',
+    'funcaoGratificada',
+    'correcaoInflacao',
+    'regimePrevidencia',
+    'aliquotaPrevcom',
+    'incideAdePrev',
+    'incideFuncaoPrev',
+    'qtdDependentesIRPF',
+    'decimoTerceiroSalario',
+    'outrasVerbasIndenizatorias',
+    'feriasDias',
+    'associadoAsscontas',
+    'associadoAudtce',
+    'outrosDescontos'
+];
+
+const LINHAS_BRUTAS = new Set(['Remuneração Bruta']);
+const LINHAS_LIQUIDAS = new Set(['Remuneração Líquida', '13º Salário (Líq.)', 'Remuneração Líquida + 13º']);
+const LINHAS_DESCONTO = new Set([
+    'Abate-Teto',
+    'Desc. Previdência',
+    'Desc. Prevcom',
+    'Desc. IRPF',
+    'IRPF Férias',
+    'ASSCONTAS',
+    'AudTCE-MG',
+    'Outros Descontos',
+    'Total de Descontos'
+]);
+
+function obterDefinicaoCampos(vigencia) {
+    const c = vigencia.constantes;
+    return [
+        { key: 'padraoAtual', label: 'Padrão atual na carreira:', type: 'number', min: c.PADRAO_MINIMO_CARREIRA, max: c.PADRAO_MAXIMO, step: 1, value: c.PADRAO_MINIMO_CARREIRA },
+        { key: 'pontosADE', label: 'Pontos de ADE (0 a 100):', type: 'number', min: 0, max: 100, value: 100 },
+        { key: 'avancoTitulacao', label: 'Avanço por Titulação:', type: 'select', options: OPCOES_TITULACAO },
+        {
+            key: 'funcaoGratificada',
+            label: 'Função / Cargo Comissionado:',
+            type: 'select',
+            options: Object.keys(vigencia.funcoesGratificadas).map((fg) => ({ value: fg, label: fg }))
+        },
+        { key: 'regimePrevidencia', label: 'Regime de Previdência:', type: 'select', options: OPCOES_REGIME_PREVIDENCIA },
+        { key: 'aliquotaPrevcom', label: 'Alíquota Prevcom (%):', type: 'number', step: 0.5, min: 0, max: 15, value: 7.5 },
+        { key: 'incideAdePrev', label: 'ADE incide sobre a previdência?', type: 'checkbox', checked: true },
+        { key: 'incideFuncaoPrev', label: 'Função incide sobre a previdência?', type: 'checkbox', checked: true },
+        { key: 'qtdDependentesIRPF', label: 'Dependentes para IRPF:', type: 'number', min: 0, value: 0 },
+        { key: 'decimoTerceiroSalario', label: '13º Salário:', type: 'select', options: OPCOES_DECIMO_TERCEIRO },
+        { key: 'outrasVerbasIndenizatorias', label: 'Outras verbas indenizatórias (R$):', type: 'number', step: 10, min: 0, value: 0 },
+        { key: 'feriasDias', label: 'Férias:', type: 'select', options: OPCOES_FERIAS },
+        { key: 'associadoAsscontas', label: 'É associado(a) da ASSCONTAS?', type: 'checkbox', checked: false },
+        { key: 'associadoAudtce', label: 'É associado(a) da AudTCE-MG?', type: 'checkbox', checked: false },
+        { key: 'outrosDescontos', label: 'Outros descontos em folha (R$):', type: 'number', step: 10, min: 0, value: 0 },
+        { key: 'correcaoInflacao', label: 'Projeção Reajuste (%):', type: 'number', step: 0.5, min: 0, value: 0 }
+    ];
+}
+
+function atualizarEstadoAliquotaPrevcomComparacao() {
+    ['a', 'b'].forEach((codigo) => {
+        const selectRegime = document.getElementById(`comp-${codigo}-regimePrevidencia`);
+        const inputAliquotaPrevcom = document.getElementById(`comp-${codigo}-aliquotaPrevcom`);
+        const groupAliquota = inputAliquotaPrevcom ? inputAliquotaPrevcom.closest('.form-group') : null;
+        const isPrevcomAtivo = selectRegime ? selectRegime.value === 'NOVO_PREVCOM' : false;
+
+        if (inputAliquotaPrevcom) {
+            inputAliquotaPrevcom.disabled = !isPrevcomAtivo;
+        }
+        if (groupAliquota) {
+            groupAliquota.classList.toggle('campo-desabilitado', !isPrevcomAtivo);
+        }
+    });
+}
+
+function obterFilhosCrecheComparacao(codigo) {
+    const container = document.getElementById(`comparacao-coluna-${codigo}`);
+    if (!container) return [];
+
+    const filhos = [];
+    container.querySelectorAll('.comparacao-creche-list .filho-creche-item').forEach((item) => {
+        const selectTipo = item.querySelector('select');
+        if (!selectTipo) return;
+        const tipo = selectTipo.value === 'ESPECIAL_SEM_IDADE' ? 'ESPECIAL' : (selectTipo.value || 'PADRAO');
+        filhos.push({ tipo, idadeInicial: 0 });
+    });
+    return filhos;
+}
+
+function renderizarListaFilhosCrecheComparacao(codigo, filhos = [], onChange) {
+    const container = document.getElementById(`comparacao-coluna-${codigo}`);
+    if (!container) return;
+
+    let blocoCreche = container.querySelector('.comparacao-creche-wrap');
+    if (!blocoCreche) {
+        blocoCreche = document.createElement('div');
+        blocoCreche.className = 'comparacao-creche-wrap';
+        blocoCreche.style.marginTop = '18px';
+
+        const headerWrap = document.createElement('div');
+        headerWrap.style.cssText = 'display:flex; justify-content:flex-end; align-items:center; gap:10px; margin-bottom:10px;';
+
+        const btnAdicionar = document.createElement('button');
+        btnAdicionar.type = 'button';
+        btnAdicionar.className = 'btn-adicionar-creche';
+        btnAdicionar.textContent = 'Adicionar Auxílio-Creche';
+        btnAdicionar.addEventListener('click', () => {
+            const atual = obterFilhosCrecheComparacao(codigo);
+            atual.push({ tipo: 'PADRAO', idadeInicial: 0 });
+            renderizarListaFilhosCrecheComparacao(codigo, atual, onChange);
+            onChange();
+        });
+
+        const lista = document.createElement('div');
+        lista.className = 'comparacao-creche-list';
+
+        headerWrap.appendChild(btnAdicionar);
+        blocoCreche.appendChild(headerWrap);
+        blocoCreche.appendChild(lista);
+        container.appendChild(blocoCreche);
+    }
+
+    const lista = blocoCreche.querySelector('.comparacao-creche-list');
+    if (!lista) return;
+    lista.innerHTML = '';
+
+    const itens = Array.isArray(filhos) ? filhos : [];
+    itens.forEach((filho, index) => {
+        const item = document.createElement('div');
+        item.className = 'filho-creche-item';
+
+        const label = document.createElement('div');
+        label.className = 'filho-creche-label';
+        label.textContent = `Auxílio-Creche ${index + 1}`;
+
+        const controls = document.createElement('div');
+        controls.className = 'filho-creche-controls';
+
+        const select = document.createElement('select');
+        select.id = `comp-${codigo}-filho-${index}-tipo`;
+        select.innerHTML = `
+            <option value="PADRAO">Padrão</option>
+            <option value="ESPECIAL">Especial</option>
+        `;
+
+        const tipoNormalizado = filho.tipo === 'ESPECIAL_SEM_IDADE' ? 'ESPECIAL' : (filho.tipo || 'PADRAO');
+        select.value = tipoNormalizado === 'NENHUM' ? 'PADRAO' : tipoNormalizado;
+        select.addEventListener('change', onChange);
+
+        const botaoRemover = document.createElement('button');
+        botaoRemover.type = 'button';
+        botaoRemover.className = 'btn-remover-creche';
+        botaoRemover.textContent = 'Remover';
+        botaoRemover.addEventListener('click', () => {
+            const atual = obterFilhosCrecheComparacao(codigo);
+            atual.splice(index, 1);
+            renderizarListaFilhosCrecheComparacao(codigo, atual, onChange);
+            onChange();
+        });
+
+        controls.appendChild(select);
+        controls.appendChild(botaoRemover);
+
+        item.appendChild(label);
+        item.appendChild(controls);
+        lista.appendChild(item);
+    });
+}
+
+function aplicarCenarioComparacao(codigo, dados, onChange) {
+    if (!dados || typeof dados !== 'object') return;
+
+    Object.entries(dados).forEach(([key, value]) => {
+        if (key === 'filhosCreche') return;
+        const input = document.getElementById(`comp-${codigo}-${key}`);
+        if (!input) return;
+        if (input.type === 'checkbox') {
+            input.checked = Boolean(value);
+        } else {
+            input.value = String(value);
+        }
+    });
+
+    renderizarListaFilhosCrecheComparacao(codigo, Array.isArray(dados.filhosCreche) ? dados.filhosCreche : [], onChange);
+}
+
+function construirCamposComparacao(vigencia, onChange) {
+    const campos = obterDefinicaoCampos(vigencia);
+
+    ['a', 'b'].forEach((codigo) => {
+        const container = document.getElementById(`comparacao-coluna-${codigo}`);
+        if (!container) return;
+        container.innerHTML = '';
+
+        campos.forEach((campo) => {
+            const group = document.createElement('div');
+            group.className = 'form-group';
+            if (campo.key === 'correcaoInflacao') {
+                group.classList.add('form-group-destaque');
+            }
+
+            if (campo.type === 'checkbox') {
+                group.classList.add('form-group-checkbox');
+                const label = document.createElement('label');
+                label.setAttribute('for', `comp-${codigo}-${campo.key}`);
+                label.textContent = campo.label;
+
+                const input = document.createElement('input');
+                input.type = 'checkbox';
+                input.checked = Boolean(campo.checked);
+                input.id = `comp-${codigo}-${campo.key}`;
+                input.addEventListener('change', onChange);
+
+                group.appendChild(label);
+                group.appendChild(input);
+                container.appendChild(group);
+                return;
+            }
+
+            const label = document.createElement('label');
+            label.setAttribute('for', `comp-${codigo}-${campo.key}`);
+            label.textContent = campo.label;
+
+            const input = document.createElement(campo.type === 'select' ? 'select' : 'input');
+            input.id = `comp-${codigo}-${campo.key}`;
+            input.name = `comp-${codigo}-${campo.key}`;
+
+            if (campo.type === 'number') {
+                input.type = 'number';
+                if (campo.step !== undefined) input.step = String(campo.step);
+                if (campo.min !== undefined) input.min = String(campo.min);
+                if (campo.max !== undefined) input.max = String(campo.max);
+                input.value = String(campo.value ?? 0);
+            } else if (campo.type === 'select') {
+                (campo.options || []).forEach((option) => {
+                    const opt = document.createElement('option');
+                    opt.value = String(option.value);
+                    opt.textContent = option.label;
+                    input.appendChild(opt);
+                });
+                input.value = String(campo.value ?? campo.options?.[0]?.value ?? '');
+            }
+
+            input.addEventListener('change', () => {
+                atualizarEstadoAliquotaPrevcomComparacao();
+                onChange();
+            });
+
+            group.appendChild(label);
+            group.appendChild(input);
+            container.appendChild(group);
+        });
+    });
+
+    aplicarCenarioComparacao('a', ESTADO_PADRAO_COMPARACAO.a, onChange);
+    aplicarCenarioComparacao('b', ESTADO_PADRAO_COMPARACAO.b, onChange);
+    atualizarEstadoAliquotaPrevcomComparacao();
+}
+
+function copiarParametrosComparacao(origem, destino, onChange) {
+    if (origem === destino) return;
+
+    CHAVES_CAMPOS_COMPARACAO.forEach((campo) => {
+        const origemInput = document.getElementById(`comp-${origem}-${campo}`);
+        const destinoInput = document.getElementById(`comp-${destino}-${campo}`);
+        if (!origemInput || !destinoInput) return;
+        if (origemInput.type === 'checkbox') {
+            destinoInput.checked = origemInput.checked;
+        } else {
+            destinoInput.value = origemInput.value;
+        }
+    });
+
+    atualizarEstadoAliquotaPrevcomComparacao();
+    renderizarListaFilhosCrecheComparacao(destino, obterFilhosCrecheComparacao(origem), onChange);
+    onChange();
+}
+
+function trocarParametrosComparacao(onChange) {
+    const filhosA = obterFilhosCrecheComparacao('a');
+    const filhosB = obterFilhosCrecheComparacao('b');
+
+    CHAVES_CAMPOS_COMPARACAO.forEach((campo) => {
+        const inputA = document.getElementById(`comp-a-${campo}`);
+        const inputB = document.getElementById(`comp-b-${campo}`);
+        if (!inputA || !inputB) return;
+
+        if (inputA.type === 'checkbox') {
+            const temp = inputA.checked;
+            inputA.checked = inputB.checked;
+            inputB.checked = temp;
+        } else {
+            const temp = inputA.value;
+            inputA.value = inputB.value;
+            inputB.value = temp;
+        }
+    });
+
+    atualizarEstadoAliquotaPrevcomComparacao();
+    renderizarListaFilhosCrecheComparacao('a', filhosB, onChange);
+    renderizarListaFilhosCrecheComparacao('b', filhosA, onChange);
+    onChange();
+}
+
+function coletarParametrosComparacao(codigo, vigencia) {
+    const c = vigencia.constantes;
+    const input = (key) => document.getElementById(`comp-${codigo}-${key}`);
+    return {
+        padraoAtual: limitarNumero(input('padraoAtual')?.value, c.PADRAO_MINIMO_CARREIRA, c.PADRAO_MAXIMO, c.PADRAO_MINIMO_CARREIRA),
+        pontosADE: limitarNumero(input('pontosADE')?.value, 0, 100, 0),
+        avancoTitulacao: parseInt(input('avancoTitulacao')?.value, 10) || 0,
+        funcaoGratificada: input('funcaoGratificada')?.value || 'Nenhuma',
+        correcaoInflacao: Math.max(0, Number(input('correcaoInflacao')?.value) || 0),
+        regimePrevidencia: input('regimePrevidencia')?.value || 'NOVO_PREVCOM',
+        aliquotaPrevcom: Math.max(0, Number(input('aliquotaPrevcom')?.value) || 0),
+        qtdDependentesIRPF: Math.max(0, parseInt(input('qtdDependentesIRPF')?.value, 10) || 0),
+        decimoTerceiroSalario: input('decimoTerceiroSalario')?.value || 'NAO',
+        outrasVerbasIndenizatorias: Math.max(0, Number(input('outrasVerbasIndenizatorias')?.value) || 0),
+        feriasDias: Math.max(0, parseInt(input('feriasDias')?.value, 10) || 0),
+        associadoAsscontas: Boolean(input('associadoAsscontas')?.checked),
+        associadoAudtce: Boolean(input('associadoAudtce')?.checked),
+        incideAdePrev: Boolean(input('incideAdePrev')?.checked),
+        incideFuncaoPrev: Boolean(input('incideFuncaoPrev')?.checked),
+        outrosDescontos: Math.max(0, Number(input('outrosDescontos')?.value) || 0),
+        filhosCreche: obterFilhosCrecheComparacao(codigo)
+    };
+}
+
+function renderizarComparacao(vigencia) {
+    const parametrosA = coletarParametrosComparacao('a', vigencia);
+    const parametrosB = coletarParametrosComparacao('b', vigencia);
+    const { cenarioA, cenarioB, totalA, totalB, ehEmpate, diferencaLiquida } = compararCenarios(
+        parametrosA,
+        parametrosB,
+        vigencia
+    );
+
+    const elLiquidoA = document.getElementById('comparacao-liquido-a');
+    const elLiquidoB = document.getElementById('comparacao-liquido-b');
+    const elDiferenca = document.getElementById('comparacao-diferenca-liquida');
+
+    if (elLiquidoA) elLiquidoA.textContent = formatarMoeda(totalA);
+    if (elLiquidoB) elLiquidoB.textContent = formatarMoeda(totalB);
+
+    const textoDiferenca = formatarDiferencaComparacao(diferencaLiquida, ehEmpate);
+    if (elDiferenca) elDiferenca.textContent = textoDiferenca;
+
+    const linhas = [
+        ['Vencimento Base', cenarioA.vencimentoBase, cenarioB.vencimentoBase],
+        ['ADE', cenarioA.valorADE, cenarioB.valorADE],
+        ['Função Gratificada', cenarioA.valorFG, cenarioB.valorFG],
+        ['Férias', cenarioA.valorFerias, cenarioB.valorFerias],
+        ['Auxílio Creche', cenarioA.valorAuxCreche, cenarioB.valorAuxCreche],
+        ['Auxílio Alimentação', cenarioA.auxAlimentacao, cenarioB.auxAlimentacao],
+        ['Auxílio Saúde', cenarioA.auxSaude, cenarioB.auxSaude],
+        ['Outras Verbas', cenarioA.outrasVerbasIndenizatorias, cenarioB.outrasVerbasIndenizatorias],
+        ['Remuneração Bruta', cenarioA.remuneracaoBruta, cenarioB.remuneracaoBruta],
+        ['Abate-Teto', cenarioA.abateTeto, cenarioB.abateTeto],
+        ['Desc. Previdência', cenarioA.descPrevidencia, cenarioB.descPrevidencia],
+        ['Desc. Prevcom', cenarioA.descPrevcom, cenarioB.descPrevcom],
+        ['Desc. IRPF', cenarioA.descIRPF, cenarioB.descIRPF],
+        ['IRPF Férias', cenarioA.impostoFerias, cenarioB.impostoFerias],
+        ['ASSCONTAS', cenarioA.descAsscontas, cenarioB.descAsscontas],
+        ['AudTCE-MG', cenarioA.descAudtce, cenarioB.descAudtce],
+        ['Outros Descontos', cenarioA.descOutros, cenarioB.descOutros],
+        ['Total de Descontos', cenarioA.totalDescontos, cenarioB.totalDescontos],
+        ['Remuneração Líquida', cenarioA.remuneracaoLiquida, cenarioB.remuneracaoLiquida],
+        ['13º Salário (Líq.)', cenarioA.valorDecimo, cenarioB.valorDecimo],
+        ['Remuneração Líquida + 13º', totalA, totalB]
+    ];
+
+    const tbody = document.getElementById('comparacao-tabela-corpo');
+    if (!tbody) return { parametrosA, parametrosB };
+    tbody.innerHTML = '';
+
+    linhas.forEach(([label, valorA, valorB]) => {
+        const semDecimoNosDoisCenarios =
+            label === 'Remuneração Líquida + 13º' &&
+            cenarioA.valorDecimo === 0 &&
+            cenarioB.valorDecimo === 0;
+        if (semDecimoNosDoisCenarios) return;
+
+        const ambosZero = Math.abs(Number(valorA)) < 0.01 && Math.abs(Number(valorB)) < 0.01;
+        if (ambosZero) return;
+
+        const tr = document.createElement('tr');
+        if (Math.abs(Number(valorA) - Number(valorB)) > 0.01) {
+            tr.classList.add('diff-row');
+        }
+
+        let classeLinha = '';
+        if (LINHAS_BRUTAS.has(label)) {
+            classeLinha = 'comp-bruta';
+        } else if (LINHAS_LIQUIDAS.has(label)) {
+            classeLinha = 'comp-liquido';
+        } else if (LINHAS_DESCONTO.has(label)) {
+            classeLinha = 'comp-desconto';
+        }
+
+        tr.innerHTML = `
+            <td class="${classeLinha}">${label}</td>
+            <td class="${classeLinha}">${formatarMoeda(valorA)}</td>
+            <td class="${classeLinha}">${formatarMoeda(valorB)}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+
+    const linhaResumo = document.createElement('tr');
+    linhaResumo.classList.add('total-row');
+    linhaResumo.innerHTML = `
+        <td>Diferença entre Cenários</td>
+        <td colspan="2">${textoDiferenca}</td>
+    `;
+    tbody.appendChild(linhaResumo);
+
+    return { parametrosA, parametrosB };
+}
+
+// === src/ui/theme.mjs ===
+function aplicarTemaInicial() {
+    const salvo = localStorage.getItem(CHAVE_STORAGE_TEMA);
+    if (salvo === 'dark' || salvo === 'light') {
+        document.documentElement.setAttribute('data-theme', salvo);
+    } else {
+        const prefereEscuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', prefereEscuro ? 'dark' : 'light');
+    }
+}
+
+function atualizarBotaoTema() {
+    const temaAtual = document.documentElement.getAttribute('data-theme');
+    const btn = document.getElementById('themeToggleBtn');
+    if (btn) {
+        btn.title = temaAtual === 'dark' ? 'Mudar para modo claro' : 'Mudar para modo escuro';
+        btn.setAttribute('aria-label', btn.title);
+    }
+}
+
+function alternarTemaManual() {
+    const temaAtual = document.documentElement.getAttribute('data-theme');
+    const novoTema = temaAtual === 'dark' ? 'light' : 'dark';
+
+    document.documentElement.setAttribute('data-theme', novoTema);
+    localStorage.setItem(CHAVE_STORAGE_TEMA, novoTema);
+    atualizarBotaoTema();
+}
+
+function inicializarTema() {
+    aplicarTemaInicial();
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+        if (!localStorage.getItem(CHAVE_STORAGE_TEMA)) {
+            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+            atualizarBotaoTema();
+        }
+    });
+}
+
+// === src/app.mjs ===
+const vigencia = obterVigencia();
+
+function persistirTudo(modoForcado) {
+    const modo = modoForcado || obterModoSalvo();
+    const estadoCarreira = coletarEstadoFormularioCarreira();
+    const comparacao = {
+        a: coletarParametrosComparacao('a', vigencia),
+        b: coletarParametrosComparacao('b', vigencia)
+    };
+    salvarEstadoPersistido({
+        ...estadoCarreira,
+        modo,
+        comparacao
+    });
+}
+
+function atualizarModoVisual(modoAtual) {
+    document.querySelectorAll('.mode-btn').forEach((botao) => {
+        botao.classList.toggle('active', botao.dataset.modo === modoAtual);
+    });
+
+    const emCarreira = modoAtual === 'carreira';
+    const panelCarreira = document.getElementById('panel-carreira');
+    const tableCarreira = document.getElementById('carreira-table-container');
+    const panelComparacao = document.getElementById('panel-comparacao');
+    const resultsComparacao = document.getElementById('comparacao-results');
+
+    if (panelCarreira) panelCarreira.style.display = emCarreira ? 'block' : 'none';
+    if (tableCarreira) tableCarreira.style.display = emCarreira ? 'block' : 'none';
+    if (panelComparacao) panelComparacao.classList.toggle('active', !emCarreira);
+    if (resultsComparacao) resultsComparacao.classList.toggle('active', !emCarreira);
+}
+
+function aoAlterarCarreira() {
+    if (obterModoSalvo() === 'comparacao') {
+        aoAlterarComparacao();
+        return;
+    }
+    renderizarSimulacaoCarreira(vigencia);
+    persistirTudo('carreira');
+}
+
+function aoAlterarComparacao() {
+    renderizarComparacao(vigencia);
+    persistirTudo('comparacao');
+}
+
+function alternarModo(modo) {
+    persistirTudo(modo);
+    atualizarModoVisual(modo);
+    if (modo === 'carreira') {
+        renderizarSimulacaoCarreira(vigencia);
+    } else {
+        renderizarComparacao(vigencia);
+    }
+}
+
+function vincularEventos() {
+    document.getElementById('themeToggleBtn')?.addEventListener('click', alternarTemaManual);
+
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (btn.dataset.modo) {
+                alternarModo(btn.dataset.modo);
+            }
+        });
+    });
+
+    document.querySelectorAll('#panel-carreira .tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (btn.dataset.tab) {
+                alternarAbaCarreira(btn.dataset.tab, btn);
+            }
+        });
+    });
+
+    const painelCarreira = document.getElementById('panel-carreira');
+    painelCarreira?.querySelectorAll('input, select').forEach((campo) => {
+        campo.addEventListener('change', () => {
+            if (campo.id === 'modoReajuste') {
+                atualizarAvisoReajuste();
+            }
+            if (campo.id === 'regimePrevidencia') {
+                atualizarEstadoCamposCarreira();
+            }
+            aoAlterarCarreira();
+        });
+    });
+
+    document.getElementById('btnAdicionarCrecheCarreira')?.addEventListener('click', () => {
+        adicionarFilhoCrecheCarreira(aoAlterarCarreira);
+    });
+
+    document.getElementById('btnCopiarAParaB')?.addEventListener('click', () => {
+        copiarParametrosComparacao('a', 'b', aoAlterarComparacao);
+    });
+    document.getElementById('btnTrocarAB')?.addEventListener('click', () => {
+        trocarParametrosComparacao(aoAlterarComparacao);
+    });
+    document.getElementById('btnCopiarBParaA')?.addEventListener('click', () => {
+        copiarParametrosComparacao('b', 'a', aoAlterarComparacao);
+    });
+}
+
+function inicializarInterface() {
+    preencherSelectsCarreira(vigencia);
+    preencherConstantesLegais(vigencia);
+    construirCamposComparacao(vigencia, aoAlterarComparacao);
+    renderizarListaFilhosCrecheCarreira([], aoAlterarCarreira);
+    vincularEventos();
+
+    const persistido = lerEstadoPersistido();
+    if (persistido.encontrado) {
+        aplicarEstadoCarreira(persistido.carreira, aoAlterarCarreira);
+        if (persistido.comparacao?.a) {
+            aplicarCenarioComparacao('a', persistido.comparacao.a, aoAlterarComparacao);
+        }
+        if (persistido.comparacao?.b) {
+            aplicarCenarioComparacao('b', persistido.comparacao.b, aoAlterarComparacao);
+        }
+        if (persistido.migradoDeLegado) {
+            persistirTudo(persistido.modo);
+        }
+    }
+
+    atualizarEstadoCamposCarreira();
+    atualizarEstadoAliquotaPrevcomComparacao();
+    atualizarModoVisual(persistido.modo);
+    renderizarSimulacaoCarreira(vigencia);
+    renderizarComparacao(vigencia);
+    atualizarBotaoTema();
+    atualizarAvisoReajuste();
+}
+
+inicializarTema();
+registrarHit();
+
+if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', inicializarInterface);
+} else {
+    inicializarInterface();
+}
+})();
     </script>
-    <footer style="text-align: center; margin-top: 30px; margin-bottom: 15px; font-size: 0.85em; color: #666;">
-        <p> 
-            Este simulador é um projeto independente para fins informativos e não constitui uma ferramenta oficial do TCE-MG. Os cálculos podem conter imprecisões e não substituem os demonstrativos oficiais de pagamento.
-        </p>
-        <p>
-            Gostou da ferramenta ou quer sugerir melhorias? 
-            <a href="https://github.com/gabrielgbs/simulador-tcemg" target="_blank" rel="noopener noreferrer" style="color: var(--primary-color); font-weight: 600; text-decoration: none;">
-                Acompanhe e contribua com o projeto no GitHub 🚀
-            </a>
-        </p>
-    </footer>
 </body>
 </html>

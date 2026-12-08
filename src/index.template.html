@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Carreira - Auditor de Controle Externo (TCE-MG)</title>
+    <style>
+/*__INLINE_CSS__*/
+    </style>
+</head>
+<body>
+    <div class="header-top">
+        <div>
+            <h1>Simulador de Carreira - Auditor de Controle Externo (TCE-MG)</h1>
+            <div class="subtitle">
+                <span id="subtitulo-vigencia">Base de Cálculo: Lei Estadual nº 25.808/2026 · </span>
+                <a id="link-tabela-oficial"
+                   href="https://www.tce.mg.gov.br/IMG/PrestaContas/Transparencia/2026/tabela-de-vencimentos-01012026.pdf"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Tabela de Vencimentos Oficial (PDF)
+                </a>
+            </div>
+        </div>
+        <div class="header-actions">
+            <div class="mode-toggle" aria-label="Modo do simulador">
+                <button type="button" class="mode-btn active" data-modo="carreira">Carreira</button>
+                <button type="button" class="mode-btn" data-modo="comparacao">Comparação</button>
+            </div>
+            <button id="themeToggleBtn" class="theme-toggle-btn" type="button" title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro">
+                <svg id="iconSun" class="theme-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+                <svg id="iconMoon" class="theme-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Painel de Parâmetros em Abas -->
+    <div id="panel-carreira" class="card">
+        <div class="tabs-header">
+            <button type="button" class="tab-btn active" data-tab="tab-carreira">Carreira</button>
+            <button type="button" class="tab-btn" data-tab="tab-previdencia">Previdência</button>
+            <button type="button" class="tab-btn" data-tab="tab-adicionais">Adicionais</button>
+            <button type="button" class="tab-btn" data-tab="tab-descontos">Descontos</button>
+        </div>
+
+        <!-- Aba 1: Carreira -->
+        <div id="tab-carreira" class="tab-panel active">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="anoInicial">Ano Atual na Carreira:</label>
+                    <select id="anoInicial"></select>
+                </div>
+                <div class="form-group">
+                    <label for="pontosADE">Pontos de ADE (0 a 100):</label>
+                    <input type="number" id="pontosADE" value="100" min="0" max="100">
+                </div>
+                <div class="form-group">
+                    <label for="avancoTitulacao">Avanço por Titulação:</label>
+                    <select id="avancoTitulacao">
+                        <option value="0">Nenhuma (0 padrões)</option>
+                        <option value="1">Mestrado (+1 padrão)</option>
+                        <option value="2">Doutorado (+2 padrões)</option>
+                        <option value="3">Mestrado + Doutorado (+3 padrões)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="funcaoGratificada">Função / Cargo Comissionado:</label>
+                    <select id="funcaoGratificada"></select>
+                </div>
+                <div class="form-group form-group-destaque">
+                    <label for="correcaoInflacao">Projeção Reajuste (%):</label>
+                    <input type="number" id="correcaoInflacao" value="0.0" step="0.5" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="modoReajuste">Aplicação do reajuste:</label>
+                    <select id="modoReajuste">
+                        <option value="UNICO">Reajuste único</option>
+                        <option value="COMPOSTO">Reajuste anual acumulado</option>
+                    </select>
+                </div>
+            </div>
+            <div id="alertaReajusteComposto" class="alerta-projecao">
+                <strong>💡 Atenção: </strong>
+                Na modalidade de reajuste anual acumulado, os valores futuros podem crescer rapidamente devido aos juros compostos. Lembre-se de que esse crescimento serve apenas para simular a correção monetária ao longo do tempo. Um salário alto daqui a 10 anos provavelmente não terá o mesmo poder de compra que teria hoje.
+            </div>
+        </div>
+
+        <!-- Aba 2: Previdência -->
+        <div id="tab-previdencia" class="tab-panel">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="regimePrevidencia">Regime de Previdência:</label>
+                    <select id="regimePrevidencia">
+                        <option value="NOVO_PREVCOM">Novo com Prevcom-MG</option>
+                        <option value="NOVO_SEM_PREVCOM">Novo sem Prevcom-MG</option>
+                        <option value="ANTIGO_RPPS">Antigo RPPS (Integral 16%)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="aliquotaPrevcom">Alíquota Prevcom (%):</label>
+                    <input type="number" id="aliquotaPrevcom" value="7.5" step="0.5" min="0" max="15">
+                </div>
+                <div class="form-group form-group-checkbox">
+                    <label for="incideAdePrev">ADE incide sobre a previdência?</label>
+                    <input type="checkbox" id="incideAdePrev" checked>
+                </div>
+                <div class="form-group form-group-checkbox">
+                    <label for="incideFuncaoPrev">Função incide sobre a previdência?</label>
+                    <input type="checkbox" id="incideFuncaoPrev" checked>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aba 3: Adicionais -->
+        <div id="tab-adicionais" class="tab-panel">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="qtdDependentesIRPF">Dependentes para IRPF:</label>
+                    <input type="number" id="qtdDependentesIRPF" value="0" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="decimoTerceiroSalario">13º Salário:</label>
+                    <select id="decimoTerceiroSalario">
+                        <option value="NAO">Não</option>
+                        <option value="PRIMEIRA">1ª Parcela</option>
+                        <option value="SEGUNDA">2ª Parcela</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="outrasVerbasIndenizatorias">Outras verbas indenizatórias (R$):</label>
+                    <input type="number" id="outrasVerbasIndenizatorias" value="0.00" step="10" min="0">
+                </div>
+                <div class="form-group">
+                    <label for="feriasDias">Férias:</label>
+                    <select id="feriasDias">
+                        <option value="0">Não</option>
+                        <option value="5">5 dias</option>
+                        <option value="10">10 dias</option>
+                        <option value="11">11 dias</option>
+                        <option value="12">12 dias</option>
+                        <option value="13">13 dias</option>
+                        <option value="14">14 dias</option>
+                        <option value="15">15 dias</option>
+                        <option value="25">25 dias</option>
+                    </select>
+                </div>
+                <div id="listaFilhosCreche" class="form-grid" style="grid-column: 1 / -1; margin-top: 0;"></div>
+                <div class="form-group" style="grid-column: 1 / -1; justify-content: flex-end; gap: 12px; margin-top: 0;">
+                    <button id="btnAdicionarCrecheCarreira" type="button" class="btn-adicionar-creche">Adicionar Auxílio-Creche</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Aba 4: Descontos -->
+        <div id="tab-descontos" class="tab-panel">
+            <div class="form-grid">
+                <div class="form-group form-group-checkbox">
+                    <label for="associadoAsscontas">É associado(a) da ASSCONTAS?</label>
+                    <input type="checkbox" id="associadoAsscontas">
+                </div>
+                <div class="form-group form-group-checkbox">
+                    <label for="associadoAudtce">É associado(a) da AudTCE-MG?</label>
+                    <input type="checkbox" id="associadoAudtce">
+                </div>
+                <div class="form-group">
+                    <label for="outrosDescontos">Outros descontos em folha (R$):</label>
+                    <input type="number" id="outrosDescontos" value="0.00" step="10" min="0">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="panel-comparacao" class="card comparison-panel">
+        <div class="comparison-column">
+            <h4>Cenário A</h4>
+            <div class="comparison-grid" id="comparacao-coluna-a"></div>
+        </div>
+        <div class="comparison-column">
+            <h4>Cenário B</h4>
+            <div class="comparison-grid" id="comparacao-coluna-b"></div>
+        </div>
+        <div class="comparison-actions">
+            <button id="btnCopiarAParaB" type="button" class="comparison-action-btn">Copiar A → B</button>
+            <button id="btnTrocarAB" type="button" class="comparison-action-btn">Trocar A ↔ B</button>
+            <button id="btnCopiarBParaA" type="button" class="comparison-action-btn">Copiar B → A</button>
+        </div>
+    </div>
+
+    <!-- Tabela Principal de Simulação -->
+    <div id="carreira-table-container" class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Ano</th>
+                    <th>Padrão Efetivo</th>
+                    <th>Vencimento Base</th>
+                    <th>ADE</th>
+                    <th>Função Grat.</th>
+                    <th>Férias</th>
+                    <th>Aux. Creche</th>
+                    <th>Aux. Alimentação</th>
+                    <th>Aux. Saúde</th>
+                    <th>Outras verbas indenizatórias</th>
+                    <th>Remuneração Bruta</th>
+                    <th>Abate-Teto</th>
+                    <th>Desc. Previdência</th>
+                    <th>Desc. Prevcom</th>
+                    <th>Desc. IRPF</th>
+                    <th>IRPF Férias</th>
+                    <th>ASSCONTAS</th>
+                    <th>AudTCE-MG</th>
+                    <th>Outros Descontos</th>
+                    <th>Total Descontos</th>
+                    <th id="header-remuneracao-liquida">Remuneração Líquida</th>
+                    <th>13º Salário (Líq.)</th>
+                    <th>Soma Rem. Líq.</th>
+                </tr>
+            </thead>
+            <tbody id="tabelaCorpo"></tbody>
+        </table>
+    </div>
+
+    <div id="comparacao-results" class="comparison-results card">
+        <h3>Comparação dos Cenários</h3>
+        <div class="comparison-summary">
+            <div class="comparison-result-box">
+                <span class="label">Salário líquido - Cenário A</span>
+                <span id="comparacao-liquido-a" class="value">R$ 0,00</span>
+            </div>
+            <div class="comparison-result-box destaque-diferenca">
+                <span class="label">Diferença líquida</span>
+                <span id="comparacao-diferenca-liquida" class="value">R$ 0,00</span>
+            </div>
+            <div class="comparison-result-box">
+                <span class="label">Salário líquido - Cenário B</span>
+                <span id="comparacao-liquido-b" class="value">R$ 0,00</span>
+            </div>
+        </div>
+        <table class="comparison-table">
+            <thead>
+                <tr>
+                    <th>Verba</th>
+                    <th>Cenário A</th>
+                    <th>Cenário B</th>
+                </tr>
+            </thead>
+            <tbody id="comparacao-tabela-corpo"></tbody>
+        </table>
+    </div>
+
+    <!-- Constantes Legais no Rodapé -->
+    <div class="card">
+        <h3 id="titulo-constantes">Constantes Utilizadas (Lei 25.808/2026)</h3>
+        <div class="constantes-grid">
+            <div class="constante-item"><span>Teto Constitucional:</span><strong id="c_tetoConstitucional"></strong></div>
+            <div class="constante-item"><span>Valor do Ponto de ADE (NS):</span><strong id="c_pontoADE"></strong></div>
+            <div class="constante-item"><span>Auxílio-Alimentação:</span><strong id="c_auxAlimentacao"></strong></div>
+            <div class="constante-item"><span>Auxílio-Saúde:</span><strong id="c_auxSaude"></strong></div>
+            <div class="constante-item"><span>Auxílio-Creche Padrão (unit.):</span><strong id="c_auxCreche"></strong></div>
+            <div class="constante-item"><span>Auxílio-Creche Especial (unit.):</span><strong id="c_auxCrecheEsp"></strong></div>
+            <div class="constante-item"><span>Idade Máxima Auxílio-Creche:</span><strong id="c_idadeMaxCreche"></strong></div>
+            <div class="constante-item"><span>Alíquota RPPS (FFP):</span><strong id="c_aliquotaRpps"></strong></div>
+            <div class="constante-item"><span>Dedução RPPS:</span><strong id="c_deducaoRpps"></strong></div>
+            <div class="constante-item"><span>Dedução IRPF por Dependente:</span><strong id="c_deducaoDepIRPF"></strong></div>
+            <div class="constante-item"><span>Teto RGPS / Desconto RPPS Teto:</span><strong id="c_tetoRGPS"></strong></div>
+            <div class="constante-item"><span>Mensalidade ASSCONTAS:</span><strong id="c_asscontas"></strong></div>
+            <div class="constante-item"><span>Mensalidade AudTCE-MG:</span><strong id="c_audtce"></strong></div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <p>
+            Este simulador é um projeto independente para fins informativos e não constitui uma ferramenta oficial do TCE-MG. Os cálculos podem conter imprecisões e não substituem os demonstrativos oficiais de pagamento.
+        </p>
+        <p>
+            Gostou da ferramenta ou quer sugerir melhorias?
+            <a href="https://github.com/gabrielgbs/simulador-tcemg" target="_blank" rel="noopener noreferrer">
+                Acompanhe e contribua com o projeto no GitHub 🚀
+            </a>
+        </p>
+    </footer>
+
+    <script>
+/*__INLINE_JS__*/
+    </script>
+</body>
+</html>

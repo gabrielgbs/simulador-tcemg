@@ -1,0 +1,19 @@
+# Configuração do GitHub Pages (Jekyll)
+# Exclui código-fonte modular, scripts de build, testes e arquivos de projeto
+# para que apenas o index.html autocontido fique exposto publicamente.
+exclude:
+  - src/
+  - scripts/
+  - tests/
+  - test-data/
+  - test-results/
+  - playwright-report/
+  - blob-report/
+  - node_modules/
+  - package.json
+  - package-lock.json
+  - playwright.config.js
+  - README.md
+  - LICENSE
+  - .gitignore
+  - .github/

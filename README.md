@@ -24,11 +24,13 @@ Simulador web para estimar a evolução salarial e a remuneração líquida de u
 - Abate-teto e cálculo de base previdenciária e tributária
 - Projeção de reajuste inflacionário (%)
 
-## O que (ainda) não está contemplado
+## O que (ainda) não está contemplado / Trabalhos futuros
 
 - Adicionais por tempo de serviço
 - Variações no desconto da ASSCONTAS
 - Carreira de Oficial de Controle Externo
+- Ajuste de truncamento em 2 casas decimais por rubrica (para eliminar diferenças residuais de R$ 0,01 em relação ao sistema de folha do TCE-MG)
+- Cálculo progressivo por faixas de IRPF e RPPS (caso venha a contemplar carreiras com remuneração em faixas inferiores ou mudanças tributárias)
 
 Caso você queira adicionar esses recursos, fico feliz em receber seu pull-request 😁
 
@@ -51,6 +53,15 @@ Caso você queira adicionar esses recursos, fico feliz em receber seu pull-reque
 
 - Este simulador é um projeto independente para fins informativos e não constitui uma ferramenta oficial do TCE-MG. Os cálculos podem conter imprecisões e não substituem os demonstrativos oficiais de pagamento.
 
+## Desenvolvimento e testes
+
+O código-fonte modular fica em `src/` e é empacotado em um único `index.html` autocontido (sem dependências externas em produção) por meio do script de build. No GitHub Pages, o arquivo `_config.yml` exclui os arquivos de desenvolvimento e expõe publicamente apenas o `index.html`.
+
+- `npm run build` — gera o `index.html` autocontido a partir de `src/`
+- `npm run test:unit` — executa os testes unitários do motor de cálculo, persistência e integridade do build
+- `npm run test:e2e` — executa os testes ponta a ponta com Playwright
+- `npm test` — executa build + testes unitários + testes E2E
+
 ## Observações
 
 - A simulação foi estruturada com base na Lei Estadual nº 25.808/2026.
@@ -60,4 +71,3 @@ Caso você queira adicionar esses recursos, fico feliz em receber seu pull-reque
 - O projeto é uma página estática em HTML/CSS/JavaScript, sem dependências externas.
 - Os valores podem ser usados apenas como referência para análise e planejamento pessoal.
 - Caso você tenha sugestões, críticas, ou encontre um bug, entre em contato comigo pelo Teams.
-
