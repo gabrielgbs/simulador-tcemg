@@ -7,10 +7,15 @@ import {
     CHAVE_STORAGE,
     CHAVE_STORAGE_COMPARACAO_LEGADA,
     CHAVE_STORAGE_MODO_LEGADA,
+    lerAparenciaSalva,
     lerEstadoPersistido,
+    lerPaletaSalva,
     normalizarCenarioComparacaoSalvo,
     obterModoSalvo,
+    PALETA_PADRAO,
+    salvarAparencia,
     salvarEstadoPersistido,
+    salvarPaleta,
     VERSAO_SCHEMA
 } from '../../src/state/storage.mjs';
 
@@ -103,4 +108,23 @@ test('GitHub Pages: _config.yml exclui todos os arquivos/pastas da raiz exceto i
 
     const gitignore = readFileSync(resolve(process.cwd(), '.gitignore'), 'utf8');
     assert.ok(gitignore.includes('test-data/'), '.gitignore deve proteger test-data/');
+});
+
+test('Preferências visuais: paleta padrão é Ônix, aparência padrão é sistema e valores válidos persistem', () => {
+    const storage = criarMockStorage();
+    assert.equal(lerPaletaSalva(storage), PALETA_PADRAO);
+    assert.equal(lerPaletaSalva(storage), 'onix');
+    assert.equal(lerAparenciaSalva(storage), 'sistema');
+
+    salvarPaleta('classico', storage);
+    assert.equal(lerPaletaSalva(storage), 'classico');
+
+    salvarPaleta('invalida', storage);
+    assert.equal(lerPaletaSalva(storage), 'classico');
+
+    salvarAparencia('dark', storage);
+    assert.equal(lerAparenciaSalva(storage), 'dark');
+
+    salvarAparencia('sistema', storage);
+    assert.equal(lerAparenciaSalva(storage), 'sistema');
 });

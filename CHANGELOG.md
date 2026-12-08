@@ -4,6 +4,23 @@ Todas as alterações relevantes deste projeto serão documentadas neste arquivo
 
 O formato segue a convenção [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o versionamento segue [Semantic Versioning](https://semver.org/lang/pt-BR/).
 
+## [2.0.0-alpha.4] - 2026-12-08
+
+### Adicionado
+- Sistema de **5 paletas de cores** trocáveis instantaneamente sem recarregar a página e salvas em `localStorage`: **Ônix & Ouro Fosco** (padrão), **Esmeralda Institucional**, **Terracota & Grafite**, **Índigo Contemporâneo** e **Clássico** (tons azuis originais).
+- Seletor discreto **Tema: ●** no cabeçalho com popover para escolha de paleta e aparência (**Automático** seguindo o sistema/navegador, **Claro** ou **Escuro**), além do atalho rápido claro/escuro.
+- **Demonstrativo de Contracheque interativo** ao clicar em qualquer linha da tabela do Modo Carreira (`src/ui/contrachequeView.mjs`), exibindo o gráfico de fatias da remuneração bruta, vantagens, descontos e líquido estimado — com opção de exibição em **Painel lateral (Drawer)** (padrão) ou **Card abaixo da tabela**.
+- Alternância entre **Visão Compacta** (padrão) e **Todas as Colunas** diretamente no topo da tabela do Modo Carreira, com preferência persistida.
+- Barra de chips com resumo dos parâmetros ativos, sliders sincronizados com inputs numéricos (*ADE*, *Projeção Reajuste* e *Alíquota Prevcom*), controles segmentados (*Aplicação do Reajuste* e *13º Salário*) e switches modernos.
+- Cobertura de testes unitários e E2E para paletas, aparência persistida, visão compacta/completa, contracheque clicável (drawer e inline), toggles Mestrado/Doutorado e piso mínimo da Prevcom-MG.
+
+### Alterado
+- Redesign visual completo (Proposta A) em CSS puro com zero dependências externas, removendo o espaço de ícone no cabeçalho e aprimorando hierarquia tipográfica, números tabulares (`tabular-nums`) e ergonomia.
+- Seletor de **Avanço por Titulação** reformulado nos modos Carreira e Comparação para dois botões independentes com rótulos completos: **Mestrado (+1)** e **Doutorado (+2)** (ambos desmarcados = 0 avanços; ambos marcados = +3 padrões).
+
+### Corrigido
+- Alíquota mínima da **Prevcom-MG** corrigida de `0%` para **`3,5%`** (faixa válida de `3,5%` a `15%`) no motor de cálculo, nas constantes legais, nos sliders/inputs do Modo Carreira e nos cenários do Modo Comparação.
+
 ## [2.0.0-alpha.3] - 2026-12-08
 
 ### Adicionado

@@ -4,7 +4,7 @@ function parseCurrency(text) {
   return Number(text.replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.'));
 }
 
-test('UI: KPI cards, tabela sticky, largura controlada em telas largas e ARIA nas abas', async ({ page }) => {
+test('UI: KPI cards, tabela sticky (apenas Ano), largura controlada, ARIA e titulação Mestrado/Doutorado', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.addInitScript(() => localStorage.clear());
   await page.goto('/');
@@ -42,6 +42,18 @@ test('UI: KPI cards, tabela sticky, largura controlada em telas largas e ARIA na
   expect(stickyStyles.td2Pos).not.toBe('sticky');
   expect(stickyStyles.td1Left).toBe('0px');
 
+  // Avanço por titulação com 2 toggles independentes (Mestrado +1 e Doutorado +2 -> ambos = +3)
+  await expect(page.locator('#tabelaCorpo tr').first().locator('td').nth(1)).toContainText('TC-59');
+  await page.locator('#titulacaoMestrado').click();
+  await expect(page.locator('#titulacaoResumo')).toHaveText('+1 padrão');
+  await expect(page.locator('#tabelaCorpo tr').first().locator('td').nth(1)).toContainText('TC-60');
+  await page.locator('#titulacaoDoutorado').click();
+  await expect(page.locator('#titulacaoResumo')).toHaveText('+3 padrões');
+  await expect(page.locator('#tabelaCorpo tr').first().locator('td').nth(1)).toContainText('TC-62');
+  await page.locator('#titulacaoMestrado').click();
+  await expect(page.locator('#titulacaoResumo')).toHaveText('+2 padrões');
+  await expect(page.locator('#tabelaCorpo tr').first().locator('td').nth(1)).toContainText('TC-61');
+
   // ARIA nas abas e navegação por teclado (ArrowRight)
   const tabCarreira = page.locator('#tab-btn-carreira');
   const tabPrevidencia = page.locator('#tab-btn-previdencia');
@@ -53,6 +65,60 @@ test('UI: KPI cards, tabela sticky, largura controlada em telas largas e ARIA na
   await expect(page.locator('#tab-previdencia')).toBeVisible();
 });
 
+test('UI: Visão Compacta por padrão, toggle Todas as Colunas, Contracheque clicável (Drawer e Inline) e 5 Paletas salvas', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+
+  // Padrão: paleta Ônix e botão mostra "Tema:" sem o nome da paleta
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'onix');
+  await expect(page.locator('#btnPaletaMenu')).toContainText('Tema:');
+  await expect(page.locator('#btnPaletaMenu')).not.toContainText('Ônix');
+
+  // Trocar paleta para Esmeralda e aparência para Escuro -> persiste após reload
+  await page.locator('#btnPaletaMenu').click();
+  await expect(page.locator('#paletaPopover')).toBeVisible();
+  await page.locator('#paletaPopover [data-paleta="esmeralda"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'esmeralda');
+
+  await page.locator('#btnPaletaMenu').click();
+  await page.locator('#paletaPopover [data-aparencia="dark"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'esmeralda');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+
+  // Testa paleta Clássico
+  await page.locator('#btnPaletaMenu').click();
+  await page.locator('#paletaPopover [data-paleta="classico"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-palette', 'classico');
+
+  // Tabela inicia em Visão Compacta (coluna Desc. IRPF oculta; Remuneração Líquida visível)
+  const thIrpf = page.locator('#carreira-table-container thead th', { hasText: /^Desc\. IRPF$/ });
+  await expect(thIrpf).toBeHidden();
+  await page.locator('#btnTabelaCompleta').click();
+  await expect(thIrpf).toBeVisible();
+  await page.locator('#btnTabelaCompacta').click();
+  await expect(thIrpf).toBeHidden();
+
+  // Clique em uma linha abre Drawer Lateral por padrão com Gráfico de Fatias + Vantagens/Descontos
+  await expect(page.locator('#drawerOverlay')).toBeHidden();
+  await page.locator('#tabelaCorpo tr').first().click();
+  await expect(page.locator('#drawerOverlay')).toBeVisible();
+  await expect(page.locator('#drawerContent')).toContainText('Composição da Remuneração Bruta');
+  await expect(page.locator('#drawerContent .fatias-bar .fatia-seg').first()).toBeVisible();
+  await expect(page.locator('#drawerContent')).toContainText('Vantagens');
+  await expect(page.locator('#drawerContent')).toContainText('Descontos');
+
+  // Alterna para "Abaixo da tabela" pelo botão dentro do Drawer
+  await page.locator('#drawerContent [data-trocar-modo-contracheque]').click();
+  await expect(page.locator('#drawerOverlay')).toBeHidden();
+  await expect(page.locator('#carreira-detalhe-inline')).toBeVisible();
+  await expect(page.locator('#carreira-detalhe-inline')).toContainText('Composição da Remuneração Bruta');
+  await expect(page.locator('#selModoContracheque')).toHaveValue('inline');
+});
+
 test('UI: Modo Comparação com seções recolhíveis sincronizadas, 4ª coluna Diferença/% e rótulos padronizados', async ({ page }) => {
   await page.addInitScript(() => localStorage.clear());
   await page.goto('/');
@@ -61,19 +127,16 @@ test('UI: Modo Comparação com seções recolhíveis sincronizadas, 4ª coluna 
   await expect(page.locator('#carreira-kpis')).toBeHidden();
   await expect(page.locator('#panel-comparacao')).toHaveClass(/active/);
 
-  // Carreira e Previdência começam abertas; Adicionais e Descontos recolhidas
   await expect(page.locator('#comp-a-sec-btn-carreira')).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('#comp-b-sec-btn-carreira')).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('#comp-a-sec-btn-adicionais')).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#comp-b-sec-btn-adicionais')).toHaveAttribute('aria-expanded', 'false');
 
-  // Abrir Adicionais no Cenário A abre sincronizado no Cenário B
   await page.locator('#comp-a-sec-btn-adicionais').click();
   await expect(page.locator('#comp-a-sec-btn-adicionais')).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('#comp-b-sec-btn-adicionais')).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('#comp-b-feriasDias')).toBeVisible();
 
-  // Botão Expandir todas / Recolher seções extras
   await page.locator('#btnAlternarSecoesComparacao').click();
   await expect(page.locator('#comp-a-sec-btn-descontos')).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('#comp-b-sec-btn-descontos')).toHaveAttribute('aria-expanded', 'true');
@@ -83,11 +146,9 @@ test('UI: Modo Comparação com seções recolhíveis sincronizadas, 4ª coluna 
   await expect(page.locator('#comp-a-sec-btn-adicionais')).toHaveAttribute('aria-expanded', 'false');
   await expect(page.locator('#comp-a-sec-btn-descontos')).toHaveAttribute('aria-expanded', 'false');
 
-  // Tabela comparativa tem 4 colunas com Diferença (B − A) e rótulos padronizados
   const headers = await page.locator('.comparison-table thead th').allTextContents();
   expect(headers.map((h) => h.trim())).toEqual(['Verba', 'Cenário A', 'Cenário B', 'Diferença (B − A)']);
 
-  // No padrão default (A sem ADE, B com 100 ADE): Remuneração Líquida tem diferença positiva verde; Desc. IRPF tem aumento em vermelho
   const linhaLiquido = page.locator('#comparacao-tabela-corpo tr', { hasText: 'Remuneração Líquida' }).first();
   const diffLiquido = linhaLiquido.locator('td').nth(3);
   await expect(diffLiquido).toHaveClass(/comp-diff-positivo/);
@@ -98,7 +159,6 @@ test('UI: Modo Comparação com seções recolhíveis sincronizadas, 4ª coluna 
   await expect(diffIrpf).toHaveClass(/comp-diff-negativo/);
   await expect(diffIrpf).toContainText('+');
 
-  // Rótulos padronizados (ex: Total Descontos e Aux. Alimentação)
   await expect(page.locator('#comparacao-tabela-corpo')).toContainText('Total Descontos');
   await expect(page.locator('#comparacao-tabela-corpo')).toContainText('Aux. Alimentação');
 });

@@ -464,3 +464,39 @@ test('formatarDiferencaLinha calcula diferença monetária e variação percentu
     assert.equal(empate.sinal, 0);
     assert.equal(empate.textoValor, '—');
 });
+
+test('Prevcom-MG respeita alíquota mínima de 3,5% e máxima de 15% apenas no regime NOVO_PREVCOM', () => {
+    const base = {
+        padraoAtual: 72,
+        avancoTitulacao: 1,
+        pontosADE: 100,
+        funcaoGratificada: 'Nenhuma',
+        correcaoInflacao: 0,
+        regimePrevidencia: 'NOVO_PREVCOM',
+        incideAdePrev: true,
+        incideFuncaoPrev: true,
+        qtdDependentesIRPF: 0,
+        decimoTerceiroSalario: 'NAO',
+        outrasVerbasIndenizatorias: 0,
+        feriasDias: 0,
+        filhosCreche: [],
+        associadoAsscontas: false,
+        associadoAudtce: false,
+        outrosDescontos: 0
+    };
+
+    const comMinimo = calcularCenarioMensal({ ...base, aliquotaPrevcom: 3.5 });
+    const comZero = calcularCenarioMensal({ ...base, aliquotaPrevcom: 0 });
+    const comDois = calcularCenarioMensal({ ...base, aliquotaPrevcom: 2 });
+    const comMaximo = calcularCenarioMensal({ ...base, aliquotaPrevcom: 15 });
+    const acimaMaximo = calcularCenarioMensal({ ...base, aliquotaPrevcom: 25 });
+    const semPrevcom = calcularCenarioMensal({ ...base, regimePrevidencia: 'NOVO_SEM_PREVCOM', aliquotaPrevcom: 7.5 });
+    const antigoRpps = calcularCenarioMensal({ ...base, regimePrevidencia: 'ANTIGO_RPPS', aliquotaPrevcom: 7.5 });
+
+    assert.ok(comMinimo.descPrevcom > 0, 'Alíquota 3,5% deve gerar desconto Prevcom positivo');
+    assertCentavos(comZero.descPrevcom, comMinimo.descPrevcom, 'Alíquota 0 aplica piso 3,5%', 0);
+    assertCentavos(comDois.descPrevcom, comMinimo.descPrevcom, 'Alíquota 2% aplica piso 3,5%', 0);
+    assertCentavos(acimaMaximo.descPrevcom, comMaximo.descPrevcom, 'Alíquota acima de 15% aplica teto 15%', 0);
+    assert.equal(semPrevcom.descPrevcom, 0, 'NOVO_SEM_PREVCOM não desconta Prevcom');
+    assert.equal(antigoRpps.descPrevcom, 0, 'ANTIGO_RPPS não desconta Prevcom');
+});

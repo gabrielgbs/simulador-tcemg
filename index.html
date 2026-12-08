@@ -1,16 +1,281 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-palette="onix">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Simulador de Carreira - Auditor de Controle Externo (TCE-MG)</title>
     <style>
-:root {
-    --primary-color: #2f5496;
-    --secondary-color: #4472c4;
-    --bg-light: #f8f9fa;
-    --border-color: #d9d9d9;
+/* ============================================================================
+   1. PALETAS DE CORES (5 PALETAS x CLARO/ESCURO)
+   Padrão: Ônix & Ouro Fosco
+   ============================================================================ */
+
+:root,
+[data-palette="onix"] {
+    --primary-color: #18181b;
+    --primary-fg: #ffffff;
+    --accent-secondary: #b45309;
+    --bg-light: #f5f5f6;
     --card-bg: #ffffff;
+    --surface-alt: #fafafa;
+    --border-color: #e4e4e7;
+    --border-strong: #d1d1d6;
+    --input-bg: #fafafa;
+    --output-bg: #f0fdf4;
+    --text-color: #111113;
+    --text-muted: #63636e;
+    --blue-highlight: #18181b;
+    --blue-highlight-bg: #f4f4f5;
+    --table-row-even: #fafafa;
+    --table-border: #e4e4e7;
+    --color-liquido-text: #15803d;
+    --color-desconto-text: #be123c;
+    --color-warn: #b45309;
+    --warn-bg: #fffbeb;
+    --color-violet: #6d28d9;
+    --disabled-bg: #ececee;
+    --disabled-color: #8c8c96;
+    --table-row-hover: #f2f2f4;
+    --table-row-selected: #eaeaeef2;
+    --section-header-bg: #f6f6f7;
+    --section-header-hover: #ececef;
+    --sticky-shadow: rgba(0, 0, 0, 0.12);
+    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.04);
+    --overlay-shadow: 0 20px 48px rgba(0, 0, 0, 0.2);
+}
+
+[data-palette="onix"][data-theme="dark"] {
+    --primary-color: #f4f4f5;
+    --primary-fg: #111113;
+    --accent-secondary: #f59e0b;
+    --bg-light: #0b0b0d;
+    --card-bg: #141417;
+    --surface-alt: #1b1b20;
+    --border-color: #27272e;
+    --border-strong: #3a3a45;
+    --input-bg: #1b1b20;
+    --output-bg: #0e2618;
+    --text-color: #f4f4f6;
+    --text-muted: #9898a6;
+    --blue-highlight: #f4f4f5;
+    --blue-highlight-bg: #222228;
+    --table-row-even: #18181c;
+    --table-border: #27272e;
+    --color-liquido-text: #4ade80;
+    --color-desconto-text: #fb7185;
+    --color-warn: #fbbf24;
+    --warn-bg: #29200c;
+    --color-violet: #a78bfa;
+    --disabled-bg: #222229;
+    --disabled-color: #6c6c7a;
+    --table-row-hover: #1f1f25;
+    --table-row-selected: #282832;
+    --section-header-bg: #1b1b20;
+    --section-header-hover: #24242b;
+    --sticky-shadow: rgba(0, 0, 0, 0.5);
+    --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+    --overlay-shadow: 0 20px 55px rgba(0, 0, 0, 0.65);
+}
+
+/* 2. Esmeralda & Ardósia */
+[data-palette="esmeralda"] {
+    --primary-color: #0f766e;
+    --primary-fg: #ffffff;
+    --accent-secondary: #0284c7;
+    --bg-light: #f3f6f5;
+    --card-bg: #ffffff;
+    --surface-alt: #f7faf9;
+    --border-color: #dce5e3;
+    --border-strong: #c2d1ce;
+    --input-bg: #f7faf9;
+    --output-bg: #ecfdf5;
+    --text-color: #0f1c1a;
+    --text-muted: #566b67;
+    --blue-highlight: #0f766e;
+    --blue-highlight-bg: #f0fdfa;
+    --table-row-even: #f8fbfa;
+    --table-border: #dce5e3;
+    --color-liquido-text: #047857;
+    --color-desconto-text: #be123c;
+    --color-warn: #b45309;
+    --warn-bg: #fffbeb;
+    --color-violet: #7c3aed;
+    --disabled-bg: #e4ecea;
+    --disabled-color: #7c908c;
+    --table-row-hover: #edf4f2;
+    --table-row-selected: #ddf5f0;
+    --section-header-bg: #eef5f4;
+    --section-header-hover: #e1eeec;
+}
+
+[data-palette="esmeralda"][data-theme="dark"] {
+    --primary-color: #2dd4bf;
+    --primary-fg: #071918;
+    --accent-secondary: #38bdf8;
+    --bg-light: #0c1212;
+    --card-bg: #131c1c;
+    --surface-alt: #192525;
+    --border-color: #243535;
+    --border-strong: #324a4a;
+    --input-bg: #192525;
+    --output-bg: #0c261f;
+    --text-color: #eaf3f2;
+    --text-muted: #8ea8a4;
+    --blue-highlight: #2dd4bf;
+    --blue-highlight-bg: #0f2928;
+    --table-row-even: #162121;
+    --table-border: #243535;
+    --color-liquido-text: #34d399;
+    --color-desconto-text: #fb7185;
+    --color-warn: #fbbf24;
+    --warn-bg: #2b210d;
+    --color-violet: #a78bfa;
+    --disabled-bg: #1e2c2c;
+    --disabled-color: #6b8581;
+    --table-row-hover: #1b2828;
+    --table-row-selected: #133130;
+    --section-header-bg: #182323;
+    --section-header-hover: #203030;
+    --sticky-shadow: rgba(0, 0, 0, 0.5);
+    --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+/* 3. Minas Terracota & Grafite */
+[data-palette="terracota"] {
+    --primary-color: #9b2226;
+    --primary-fg: #ffffff;
+    --accent-secondary: #b45309;
+    --bg-light: #f6f4f1;
+    --card-bg: #ffffff;
+    --surface-alt: #f9f7f4;
+    --border-color: #e5e0d8;
+    --border-strong: #d0c8bc;
+    --input-bg: #f9f7f4;
+    --output-bg: #effaf3;
+    --text-color: #1c1917;
+    --text-muted: #6b645c;
+    --blue-highlight: #9b2226;
+    --blue-highlight-bg: #fdf2f2;
+    --table-row-even: #faf8f5;
+    --table-border: #e5e0d8;
+    --color-liquido-text: #166534;
+    --color-desconto-text: #b91c1c;
+    --color-warn: #b45309;
+    --warn-bg: #fffbeb;
+    --color-violet: #6d28d9;
+    --disabled-bg: #ece7e0;
+    --disabled-color: #8f867c;
+    --table-row-hover: #f3efe9;
+    --table-row-selected: #fae8e8;
+    --section-header-bg: #f5f1eb;
+    --section-header-hover: #ebe4db;
+}
+
+[data-palette="terracota"][data-theme="dark"] {
+    --primary-color: #e0635a;
+    --primary-fg: #180c0b;
+    --accent-secondary: #f59e0b;
+    --bg-light: #121110;
+    --card-bg: #1b1917;
+    --surface-alt: #23201e;
+    --border-color: #312c29;
+    --border-strong: #443d39;
+    --input-bg: #23201e;
+    --output-bg: #102619;
+    --text-color: #f3efe9;
+    --text-muted: #a89f96;
+    --blue-highlight: #e0635a;
+    --blue-highlight-bg: #2e1918;
+    --table-row-even: #201d1b;
+    --table-border: #312c29;
+    --color-liquido-text: #4ade80;
+    --color-desconto-text: #fb7185;
+    --color-warn: #fbbf24;
+    --warn-bg: #2b210d;
+    --color-violet: #a78bfa;
+    --disabled-bg: #282422;
+    --disabled-color: #7c736b;
+    --table-row-hover: #26221f;
+    --table-row-selected: #341d1c;
+    --section-header-bg: #221f1d;
+    --section-header-hover: #2c2725;
+    --sticky-shadow: rgba(0, 0, 0, 0.5);
+    --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+/* 4. Índigo SaaS */
+[data-palette="indigo"] {
+    --primary-color: #4f46e5;
+    --primary-fg: #ffffff;
+    --accent-secondary: #7c3aed;
+    --bg-light: #f6f6fb;
+    --card-bg: #ffffff;
+    --surface-alt: #f9f9fd;
+    --border-color: #e3e4f0;
+    --border-strong: #cbcde0;
+    --input-bg: #f9f9fd;
+    --output-bg: #ecfdf5;
+    --text-color: #131426;
+    --text-muted: #616480;
+    --blue-highlight: #4f46e5;
+    --blue-highlight-bg: #eef2ff;
+    --table-row-even: #fafafe;
+    --table-border: #e3e4f0;
+    --color-liquido-text: #059669;
+    --color-desconto-text: #e11d48;
+    --color-warn: #d97706;
+    --warn-bg: #fffbeb;
+    --color-violet: #7c3aed;
+    --disabled-bg: #e7e8f3;
+    --disabled-color: #8285a0;
+    --table-row-hover: #f1f2fa;
+    --table-row-selected: #e5e8ff;
+    --section-header-bg: #f2f3fa;
+    --section-header-hover: #e7e9f6;
+}
+
+[data-palette="indigo"][data-theme="dark"] {
+    --primary-color: #818cf8;
+    --primary-fg: #0d0e1a;
+    --accent-secondary: #a78bfa;
+    --bg-light: #0d0e16;
+    --card-bg: #151724;
+    --surface-alt: #1c1f30;
+    --border-color: #2a2e45;
+    --border-strong: #3c4261;
+    --input-bg: #1c1f30;
+    --output-bg: #0d2720;
+    --text-color: #eef0fa;
+    --text-muted: #989db8;
+    --blue-highlight: #818cf8;
+    --blue-highlight-bg: #1f2242;
+    --table-row-even: #191c2b;
+    --table-border: #2a2e45;
+    --color-liquido-text: #34d399;
+    --color-desconto-text: #fb7185;
+    --color-warn: #fbbf24;
+    --warn-bg: #2b210d;
+    --color-violet: #c4b5fd;
+    --disabled-bg: #22263b;
+    --disabled-color: #6d7393;
+    --table-row-hover: #1e2135;
+    --table-row-selected: #25294a;
+    --section-header-bg: #1a1d2e;
+    --section-header-hover: #23273d;
+    --sticky-shadow: rgba(0, 0, 0, 0.5);
+    --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+/* 5. Clássico (cores originais do simulador) */
+[data-palette="classico"] {
+    --primary-color: #2f5496;
+    --primary-fg: #ffffff;
+    --accent-secondary: #4472c4;
+    --bg-light: #f8f9fa;
+    --card-bg: #ffffff;
+    --surface-alt: #f4f7fb;
+    --border-color: #d9d9d9;
+    --border-strong: #bcc8dc;
     --input-bg: #dce6f1;
     --output-bg: #e2efda;
     --text-color: #333333;
@@ -20,22 +285,27 @@
     --table-row-even: #f9fbfd;
     --table-border: #d9d9d9;
     --color-liquido-text: #1e4620;
+    --color-desconto-text: #b02a37;
+    --color-warn: #b45309;
+    --warn-bg: #fff8e6;
+    --color-violet: #6d28d9;
     --disabled-bg: #e0e0e0;
     --disabled-color: #767676;
     --table-row-hover: #eaf1fb;
-    --color-desconto-text: #b02a37;
+    --table-row-selected: #dce6f1;
     --section-header-bg: #f1f5fb;
     --section-header-hover: #e4edf9;
-    --sticky-shadow: rgba(0, 0, 0, 0.14);
 }
 
-/* Variáveis do Tema Escuro */
-[data-theme="dark"] {
+[data-palette="classico"][data-theme="dark"] {
     --primary-color: #5c8ae6;
-    --secondary-color: #7097d1;
+    --primary-fg: #0b1220;
+    --accent-secondary: #7097d1;
     --bg-light: #121214;
-    --border-color: #32363e;
     --card-bg: #1e1e24;
+    --surface-alt: #252832;
+    --border-color: #32363e;
+    --border-strong: #434957;
     --input-bg: #2a2e39;
     --output-bg: #1c3822;
     --text-color: #e1e4ea;
@@ -45,19 +315,23 @@
     --table-row-even: #191b20;
     --table-border: #2c3038;
     --color-liquido-text: #69db7c;
+    --color-desconto-text: #ff8787;
+    --color-warn: #ffc857;
+    --warn-bg: #3a2f12;
+    --color-violet: #a78bfa;
     --disabled-bg: #2d3039;
     --disabled-color: #7c8291;
     --table-row-hover: #262c38;
-    --color-desconto-text: #ff8787;
+    --table-row-selected: #20314b;
     --section-header-bg: #252832;
     --section-header-hover: #2e3340;
-    --sticky-shadow: rgba(0, 0, 0, 0.45);
+    --sticky-shadow: rgba(0, 0, 0, 0.5);
+    --card-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
 }
 
-[data-theme="dark"] .alerta-projecao {
-    background: #3a2f12;
-    border-left-color: #ffc857;
-}
+/* ============================================================================
+   2. BASE, LAYOUT E ACESSIBILIDADE
+   ============================================================================ */
 
 *,
 *::before,
@@ -66,15 +340,19 @@
 }
 
 body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     margin: 0;
-    padding: 20px 24px;
+    padding: 24px 24px 20px;
     background-color: var(--bg-light);
     color: var(--text-color);
     transition: background-color 0.2s ease, color 0.2s ease;
+    line-height: 1.45;
 }
 
-/* Contêineres de largura controlada para telas largas */
+.tabular {
+    font-variant-numeric: tabular-nums;
+}
+
 .content-container {
     width: 100%;
     max-width: 1200px;
@@ -89,7 +367,6 @@ body {
     margin-right: auto;
 }
 
-/* Foco visível para navegação por teclado */
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
@@ -98,36 +375,273 @@ a:focus-visible {
     outline-offset: 2px;
 }
 
-/* Cabeçalho Superior e Alternador de Tema */
+/* ============================================================================
+   3. CABEÇALHO E SELETOR DE PALETA [Tema: ● ▾]
+   ============================================================================ */
+
 .header-top {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
-    gap: 15px;
-    margin-bottom: 12px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+h1 {
+    color: var(--text-color);
+    font-size: 1.38rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 4px 0;
+    line-height: 1.25;
+}
+
+.subtitle {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+}
+
+.subtitle a {
+    color: var(--primary-color);
+    font-weight: 600;
+    text-decoration: underline;
 }
 
 .header-actions {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: 8px;
     margin-left: auto;
 }
 
-h1 {
-    color: var(--primary-color);
-    margin: 0 0 5px 0;
+.mode-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--card-bg);
+    height: 38px;
 }
 
-.subtitle {
-    font-size: 0.9em;
+.mode-btn {
+    border: none;
+    background: transparent;
     color: var(--text-muted);
-    margin-bottom: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    border-radius: 8px;
+    padding: 0 14px;
+    height: 100%;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
-.subtitle a {
+.mode-btn.active {
+    background: var(--primary-color);
+    color: var(--primary-fg);
+}
+
+.header-pill-btn {
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background: var(--card-bg);
+    color: var(--text-color);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.header-pill-btn:hover {
+    border-color: var(--primary-color);
+}
+
+#btnRestaurarPadrao {
+    color: var(--text-muted);
+}
+
+#btnRestaurarPadrao:hover {
+    color: var(--text-color);
+}
+
+.palette-menu-wrap {
+    position: relative;
+}
+
+.palette-dot-current {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--primary-color);
+    border: 1px solid var(--border-strong);
+    flex-shrink: 0;
+}
+
+.palette-caret {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+}
+
+.palette-popover {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    width: 288px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    box-shadow: var(--overlay-shadow);
+    padding: 8px;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.palette-popover[hidden] {
+    display: none;
+}
+
+.palette-popover-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 8px 8px;
+    margin-bottom: 2px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 0.78rem;
+}
+
+.palette-popover-header span {
+    color: var(--text-muted);
+}
+
+.palette-option {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--text-color);
+    padding: 8px 10px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+}
+
+.palette-option:hover {
+    background: var(--table-row-hover);
+}
+
+.palette-option.is-selected {
+    background: var(--blue-highlight-bg);
+}
+
+.palette-option-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.palette-option-name {
+    font-size: 0.82rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.palette-default-tag {
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+}
+
+.palette-option-desc {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+}
+
+.palette-swatches {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.swatch-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1px solid rgba(128, 128, 128, 0.35);
+}
+
+.palette-check {
+    width: 14px;
+    text-align: right;
+    font-weight: 700;
     color: var(--primary-color);
-    text-decoration: underline;
+    opacity: 0;
+}
+
+.palette-option.is-selected .palette-check {
+    opacity: 1;
+}
+
+.palette-popover-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 8px 4px;
+    margin-top: 4px;
+    border-top: 1px solid var(--border-color);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+.segmented-mini {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 8px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border-color);
+    gap: 2px;
+}
+
+.seg-mini-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.seg-mini-btn.is-active {
+    background: var(--primary-color);
+    color: var(--primary-fg);
 }
 
 .theme-toggle-btn {
@@ -135,14 +649,14 @@ h1 {
     border: 1px solid var(--border-color);
     color: var(--text-color);
     padding: 8px;
-    border-radius: 50%;
+    border-radius: 12px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 38px;
     height: 38px;
-    transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+    transition: border-color 0.15s ease, color 0.15s ease;
 }
 
 .theme-toggle-btn:hover {
@@ -151,78 +665,53 @@ h1 {
 }
 
 .theme-svg-icon {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
     display: none;
 }
 
-[data-theme="dark"] #iconSun {
-    display: block;
-}
+[data-theme="dark"] #iconSun { display: block; }
+[data-theme="light"] #iconMoon { display: block; }
 
-[data-theme="light"] #iconMoon {
-    display: block;
-}
+/* ============================================================================
+   4. CARDS E PAINEL DE PARÂMETROS MODERNO
+   ============================================================================ */
 
-/* Cartões e Contêineres */
 .card {
     background: var(--card-bg);
     padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+    border-radius: 14px;
+    box-shadow: var(--card-shadow);
     border: 1px solid var(--border-color);
-    margin-bottom: 22px;
+    margin-bottom: 20px;
 }
 
 .card h3 {
-    margin-top: 0;
-    padding-bottom: 8px;
-    border-bottom: 2px solid var(--primary-color);
+    margin: 0 0 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-color);
     color: var(--primary-color);
+    font-size: 0.98rem;
 }
 
-/* Seletor de Modo e Abas */
-.mode-toggle {
+.panel-modern {
+    padding: 0;
+    overflow: hidden;
+}
+
+.tabs-bar {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 5px;
-    border: 1px solid var(--border-color);
-    border-radius: 999px;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 20px 0;
+    border-bottom: 1px solid var(--border-color);
     background: var(--card-bg);
-    margin: 0;
-    width: fit-content;
-    height: 38px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
-}
-
-.mode-btn {
-    border: none;
-    background: transparent;
-    color: var(--text-muted);
-    font-weight: 700;
-    border-radius: 999px;
-    padding: 0 16px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    height: 100%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.mode-btn.active {
-    background: var(--primary-color);
-    color: #fff;
-    box-shadow: 0 2px 8px rgba(47, 84, 150, 0.2);
 }
 
 .tabs-header {
     display: flex;
-    border-bottom: 2px solid var(--border-color);
-    margin-bottom: 20px;
-    gap: 5px;
+    gap: 4px;
     overflow-x: auto;
     white-space: nowrap;
     -webkit-overflow-scrolling: touch;
@@ -231,27 +720,35 @@ h1 {
 .tab-btn {
     background: none;
     border: none;
-    padding: 10px 16px;
+    padding: 10px 14px;
     cursor: pointer;
-    font-size: 0.95em;
-    font-weight: 600;
+    font-size: 0.85rem;
+    font-weight: 700;
     color: var(--text-muted);
-    border-bottom: 3px solid transparent;
-    transition: all 0.2s ease;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s ease;
     white-space: nowrap;
     flex-shrink: 0;
-    width: auto;
 }
 
 .tab-btn:hover {
-    color: var(--primary-color);
-    background-color: var(--input-bg);
-    border-radius: 4px 4px 0 0;
+    color: var(--text-color);
 }
 
 .tab-btn.active {
     color: var(--primary-color);
     border-bottom-color: var(--primary-color);
+}
+
+.tabs-live-hint {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    padding-bottom: 8px;
+    white-space: nowrap;
+}
+
+.panel-body {
+    padding: 20px;
 }
 
 .tab-panel {
@@ -262,32 +759,436 @@ h1 {
     display: block;
 }
 
-.alerta-projecao {
-    display: none;
-    margin-top: 12px;
-    padding: 12px;
-    border-left: 4px solid #f0ad4e;
-    background: #fff8e6;
-    border-radius: 6px;
-    font-size: 0.9em;
-    line-height: 1.4;
+.fields-grid {
+    display: grid;
+    gap: 16px 20px;
 }
 
-/* KPI Cards do Modo Carreira */
+.fields-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.fields-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fields-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.field-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.field-block.campo-desabilitado {
+    opacity: 0.55;
+}
+
+.field-block-destaque {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--blue-highlight-bg);
+    border: 1px solid var(--border-strong);
+}
+
+.field-block-destaque label {
+    color: var(--accent-secondary);
+    font-weight: 700;
+}
+
+.field-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+label,
+.field-label-text {
+    font-weight: 600;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.field-inline-badge {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+.field-subtle-note {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+}
+
+input[type="number"],
+input[type="text"],
+select {
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    font-size: 0.84rem;
+    background-color: var(--input-bg);
+    color: var(--text-color);
+    width: 100%;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input[type="number"]:focus,
+select:focus {
+    border-color: var(--primary-color);
+}
+
+input:disabled,
+select:disabled {
+    background-color: var(--disabled-bg) !important;
+    color: var(--disabled-color);
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+input[type="range"] {
+    accent-color: var(--primary-color);
+    cursor: pointer;
+    flex: 1;
+    min-width: 0;
+}
+
+.slider-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.input-compact {
+    width: 78px !important;
+    flex-shrink: 0;
+    text-align: right;
+    font-weight: 600;
+}
+
+/* Botões toggle independentes (Mestrado / Doutorado) */
+.titulacao-toggle-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.toggle-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-alt);
+    color: var(--text-color);
+    font-size: 0.81rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.toggle-chip:hover {
+    border-color: var(--primary-color);
+}
+
+.toggle-chip[aria-pressed="true"] {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: var(--primary-fg);
+}
+
+.toggle-chip-check {
+    display: none;
+    font-weight: 700;
+}
+
+.toggle-chip[aria-pressed="true"] .toggle-chip-check {
+    display: inline;
+}
+
+.toggle-chip-pts {
+    opacity: 0.78;
+}
+
+/* Segmented Controls (Pills) */
+.segmented-control {
+    display: inline-grid;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 9px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border-strong);
+}
+
+.segmented-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+.segmented-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+.segmented-auto { display: inline-flex; }
+
+.seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.seg-btn.is-active {
+    background: var(--primary-color);
+    color: var(--primary-fg);
+}
+
+/* Switches Modernos */
+.switch-card,
+.switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--surface-alt);
+    cursor: pointer;
+}
+
+.switch-row {
+    padding: 8px 12px;
+}
+
+.switch-card-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.switch-card-title,
+.switch-row-label {
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.switch-card-sub {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+.switch-control {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    width: 38px;
+    height: 22px;
+    flex-shrink: 0;
+}
+
+.switch-control input[type="checkbox"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.switch-track {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: var(--border-strong);
+    transition: background-color 0.18s ease;
+}
+
+.switch-track::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--card-bg);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    transition: transform 0.18s ease;
+}
+
+.switch-control input:checked + .switch-track {
+    background: var(--primary-color);
+}
+
+.switch-control input:checked + .switch-track::after {
+    transform: translateX(16px);
+    background: var(--primary-fg);
+}
+
+.switch-control input:focus-visible + .switch-track {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
+.alerta-projecao {
+    display: none;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-left: 4px solid var(--color-warn);
+    background: var(--warn-bg);
+    border-radius: 8px;
+    font-size: 0.83rem;
+    line-height: 1.45;
+}
+
+.campo-dica {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    line-height: 1.35;
+}
+
+/* Auxílio-Creche */
+.creche-section {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.creche-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.creche-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.creche-vazio {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.filho-creche-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--surface-alt);
+}
+
+.filho-creche-label {
+    font-weight: 600;
+    font-size: 0.82rem;
+    color: var(--text-color);
+    white-space: nowrap;
+}
+
+.filho-creche-controls {
+    display: flex;
+    gap: 10px;
+    flex: 1;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+}
+
+.filho-creche-controls select {
+    max-width: 240px;
+}
+
+.filho-creche-controls input[type="number"] {
+    width: 72px;
+    text-align: right;
+}
+
+.btn-adicionar-creche {
+    padding: 7px 14px;
+    border: 1px solid var(--primary-color);
+    background: var(--primary-color);
+    color: var(--primary-fg);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.btn-remover-creche {
+    padding: 6px 10px;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    color: var(--color-desconto-text);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+/* Chips de Resumo Ativo */
+.active-chips-bar {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.active-chips-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.active-chips-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.active-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: var(--surface-alt);
+    color: var(--text-color);
+    font-size: 0.76rem;
+    font-weight: 500;
+}
+
+/* ============================================================================
+   5. KPI CARDS
+   ============================================================================ */
+
 .kpi-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 14px;
-    margin-bottom: 22px;
+    margin-bottom: 20px;
 }
 
 .kpi-card {
     background: var(--card-bg);
     border: 1px solid var(--border-color);
-    border-top: 4px solid var(--primary-color);
-    border-radius: 8px;
-    padding: 14px 16px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+    border-top: 3px solid var(--primary-color);
+    border-radius: 14px;
+    padding: 15px 16px;
+    box-shadow: var(--card-shadow);
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -298,8 +1199,8 @@ h1 {
     background: var(--output-bg);
 }
 
-.kpi-card.kpi-topo {
-    border-top-color: var(--primary-color);
+.kpi-card.kpi-evolucao {
+    border-top-color: var(--accent-secondary);
 }
 
 .kpi-card.kpi-desconto {
@@ -307,7 +1208,7 @@ h1 {
 }
 
 .kpi-label {
-    font-size: 0.76em;
+    font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
@@ -315,218 +1216,92 @@ h1 {
 }
 
 .kpi-value {
-    font-size: 1.32em;
+    font-size: 1.32rem;
     font-weight: 700;
     color: var(--primary-color);
     line-height: 1.2;
 }
 
-.kpi-card.kpi-destaque .kpi-value {
-    color: var(--color-liquido-text);
-}
-
-.kpi-card.kpi-desconto .kpi-value {
-    color: var(--color-desconto-text);
-}
+.kpi-card.kpi-destaque .kpi-value { color: var(--color-liquido-text); }
+.kpi-card.kpi-desconto .kpi-value { color: var(--color-desconto-text); }
 
 .kpi-sub {
-    font-size: 0.8em;
+    font-size: 0.78rem;
     color: var(--text-muted);
 }
 
-/* Formulários e Entradas */
-.form-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 15px 25px;
+/* ============================================================================
+   6. TABELA DO MODO CARREIRA (TOPO COM TOGGLE + APENAS COLUNA ANO FIXA)
+   ============================================================================ */
+
+.table-card {
+    background: var(--card-bg);
+    border-radius: 14px;
+    box-shadow: var(--card-shadow);
+    border: 1px solid var(--border-color);
+    margin-bottom: 20px;
+    overflow: hidden;
 }
 
-.form-full-span {
-    grid-column: 1 / -1;
-    margin-top: 0;
-}
-
-.form-actions-end {
-    justify-content: flex-end;
-    gap: 12px;
-}
-
-.form-group {
+.table-toolbar {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
-    align-items: center;
     gap: 12px;
+    padding: 12px 18px;
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border-color);
 }
 
-.form-group-checkbox {
+.table-toolbar-left,
+.table-toolbar-right {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-start;
     gap: 10px;
-    cursor: pointer;
 }
 
-.form-group-checkbox label {
-    order: 2;
-    cursor: pointer;
-    font-weight: 500;
+.table-toolbar-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-color);
 }
 
-.form-group-checkbox input[type="checkbox"] {
-    order: 1;
-    margin: 0;
-    width: 18px;
-    height: 18px;
-    cursor: pointer;
-    flex-shrink: 0;
-}
-
-.form-group.campo-desabilitado,
-.form-group-com-dica.campo-desabilitado {
-    opacity: 0.65;
-}
-
-.form-group.campo-desabilitado label,
-.form-group-com-dica.campo-desabilitado label {
-    color: var(--text-muted);
-}
-
-.form-group-com-dica {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.campo-dica {
-    font-size: 0.78em;
-    color: var(--text-muted);
-    line-height: 1.3;
-}
-
-.padrao-efetivo-info {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 7px 10px;
-    border-radius: 6px;
+.table-click-hint {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
     background: var(--blue-highlight-bg);
-    border-left: 3px solid var(--primary-color);
-    font-size: 0.84em;
     color: var(--blue-highlight);
 }
 
-.padrao-efetivo-dica {
-    font-size: 0.9em;
+.contracheque-mode-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
     color: var(--text-muted);
-    line-height: 1.3;
 }
 
-.form-group-destaque {
-    background: linear-gradient(135deg, rgba(81, 133, 255, 0.09), rgba(102, 187, 106, 0.08));
-    border: 1px solid rgba(81, 133, 255, 0.35);
-    border-radius: 8px;
-    padding: 8px 10px;
-    box-shadow: 0 0 0 1px rgba(81, 133, 255, 0.08), 0 4px 12px rgba(81, 133, 255, 0.08);
+.select-inline {
+    width: auto !important;
+    padding: 5px 8px !important;
+    font-size: 0.78rem !important;
+    border-radius: 7px !important;
+    background: var(--card-bg) !important;
 }
 
-.form-group-destaque label {
-    color: var(--primary-color);
-    font-weight: 700;
-}
-
-.form-group-destaque input,
-.form-group-destaque select {
-    border-color: rgba(81, 133, 255, 0.55);
-    box-shadow: inset 0 0 0 1px rgba(81, 133, 255, 0.08);
-}
-
-.filho-creche-item {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: 10px 16px;
-    grid-column: 1 / -1;
-    border-top: 1px solid var(--border-color);
-    padding-top: 10px;
-}
-
-.filho-creche-label {
-    min-width: 0;
-    font-weight: 600;
-    font-size: 0.92em;
-    white-space: nowrap;
-}
-
-.filho-creche-controls {
-    display: flex;
-    gap: 10px;
-    flex: 1;
-    align-items: center;
-    justify-content: flex-start;
-    flex-wrap: wrap;
-}
-
-.btn-adicionar-creche {
-    padding: 8px 14px;
-    border: 1px solid var(--primary-color);
-    background: var(--primary-color);
-    color: #fff;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 600;
-}
-
-.btn-remover-creche {
-    padding: 6px 10px;
-    border: 1px solid var(--border-color);
-    background: transparent;
-    color: var(--text-color);
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 600;
-}
-
-label {
-    font-weight: 600;
-    font-size: 0.92em;
-}
-
-input,
-select {
-    padding: 6px 10px;
-    border-radius: 4px;
-    border: 1px solid var(--border-color);
-    font-size: 0.92em;
-    background-color: var(--input-bg);
-    color: var(--text-color);
-    width: 100%;
-    max-width: 200px;
-}
-
-input:disabled,
-select:disabled {
-    background-color: var(--disabled-bg) !important;
-    color: var(--disabled-color);
-    cursor: not-allowed;
-    opacity: 0.6;
-    border-color: var(--border-color);
-}
-
-/* Tabela de Resultados do Modo Carreira (com cabeçalho e 2 colunas fixas) */
-.table-container {
+.table-scroll-wrap {
     overflow: auto;
-    max-height: 75vh;
-    background: var(--card-bg);
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
-    border: 1px solid var(--border-color);
-    margin-bottom: 22px;
+    max-height: 70vh;
 }
 
 table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 0.85em;
+    font-size: 0.83rem;
     text-align: right;
 }
 
@@ -535,27 +1310,23 @@ table {
     border-spacing: 0;
 }
 
-th {
-    background-color: var(--primary-color);
-    color: #ffffff;
-    padding: 10px 8px;
-    font-weight: 600;
-    text-align: center;
-}
-
-td {
-    padding: 8px 8px;
-    border-bottom: 1px solid var(--table-border);
-}
-
 .carreira-table thead th {
     position: sticky;
     top: 0;
     z-index: 3;
+    background-color: var(--surface-alt);
+    color: var(--text-muted);
+    padding: 11px 10px;
+    font-weight: 700;
+    font-size: 0.76rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border-color);
     white-space: nowrap;
 }
 
 .carreira-table tbody td {
+    padding: 10px 10px;
+    border-bottom: 1px solid var(--table-border);
     white-space: nowrap;
 }
 
@@ -564,8 +1335,8 @@ td {
 .carreira-table td:nth-child(1) {
     position: sticky;
     left: 0;
-    min-width: 76px;
-    width: 76px;
+    min-width: 78px;
+    width: 78px;
     z-index: 2;
     box-shadow: 2px 0 6px -2px var(--sticky-shadow);
 }
@@ -578,52 +1349,59 @@ td {
     background-color: var(--card-bg);
 }
 
+.carreira-table tbody tr:nth-child(even) {
+    background-color: var(--table-row-even);
+}
+
 .carreira-table tbody tr:nth-child(even) td:nth-child(1) {
     background-color: var(--table-row-even);
 }
 
-tr:nth-child(even) {
-    background-color: var(--table-row-even);
+.carreira-row {
+    cursor: pointer;
+    transition: background-color 0.12s ease;
 }
 
-tbody tr {
-    transition: background-color 0.15s ease;
-}
-
-tbody tr:hover {
+.carreira-row:hover {
     background-color: var(--table-row-hover) !important;
 }
 
-.carreira-table tbody tr:hover td:nth-child(1) {
+.carreira-row:hover td:nth-child(1) {
     background-color: var(--table-row-hover) !important;
 }
 
-tbody tr:hover td.col-liquido,
-tbody tr:hover td.col-decimo {
-    filter: brightness(0.96);
+.carreira-row.is-selected {
+    background-color: var(--table-row-selected) !important;
 }
 
-[data-theme="dark"] tbody tr:hover td.col-liquido,
-[data-theme="dark"] tbody tr:hover td.col-decimo {
-    filter: brightness(1.15);
+.carreira-row.is-selected td:nth-child(1) {
+    background-color: var(--table-row-selected) !important;
+}
+
+.padrao-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border-color);
+    font-weight: 600;
+    font-size: 0.78rem;
 }
 
 .col-destaque,
 .font-bold {
-    font-weight: bold;
+    font-weight: 700;
 }
 
 .col-bruta,
 .valor-corrigido {
-    color: var(--blue-highlight) !important;
-    font-weight: bold;
-    background-color: var(--blue-highlight-bg) !important;
+    color: var(--primary-color) !important;
+    font-weight: 600;
 }
 
 .col-liquido,
 .col-decimo {
-    background-color: var(--output-bg) !important;
-    font-weight: bold;
+    font-weight: 700;
     color: var(--color-liquido-text) !important;
 }
 
@@ -631,28 +1409,331 @@ tbody tr:hover td.col-decimo {
     color: var(--color-desconto-text) !important;
 }
 
-/* Constantes Legais */
-.constantes-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 10px 20px;
-    font-size: 0.9em;
-}
-
-.constante-item {
-    display: flex;
-    justify-content: space-between;
-    padding: 4px 0;
-    border-bottom: 1px dashed var(--border-color);
-}
-
 .text-center { text-align: center; }
 .text-left { text-align: left; }
 
-/* Modo Comparação */
+/* ============================================================================
+   7. CONTRACHEQUE CLICÁVEL (DRAWER LATERAL E CARD INLINE) + FATIAS DO SALÁRIO
+   ============================================================================ */
+
+.drawer-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    justify-content: flex-end;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(2px);
+}
+
+.drawer-overlay[hidden],
+.contracheque-inline-card[hidden] {
+    display: none;
+}
+
+.drawer-panel {
+    width: 100%;
+    max-width: 490px;
+    height: 100%;
+    overflow-y: auto;
+    background: var(--card-bg);
+    border-left: 1px solid var(--border-color);
+    box-shadow: var(--overlay-shadow);
+    padding: 22px;
+}
+
+.drawer-content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.contracheque-inline-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.contracheque-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.contracheque-kicker {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent-secondary);
+}
+
+.contracheque-titulo {
+    margin: 3px 0 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    font-size: 1.08rem !important;
+    color: var(--text-color) !important;
+}
+
+.contracheque-header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.btn-subtle {
+    border: 1px solid var(--border-strong);
+    background: var(--surface-alt);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.btn-subtle:hover {
+    color: var(--text-color);
+    border-color: var(--primary-color);
+}
+
+.btn-icon-close {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-alt);
+    color: var(--text-color);
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.fatias-box {
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.fatias-box-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.82rem;
+}
+
+.fatias-total {
+    color: var(--primary-color);
+}
+
+.fatias-bar {
+    width: 100%;
+    height: 14px;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    background: var(--border-color);
+}
+
+.fatia-seg {
+    height: 100%;
+    transition: width 0.2s ease;
+}
+
+.fatias-legenda {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-top: 2px;
+}
+
+.fatia-legenda-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.78rem;
+}
+
+.fatia-legenda-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--text-muted);
+}
+
+.fatia-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
+}
+
+.fatia-legenda-valor {
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.fatia-legenda-pct {
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+.contracheque-colunas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.contracheque-colunas-drawer {
+    grid-template-columns: 1fr;
+}
+
+.contracheque-bloco {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.82rem;
+}
+
+.contracheque-bloco-titulo {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.contracheque-linha {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 0;
+}
+
+.contracheque-vazio {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+}
+
+.contracheque-subtotal {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    margin-top: 4px;
+    border-top: 1px dashed var(--border-strong);
+    font-weight: 700;
+}
+
+.contracheque-subtotal-bruta { color: var(--primary-color); }
+.contracheque-subtotal-desconto { color: var(--color-desconto-text); }
+
+.contracheque-liquido-box {
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--output-bg);
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.contracheque-liquido-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-liquido-text);
+}
+
+.contracheque-decimo-sub {
+    font-size: 0.78rem;
+    color: var(--text-color);
+    margin-top: 2px;
+}
+
+.contracheque-liquido-valor {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--color-liquido-text);
+}
+
+/* ============================================================================
+   8. MODO COMPARAÇÃO
+   ============================================================================ */
+
+.form-group {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.form-group input,
+.form-group select {
+    max-width: 210px;
+}
+
+.form-group.campo-desabilitado,
+.form-group-com-dica.campo-desabilitado {
+    opacity: 0.55;
+}
+
+.form-group-com-dica {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.form-group-destaque {
+    background: var(--blue-highlight-bg);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 8px 10px;
+}
+
+.form-group-destaque label {
+    color: var(--accent-secondary);
+    font-weight: 700;
+}
+
+.padrao-efetivo-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--blue-highlight-bg);
+    border-left: 3px solid var(--primary-color);
+    font-size: 0.8rem;
+    color: var(--blue-highlight);
+}
+
+.padrao-efetivo-dica {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
 .comparison-panel {
     display: none;
-    gap: 20px;
+    gap: 18px;
 }
 
 .comparison-panel.active {
@@ -663,15 +1744,11 @@ tbody tr:hover td.col-decimo {
 .comparison-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
     justify-content: center;
     align-items: center;
     grid-column: 1 / -1;
-    justify-self: center;
-    align-self: start;
-    margin: 4px auto 0;
-    max-width: 820px;
-    width: 100%;
+    margin-top: 4px;
 }
 
 .comparison-action-btn {
@@ -679,37 +1756,33 @@ tbody tr:hover td.col-decimo {
     background: var(--card-bg);
     color: var(--primary-color);
     border-radius: 999px;
-    padding: 8px 16px;
-    font-size: 0.88em;
+    padding: 7px 15px;
+    font-size: 0.82rem;
     font-weight: 700;
     cursor: pointer;
-    transition: all 0.2s ease;
-    line-height: 1.2;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    transition: all 0.15s ease;
 }
 
 .comparison-action-btn:hover {
     background: var(--primary-color);
-    color: #fff;
+    color: var(--primary-fg);
 }
 
 .comparison-action-btn-secondary {
-    border-color: var(--border-color);
+    border-color: var(--border-strong);
     color: var(--text-muted);
 }
 
 .comparison-action-btn-secondary:hover {
     border-color: var(--primary-color);
-    background: var(--input-bg);
+    background: var(--surface-alt);
     color: var(--primary-color);
 }
 
 .comparison-column {
     border: 1px solid var(--border-color);
-    border-radius: 8px;
-    background: var(--card-bg);
+    border-radius: 12px;
+    background: var(--surface-alt);
     padding: 15px;
 }
 
@@ -718,32 +1791,33 @@ tbody tr:hover td.col-decimo {
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin: 0 0 14px;
-    border-bottom: 2px solid var(--primary-color);
+    margin: 0 0 12px;
     padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-color);
 }
 
 .comparison-column-header h4 {
     margin: 0;
+    font-size: 0.96rem;
     color: var(--primary-color);
 }
 
 .comparison-import-btn {
     border: 1px solid var(--primary-color);
-    background: transparent;
+    background: var(--card-bg);
     color: var(--primary-color);
     border-radius: 999px;
-    padding: 4px 12px;
-    font-size: 0.78em;
+    padding: 4px 11px;
+    font-size: 0.76rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.15s ease;
     white-space: nowrap;
 }
 
 .comparison-import-btn:hover {
     background: var(--primary-color);
-    color: #fff;
+    color: var(--primary-fg);
 }
 
 .comparison-import-btn.importado {
@@ -758,11 +1832,11 @@ tbody tr:hover td.col-decimo {
     gap: 10px;
 }
 
-/* Seções recolhíveis sincronizadas */
 .comparison-section {
     border: 1px solid var(--border-color);
-    border-radius: 6px;
+    border-radius: 10px;
     overflow: hidden;
+    background: var(--card-bg);
 }
 
 .comparison-section-toggle {
@@ -774,7 +1848,7 @@ tbody tr:hover td.col-decimo {
     border: none;
     background: var(--section-header-bg);
     color: var(--text-color);
-    font-size: 0.9em;
+    font-size: 0.84rem;
     font-weight: 700;
     cursor: pointer;
     text-align: left;
@@ -791,7 +1865,7 @@ tbody tr:hover td.col-decimo {
 
 .comparison-section-badge {
     margin-left: auto;
-    font-size: 0.78em;
+    font-size: 0.74rem;
     font-weight: 600;
     padding: 2px 8px;
     border-radius: 999px;
@@ -807,7 +1881,6 @@ tbody tr:hover td.col-decimo {
     margin-left: auto;
     color: var(--text-muted);
     transition: transform 0.2s ease;
-    font-size: 0.95em;
 }
 
 .comparison-section-badge:not([hidden]) + .comparison-section-chevron {
@@ -831,39 +1904,28 @@ tbody tr:hover td.col-decimo {
     display: none;
 }
 
-.comparison-creche-wrap {
-    margin-top: 6px;
-}
-
+.comparison-creche-wrap { margin-top: 4px; }
 .comparison-creche-header {
     display: flex;
     justify-content: flex-end;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
 }
 
-.comparison-results {
-    display: none;
-    margin-top: 22px;
-}
-
-.comparison-results.active {
-    display: block;
-}
+.comparison-results { display: none; }
+.comparison-results.active { display: block; }
 
 .comparison-summary {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-    margin-top: 15px;
+    gap: 12px;
+    margin-bottom: 14px;
 }
 
 .comparison-result-box {
-    background: var(--bg-light);
+    background: var(--surface-alt);
     border: 1px solid var(--border-color);
-    border-top: 4px solid var(--primary-color);
-    border-radius: 8px;
+    border-top: 3px solid var(--primary-color);
+    border-radius: 12px;
     padding: 14px;
     display: flex;
     flex-direction: column;
@@ -873,21 +1935,20 @@ tbody tr:hover td.col-decimo {
 
 .comparison-result-box.destaque-diferenca {
     background: var(--output-bg);
-    border-color: rgba(35, 120, 70, 0.45);
-    border-top: 4px solid var(--color-liquido-text);
+    border-top-color: var(--color-liquido-text);
 }
 
 .comparison-result-box .label {
-    display: block;
-    font-size: 0.8em;
+    font-size: 0.74rem;
+    font-weight: 700;
     color: var(--text-muted);
-    margin-bottom: 6px;
+    margin-bottom: 4px;
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }
 
 .comparison-result-box .value {
-    font-size: 1.2em;
+    font-size: 1.18rem;
     font-weight: 700;
     color: var(--primary-color);
 }
@@ -898,146 +1959,102 @@ tbody tr:hover td.col-decimo {
 
 .comparison-table-wrap {
     overflow-x: auto;
-    margin-top: 14px;
 }
 
 .comparison-table {
-    border-collapse: collapse;
     width: 100%;
     min-width: 560px;
     table-layout: fixed;
+    border-collapse: collapse;
 }
 
-.comparison-table tbody tr {
-    transition: background-color 0.15s ease;
+.comparison-table thead th {
+    background: var(--surface-alt);
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 0.78rem;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--border-color);
+    text-align: right;
 }
 
-.comparison-table tbody tr:hover {
-    background-color: var(--table-row-hover) !important;
-}
-
-.comparison-table tbody tr:nth-child(even) {
-    background-color: var(--table-row-even);
-}
-
-.comparison-table th {
-    background-color: var(--primary-color);
-    color: #ffffff;
-    font-weight: 600;
-    text-align: center;
-    padding: 10px 6px;
-}
+.comparison-table thead th:first-child { text-align: left; width: 34%; }
+.comparison-table td:first-child { text-align: left; width: 34%; }
+.comparison-table th:nth-child(2),
+.comparison-table td:nth-child(2),
+.comparison-table th:nth-child(3),
+.comparison-table td:nth-child(3) { width: 20%; }
+.comparison-table th:nth-child(4),
+.comparison-table td:nth-child(4) { width: 26%; }
 
 .comparison-table td {
-    padding: 8px 6px;
+    padding: 9px 8px;
     border-bottom: 1px solid var(--table-border);
 }
 
-.comparison-table th:first-child {
-    width: 34%;
-    text-align: center;
-}
-
-.comparison-table td:first-child {
-    width: 34%;
-    text-align: right;
-}
-
-.comparison-table th:nth-child(2),
-.comparison-table th:nth-child(3) {
-    width: 20%;
-    text-align: center;
-}
-
-.comparison-table td:nth-child(2),
-.comparison-table td:nth-child(3) {
-    width: 20%;
-    text-align: right;
-}
-
-.comparison-table th:nth-child(4),
-.comparison-table td:nth-child(4) {
-    width: 26%;
-}
-
-.comparison-table th:nth-child(4) {
-    text-align: center;
-}
-
-.comparison-table td:nth-child(4) {
-    text-align: right;
+.comparison-table tbody tr:hover {
+    background-color: var(--table-row-hover);
 }
 
 .comparison-table tr.total-row td {
     font-weight: 700;
     background: var(--output-bg);
+    color: var(--color-liquido-text);
 }
 
 .comparison-table tr.diff-row td {
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .comp-bruta {
-    color: var(--blue-highlight);
-    font-weight: bold;
+    color: var(--primary-color);
+    font-weight: 700;
     background-color: var(--blue-highlight-bg);
 }
 
 .comp-liquido {
     background-color: var(--output-bg);
     color: var(--color-liquido-text);
-    font-weight: bold;
+    font-weight: 700;
 }
 
 .comp-desconto {
     color: var(--color-desconto-text);
-    font-weight: 600;
 }
 
-.comp-diff-positivo {
-    color: var(--color-liquido-text) !important;
+.comp-diff-positivo { color: var(--color-liquido-text) !important; font-weight: 700; }
+.comp-diff-negativo { color: var(--color-desconto-text) !important; font-weight: 700; }
+.comp-diff-neutro { color: var(--text-muted) !important; font-weight: 400 !important; }
+.comp-diff-pct { font-size: 0.86em; font-weight: 500; opacity: 0.88; }
+
+/* ============================================================================
+   9. CONSTANTES LEGAIS E RODAPÉ
+   ============================================================================ */
+
+.constantes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 8px 24px;
+    font-size: 0.83rem;
 }
 
-.comp-diff-negativo {
-    color: var(--color-desconto-text) !important;
+.constante-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 5px 0;
+    border-bottom: 1px dashed var(--border-color);
 }
 
-.comp-diff-neutro {
-    color: var(--text-muted) !important;
-    font-weight: 400 !important;
-}
-
-.comp-diff-pct {
-    font-size: 0.88em;
-    font-weight: 500;
-    opacity: 0.9;
-}
-
-.comparison-table tbody tr:hover td.comp-liquido,
-.comparison-table tbody tr:hover td.comp-bruta,
-.comparison-table tbody tr:hover td.comp-decimo {
-    filter: brightness(0.96);
-}
-
-.comparison-table thead th:first-child {
-    border-top-left-radius: 8px;
-}
-
-.comparison-table thead th:last-child {
-    border-top-right-radius: 8px;
-}
-
-[data-theme="dark"] .comparison-table tbody tr:hover td.comp-liquido,
-[data-theme="dark"] .comparison-table tbody tr:hover td.comp-bruta,
-[data-theme="dark"] .comparison-table tbody tr:hover td.comp-decimo {
-    filter: brightness(1.15);
+.constante-item span {
+    color: var(--text-muted);
 }
 
 .site-footer {
     text-align: center;
-    margin-top: 26px;
-    margin-bottom: 10px;
-    font-size: 0.85em;
+    margin-top: 22px;
+    margin-bottom: 8px;
+    font-size: 0.8rem;
     color: var(--text-muted);
 }
 
@@ -1051,80 +2068,45 @@ tbody tr:hover td.col-decimo {
     text-decoration: underline;
 }
 
-/* Responsividade */
-@media (max-width: 960px) {
+/* ============================================================================
+   10. RESPONSIVIDADE
+   ============================================================================ */
+
+@media (max-width: 1024px) {
+    .fields-grid-3,
+    .fields-grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     .kpi-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
-@media (max-width: 700px) {
-    .filho-creche-item {
-        grid-template-columns: 1fr;
-        gap: 8px;
-    }
-
-    .filho-creche-label {
-        white-space: normal;
-    }
-
-    .filho-creche-controls {
-        width: 100%;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        gap: 8px 10px;
-        justify-content: stretch;
-    }
-
-    .filho-creche-controls select,
-    .filho-creche-controls label {
-        grid-column: 1 / -1;
-    }
-
-    .filho-creche-controls label {
-        margin-top: 2px;
-    }
-
-    .filho-creche-controls input {
-        grid-column: 1;
-        width: 100%;
-    }
-
-    .filho-creche-controls .btn-remover-creche {
-        grid-column: 2;
-        justify-self: end;
-    }
-}
-
-@media (max-width: 600px) {
+@media (max-width: 720px) {
     body {
-        padding: 12px;
+        padding: 14px 12px;
     }
 
     .header-top {
-        flex-direction: column;
         align-items: flex-start;
-        gap: 12px;
     }
 
     .header-actions {
-        width: 100%;
-        justify-content: space-between;
         margin-left: 0;
+        width: 100%;
     }
 
-    .card {
-        padding: 15px;
+    .tabs-live-hint {
+        display: none;
     }
 
-    .kpi-grid {
+    .fields-grid-2,
+    .fields-grid-3,
+    .fields-grid-4,
+    .kpi-grid,
+    .contracheque-colunas {
         grid-template-columns: 1fr;
-        gap: 10px;
-    }
-
-    .form-grid {
-        grid-template-columns: 1fr;
-        gap: 12px;
     }
 
     .form-group {
@@ -1133,25 +2115,9 @@ tbody tr:hover td.col-decimo {
         gap: 6px;
     }
 
-    .form-group label {
-        width: 100%;
-    }
-
     .form-group input,
     .form-group select {
         max-width: 100%;
-        width: 100%;
-    }
-
-    .form-group-checkbox {
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    .form-group-checkbox input[type="checkbox"] {
-        width: 22px;
-        height: 22px;
     }
 
     .comparison-panel.active {
@@ -1162,17 +2128,9 @@ tbody tr:hover td.col-decimo {
             "cenario-b";
     }
 
-    .comparison-panel > .comparison-column:first-child {
-        grid-area: cenario-a;
-    }
-
-    .comparison-panel > .comparison-column:nth-child(2) {
-        grid-area: cenario-b;
-    }
-
-    .comparison-panel > .comparison-actions {
-        grid-area: acoes;
-    }
+    .comparison-panel > .comparison-column:first-child { grid-area: cenario-a; }
+    .comparison-panel > .comparison-column:nth-child(2) { grid-area: cenario-b; }
+    .comparison-panel > .comparison-actions { grid-area: acoes; }
 
     .comparison-summary {
         grid-template-columns: 1fr;
@@ -1183,7 +2141,7 @@ tbody tr:hover td.col-decimo {
 <body>
     <header class="content-container header-top">
         <div>
-            <h1>Simulador de Carreira - Auditor de Controle Externo (TCE-MG)</h1>
+            <h1>Simulador de Carreira · Auditor de Controle Externo (TCE-MG)</h1>
             <div class="subtitle">
                 <span id="subtitulo-vigencia">Base de Cálculo: Lei Estadual nº 25.808/2026 · </span>
                 <a id="link-tabela-oficial"
@@ -1194,11 +2152,102 @@ tbody tr:hover td.col-decimo {
                 </a>
             </div>
         </div>
+
         <div class="header-actions">
             <div class="mode-toggle" role="group" aria-label="Modo do simulador">
                 <button type="button" class="mode-btn active" data-modo="carreira" aria-pressed="true">Carreira</button>
                 <button type="button" class="mode-btn" data-modo="comparacao" aria-pressed="false">Comparação</button>
             </div>
+
+            <button id="btnRestaurarPadrao" class="header-pill-btn" type="button" title="Restaurar parâmetros padrão">
+                Restaurar
+            </button>
+
+            <!-- Seletor de Paleta [Tema: bolinha] -->
+            <div class="palette-menu-wrap">
+                <button id="btnPaletaMenu" class="header-pill-btn palette-trigger-btn" type="button" aria-haspopup="menu" aria-expanded="false" title="Escolher tema de cores">
+                    <span>Tema:</span>
+                    <span class="palette-dot-current" aria-hidden="true"></span>
+                    <span class="palette-caret" aria-hidden="true">▾</span>
+                </button>
+
+                <div id="paletaPopover" class="palette-popover" role="menu" aria-label="Temas de cores" hidden>
+                    <div class="palette-popover-header">
+                        <strong>Tema de Cores</strong>
+                        <span>Salvo no navegador</span>
+                    </div>
+
+                    <button type="button" role="menuitemradio" aria-checked="true" data-paleta="onix" class="palette-option is-selected">
+                        <span class="palette-option-info">
+                            <span class="palette-option-name">Ônix &amp; Ouro Fosco <span class="palette-default-tag">Padrão</span></span>
+                            <span class="palette-option-desc">Monocromático executivo</span>
+                        </span>
+                        <span class="palette-swatches">
+                            <span class="swatch-dot" style="background:#18181b;"></span>
+                            <span class="swatch-dot" style="background:#b45309;"></span>
+                            <span class="palette-check" aria-hidden="true">✓</span>
+                        </span>
+                    </button>
+
+                    <button type="button" role="menuitemradio" aria-checked="false" data-paleta="esmeralda" class="palette-option">
+                        <span class="palette-option-info">
+                            <span class="palette-option-name">Esmeralda &amp; Ardósia</span>
+                            <span class="palette-option-desc">Fintech patrimonial</span>
+                        </span>
+                        <span class="palette-swatches">
+                            <span class="swatch-dot" style="background:#0f766e;"></span>
+                            <span class="swatch-dot" style="background:#2dd4bf;"></span>
+                            <span class="palette-check" aria-hidden="true">✓</span>
+                        </span>
+                    </button>
+
+                    <button type="button" role="menuitemradio" aria-checked="false" data-paleta="terracota" class="palette-option">
+                        <span class="palette-option-info">
+                            <span class="palette-option-name">Minas Terracota &amp; Grafite</span>
+                            <span class="palette-option-desc">Editorial mineiro sóbrio</span>
+                        </span>
+                        <span class="palette-swatches">
+                            <span class="swatch-dot" style="background:#9b2226;"></span>
+                            <span class="swatch-dot" style="background:#e0635a;"></span>
+                            <span class="palette-check" aria-hidden="true">✓</span>
+                        </span>
+                    </button>
+
+                    <button type="button" role="menuitemradio" aria-checked="false" data-paleta="indigo" class="palette-option">
+                        <span class="palette-option-info">
+                            <span class="palette-option-name">Índigo SaaS</span>
+                            <span class="palette-option-desc">Contemporâneo de alta nitidez</span>
+                        </span>
+                        <span class="palette-swatches">
+                            <span class="swatch-dot" style="background:#4f46e5;"></span>
+                            <span class="swatch-dot" style="background:#818cf8;"></span>
+                            <span class="palette-check" aria-hidden="true">✓</span>
+                        </span>
+                    </button>
+
+                    <button type="button" role="menuitemradio" aria-checked="false" data-paleta="classico" class="palette-option">
+                        <span class="palette-option-info">
+                            <span class="palette-option-name">Clássico</span>
+                            <span class="palette-option-desc">Tons azuis originais do simulador</span>
+                        </span>
+                        <span class="palette-swatches">
+                            <span class="swatch-dot" style="background:#2f5496;"></span>
+                            <span class="swatch-dot" style="background:#5c8ae6;"></span>
+                            <span class="palette-check" aria-hidden="true">✓</span>
+                        </span>
+                    </button>
+
+                    <div class="palette-popover-footer">
+                        <span>Aparência:</span>
+                        <div class="segmented-mini" role="group" aria-label="Modo claro ou escuro">
+                            <button type="button" data-aparencia="sistema" class="seg-mini-btn is-active" aria-pressed="true">Auto</button>
+                            <button type="button" data-aparencia="light" class="seg-mini-btn" aria-pressed="false">Claro</button>
+                            <button type="button" data-aparencia="dark" class="seg-mini-btn" aria-pressed="false">Escuro</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <button id="themeToggleBtn" class="theme-toggle-btn" type="button" title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro">
                 <svg id="iconSun" class="theme-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="5"></circle>
@@ -1220,144 +2269,215 @@ tbody tr:hover td.col-decimo {
 
     <main>
         <!-- Painel de Parâmetros em Abas (Modo Carreira) -->
-        <section id="panel-carreira" class="content-container card" aria-label="Parâmetros do Modo Carreira">
-            <div class="tabs-header" role="tablist" aria-label="Categorias de parâmetros">
-                <button type="button" id="tab-btn-carreira" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-carreira" data-tab="tab-carreira">Carreira</button>
-                <button type="button" id="tab-btn-previdencia" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-previdencia" data-tab="tab-previdencia" tabindex="-1">Previdência</button>
-                <button type="button" id="tab-btn-adicionais" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-adicionais" data-tab="tab-adicionais" tabindex="-1">Adicionais</button>
-                <button type="button" id="tab-btn-descontos" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-descontos" data-tab="tab-descontos" tabindex="-1">Descontos</button>
+        <section id="panel-carreira" class="content-container card panel-modern" aria-label="Parâmetros do Modo Carreira">
+            <div class="tabs-bar">
+                <div class="tabs-header" role="tablist" aria-label="Categorias de parâmetros">
+                    <button type="button" id="tab-btn-carreira" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-carreira" data-tab="tab-carreira">Carreira</button>
+                    <button type="button" id="tab-btn-previdencia" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-previdencia" data-tab="tab-previdencia" tabindex="-1">Previdência</button>
+                    <button type="button" id="tab-btn-adicionais" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-adicionais" data-tab="tab-adicionais" tabindex="-1">Adicionais</button>
+                    <button type="button" id="tab-btn-descontos" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-descontos" data-tab="tab-descontos" tabindex="-1">Descontos</button>
+                </div>
+                <span class="tabs-live-hint">Cálculo em tempo real</span>
             </div>
 
-            <!-- Aba 1: Carreira -->
-            <div id="tab-carreira" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-carreira">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="anoInicial">Ano Atual na Carreira:</label>
-                        <select id="anoInicial"></select>
-                    </div>
-                    <div class="form-group">
-                        <label for="pontosADE">Pontos de ADE (0 a 100):</label>
-                        <input type="number" id="pontosADE" value="100" min="0" max="100">
-                    </div>
-                    <div class="form-group">
-                        <label for="avancoTitulacao">Avanço por Titulação:</label>
-                        <select id="avancoTitulacao">
-                            <option value="0">Nenhuma (0 padrões)</option>
-                            <option value="1">Mestrado (+1 padrão)</option>
-                            <option value="2">Doutorado (+2 padrões)</option>
-                            <option value="3">Mestrado + Doutorado (+3 padrões)</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="funcaoGratificada">Função / Cargo Comissionado:</label>
-                        <select id="funcaoGratificada"></select>
-                    </div>
-                    <div class="form-group form-group-destaque">
-                        <label for="correcaoInflacao">Projeção Reajuste (%):</label>
-                        <input type="number" id="correcaoInflacao" value="0.0" step="0.5" min="0">
-                    </div>
-                    <div class="form-group">
-                        <label for="modoReajuste">Aplicação do reajuste:</label>
-                        <select id="modoReajuste">
-                            <option value="UNICO">Reajuste único</option>
-                            <option value="COMPOSTO">Reajuste anual acumulado</option>
-                        </select>
-                    </div>
-                </div>
-                <div id="alertaReajusteComposto" class="alerta-projecao" role="note">
-                    <strong>💡 Atenção: </strong>
-                    Na modalidade de reajuste anual acumulado, os valores futuros podem crescer rapidamente devido aos juros compostos. Lembre-se de que esse crescimento serve apenas para simular a correção monetária ao longo do tempo. Um salário alto daqui a 10 anos provavelmente não terá o mesmo poder de compra que teria hoje.
-                </div>
-            </div>
-
-            <!-- Aba 2: Previdência -->
-            <div id="tab-previdencia" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-previdencia" hidden>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="regimePrevidencia">Regime de Previdência:</label>
-                        <select id="regimePrevidencia">
-                            <option value="NOVO_PREVCOM">Novo com Prevcom-MG</option>
-                            <option value="NOVO_SEM_PREVCOM">Novo sem Prevcom-MG</option>
-                            <option value="ANTIGO_RPPS">Antigo RPPS (Integral 16%)</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="aliquotaPrevcom">Alíquota Prevcom (%):</label>
-                        <input type="number" id="aliquotaPrevcom" value="7.5" step="0.5" min="0" max="15">
-                    </div>
-                    <div class="form-group form-group-checkbox">
-                        <label for="incideAdePrev">ADE incide sobre a previdência?</label>
-                        <input type="checkbox" id="incideAdePrev" checked>
-                    </div>
-                    <div class="form-group form-group-checkbox">
-                        <label for="incideFuncaoPrev">Função incide sobre a previdência?</label>
-                        <input type="checkbox" id="incideFuncaoPrev" checked>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Aba 3: Adicionais -->
-            <div id="tab-adicionais" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-adicionais" hidden>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="qtdDependentesIRPF">Dependentes para IRPF:</label>
-                        <input type="number" id="qtdDependentesIRPF" value="0" min="0">
-                    </div>
-                    <div class="form-group">
-                        <label for="decimoTerceiroSalario">13º Salário:</label>
-                        <select id="decimoTerceiroSalario">
-                            <option value="NAO">Não</option>
-                            <option value="PRIMEIRA">1ª Parcela</option>
-                            <option value="SEGUNDA">2ª Parcela</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="outrasVerbasIndenizatorias">Outras verbas indenizatórias (R$):</label>
-                        <input type="number" id="outrasVerbasIndenizatorias" value="0.00" step="10" min="0">
-                    </div>
-                    <div class="form-group">
-                        <label for="feriasDias">Férias:</label>
-                        <select id="feriasDias">
-                            <option value="0">Não</option>
-                            <option value="5">5 dias</option>
-                            <option value="10">10 dias</option>
-                            <option value="11">11 dias</option>
-                            <option value="12">12 dias</option>
-                            <option value="13">13 dias</option>
-                            <option value="14">14 dias</option>
-                            <option value="15">15 dias</option>
-                            <option value="25">25 dias</option>
-                        </select>
-                    </div>
-                    <div id="listaFilhosCreche" class="form-grid form-full-span"></div>
-                    <div class="form-group form-full-span form-actions-end">
-                        <button id="btnAdicionarCrecheCarreira" type="button" class="btn-adicionar-creche">Adicionar Auxílio-Creche</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Aba 4: Descontos -->
-            <div id="tab-descontos" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-descontos" hidden>
-                <div class="form-grid">
-                    <div class="form-group form-group-checkbox">
-                        <label for="associadoAsscontas">É associado(a) da ASSCONTAS?</label>
-                        <input type="checkbox" id="associadoAsscontas">
-                    </div>
-                    <div class="form-group-com-dica">
-                        <div class="form-group">
-                            <label for="valorAsscontas">Valor ASSCONTAS (R$):</label>
-                            <input type="number" id="valorAsscontas" value="32.46" step="0.01" min="32.46">
+            <div class="panel-body">
+                <!-- Aba 1: Carreira -->
+                <div id="tab-carreira" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-carreira">
+                    <div class="fields-grid fields-grid-3">
+                        <div class="field-block">
+                            <label for="anoInicial">Ano Atual na Carreira</label>
+                            <select id="anoInicial"></select>
                         </div>
-                        <small id="dicaValorAsscontas" class="campo-dica">Valor mínimo: R$ 32,46 (varia conforme convênios/serviços utilizados).</small>
+
+                        <div class="field-block">
+                            <div class="field-label-row">
+                                <label for="pontosADE">Pontos de ADE (0 a 100)</label>
+                                <span id="notaAdePrimeiroAno" class="field-subtle-note"></span>
+                            </div>
+                            <div class="slider-input-row">
+                                <input type="range" id="pontosADERange" min="0" max="100" value="100" aria-label="Slider Pontos de ADE">
+                                <input type="number" id="pontosADE" value="100" min="0" max="100" class="input-compact tabular">
+                            </div>
+                        </div>
+
+                        <div class="field-block">
+                            <div class="field-label-row">
+                                <span class="field-label-text">Avanço por Titulação</span>
+                                <span id="titulacaoResumo" class="field-inline-badge">Nenhum (0 padrões)</span>
+                            </div>
+                            <div class="titulacao-toggle-grid" role="group" aria-label="Avanço por Titulação">
+                                <button type="button" id="titulacaoMestrado" class="toggle-chip" aria-pressed="false">
+                                    <span class="toggle-chip-check" aria-hidden="true">✓</span>
+                                    <span>Mestrado <span class="toggle-chip-pts">(+1)</span></span>
+                                </button>
+                                <button type="button" id="titulacaoDoutorado" class="toggle-chip" aria-pressed="false">
+                                    <span class="toggle-chip-check" aria-hidden="true">✓</span>
+                                    <span>Doutorado <span class="toggle-chip-pts">(+2)</span></span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="field-block">
+                            <label for="funcaoGratificada">Função / Cargo Comissionado</label>
+                            <select id="funcaoGratificada"></select>
+                        </div>
+
+                        <div class="field-block field-block-destaque">
+                            <label for="correcaoInflacao">Projeção Reajuste (%)</label>
+                            <div class="slider-input-row">
+                                <input type="range" id="correcaoInflacaoRange" min="0" max="15" step="0.5" value="0" aria-label="Slider Projeção Reajuste">
+                                <input type="number" id="correcaoInflacao" value="0.0" step="0.5" min="0" class="input-compact tabular">
+                            </div>
+                        </div>
+
+                        <div class="field-block">
+                            <span class="field-label-text">Aplicação do Reajuste</span>
+                            <div id="modoReajustePills" class="segmented-control segmented-2" role="group" aria-label="Aplicação do reajuste">
+                                <button type="button" data-val="UNICO" class="seg-btn is-active" aria-pressed="true">Único</button>
+                                <button type="button" data-val="COMPOSTO" class="seg-btn" aria-pressed="false">Anual acumulado</button>
+                            </div>
+                        </div>
                     </div>
-                    <div class="form-group form-group-checkbox">
-                        <label for="associadoAudtce">É associado(a) da AudTCE-MG?</label>
-                        <input type="checkbox" id="associadoAudtce">
+
+                    <div id="alertaReajusteComposto" class="alerta-projecao" role="note">
+                        <strong>💡 Atenção: </strong>
+                        Na modalidade de reajuste anual acumulado, os valores futuros podem crescer rapidamente devido aos juros compostos. Lembre-se de que esse crescimento serve apenas para simular a correção monetária ao longo do tempo. Um salário alto daqui a 10 anos provavelmente não terá o mesmo poder de compra que teria hoje.
                     </div>
-                    <div class="form-group">
-                        <label for="outrosDescontos">Outros descontos em folha (R$):</label>
-                        <input type="number" id="outrosDescontos" value="0.00" step="10" min="0">
+                </div>
+
+                <!-- Aba 2: Previdência -->
+                <div id="tab-previdencia" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-previdencia" hidden>
+                    <div class="fields-grid fields-grid-2">
+                        <div class="field-block">
+                            <label for="regimePrevidencia">Regime de Previdência</label>
+                            <select id="regimePrevidencia">
+                                <option value="NOVO_PREVCOM">Novo com Prevcom-MG</option>
+                                <option value="NOVO_SEM_PREVCOM">Novo sem Prevcom-MG</option>
+                                <option value="ANTIGO_RPPS">Antigo RPPS (Integral 16%)</option>
+                            </select>
+                        </div>
+
+                        <div class="field-block">
+                            <label for="aliquotaPrevcom">Alíquota Prevcom (%)</label>
+                            <div class="slider-input-row">
+                                <input type="range" id="aliquotaPrevcomRange" min="3.5" max="15" step="0.5" value="7.5" aria-label="Slider Alíquota Prevcom">
+                                <input type="number" id="aliquotaPrevcom" value="7.5" step="0.5" min="3.5" max="15" class="input-compact tabular">
+                            </div>
+                        </div>
+
+                        <label class="switch-card" for="incideAdePrev">
+                            <span class="switch-card-text">
+                                <span class="switch-card-title">ADE incide sobre a previdência?</span>
+                                <span class="switch-card-sub">Inclui o valor do ADE na base de cálculo previdenciária</span>
+                            </span>
+                            <span class="switch-control">
+                                <input type="checkbox" id="incideAdePrev" checked>
+                                <span class="switch-track"></span>
+                            </span>
+                        </label>
+
+                        <label class="switch-card" for="incideFuncaoPrev">
+                            <span class="switch-card-text">
+                                <span class="switch-card-title">Função incide sobre a previdência?</span>
+                                <span class="switch-card-sub">Inclui FG / Cargo Comissionado na base previdenciária</span>
+                            </span>
+                            <span class="switch-control">
+                                <input type="checkbox" id="incideFuncaoPrev" checked>
+                                <span class="switch-track"></span>
+                            </span>
+                        </label>
                     </div>
+                </div>
+
+                <!-- Aba 3: Adicionais -->
+                <div id="tab-adicionais" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-adicionais" hidden>
+                    <div class="fields-grid fields-grid-4">
+                        <div class="field-block">
+                            <label for="qtdDependentesIRPF">Dependentes para IRPF</label>
+                            <input type="number" id="qtdDependentesIRPF" value="0" min="0" class="tabular">
+                        </div>
+
+                        <div class="field-block">
+                            <span class="field-label-text">13º Salário</span>
+                            <div id="decimoTerceiroPills" class="segmented-control segmented-3" role="group" aria-label="13º Salário">
+                                <button type="button" data-val="NAO" class="seg-btn is-active" aria-pressed="true">Não</button>
+                                <button type="button" data-val="PRIMEIRA" class="seg-btn" aria-pressed="false">1ª Parc.</button>
+                                <button type="button" data-val="SEGUNDA" class="seg-btn" aria-pressed="false">2ª Parc.</button>
+                            </div>
+                        </div>
+
+                        <div class="field-block">
+                            <label for="outrasVerbasIndenizatorias">Outras verbas indeniz. (R$)</label>
+                            <input type="number" id="outrasVerbasIndenizatorias" value="0.00" step="10" min="0" class="tabular">
+                        </div>
+
+                        <div class="field-block">
+                            <label for="feriasDias">Férias</label>
+                            <select id="feriasDias">
+                                <option value="0">Não</option>
+                                <option value="5">5 dias</option>
+                                <option value="10">10 dias</option>
+                                <option value="11">11 dias</option>
+                                <option value="12">12 dias</option>
+                                <option value="13">13 dias</option>
+                                <option value="14">14 dias</option>
+                                <option value="15">15 dias</option>
+                                <option value="25">25 dias</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="creche-section">
+                        <div class="creche-section-header">
+                            <span class="field-label-text">Auxílio-Creche</span>
+                            <button id="btnAdicionarCrecheCarreira" type="button" class="btn-adicionar-creche">Adicionar Auxílio-Creche</button>
+                        </div>
+                        <div id="listaFilhosCreche" class="creche-list"></div>
+                    </div>
+                </div>
+
+                <!-- Aba 4: Descontos -->
+                <div id="tab-descontos" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-descontos" hidden>
+                    <div class="fields-grid fields-grid-2">
+                        <label class="switch-card" for="associadoAsscontas">
+                            <span class="switch-card-text">
+                                <span class="switch-card-title">É associado(a) da ASSCONTAS?</span>
+                                <span class="switch-card-sub">Mensalidade mínima editável ao lado conforme convênios</span>
+                            </span>
+                            <span class="switch-control">
+                                <input type="checkbox" id="associadoAsscontas">
+                                <span class="switch-track"></span>
+                            </span>
+                        </label>
+
+                        <div class="field-block">
+                            <label for="valorAsscontas">Valor ASSCONTAS (R$)</label>
+                            <input type="number" id="valorAsscontas" value="32.46" step="0.01" min="32.46" class="tabular">
+                            <small id="dicaValorAsscontas" class="campo-dica">Valor mínimo: R$ 32,46 (varia conforme convênios/serviços utilizados).</small>
+                        </div>
+
+                        <label class="switch-card" for="associadoAudtce">
+                            <span class="switch-card-text">
+                                <span class="switch-card-title">É associado(a) da AudTCE-MG?</span>
+                                <span class="switch-card-sub">Desconto mensal da associação dos Auditores</span>
+                            </span>
+                            <span class="switch-control">
+                                <input type="checkbox" id="associadoAudtce">
+                                <span class="switch-track"></span>
+                            </span>
+                        </label>
+
+                        <div class="field-block">
+                            <label for="outrosDescontos">Outros descontos em folha (R$)</label>
+                            <input type="number" id="outrosDescontos" value="0.00" step="10" min="0" class="tabular">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chips de Resumo Ativo -->
+                <div class="active-chips-bar">
+                    <span class="active-chips-label">Ativo:</span>
+                    <div id="carreira-chips-ativos" class="active-chips-list"></div>
                 </div>
             </div>
         </section>
@@ -1366,59 +2486,84 @@ tbody tr:hover td.col-decimo {
         <section id="carreira-kpis" class="content-container kpi-grid" aria-label="Resumo rápido da carreira">
             <div class="kpi-card kpi-destaque">
                 <span class="kpi-label">Líquido Atual</span>
-                <strong id="kpi-liquido-atual" class="kpi-value">R$ 0,00</strong>
+                <strong id="kpi-liquido-atual" class="kpi-value tabular">R$ 0,00</strong>
                 <small id="kpi-liquido-atual-sub" class="kpi-sub">1º Ano · TC-59</small>
             </div>
             <div class="kpi-card kpi-topo">
                 <span class="kpi-label">Líquido no Topo</span>
-                <strong id="kpi-liquido-topo" class="kpi-value">R$ 0,00</strong>
+                <strong id="kpi-liquido-topo" class="kpi-value tabular">R$ 0,00</strong>
                 <small id="kpi-liquido-topo-sub" class="kpi-sub">17º Ano · TC-94</small>
             </div>
-            <div class="kpi-card">
+            <div class="kpi-card kpi-evolucao">
                 <span class="kpi-label">Evolução na Carreira</span>
-                <strong id="kpi-evolucao" class="kpi-value">+R$ 0,00</strong>
+                <strong id="kpi-evolucao" class="kpi-value tabular">+R$ 0,00</strong>
                 <small id="kpi-evolucao-sub" class="kpi-sub">+0,0% até o topo</small>
             </div>
             <div class="kpi-card kpi-desconto">
                 <span class="kpi-label">Carga Efetiva de Descontos</span>
-                <strong id="kpi-carga-descontos" class="kpi-value">0,0%</strong>
+                <strong id="kpi-carga-descontos" class="kpi-value tabular">0,0%</strong>
                 <small id="kpi-carga-descontos-sub" class="kpi-sub">R$ 0,00 sobre a bruta</small>
             </div>
         </section>
 
-        <!-- Tabela Principal de Simulação (pode expandir em telas largas) -->
-        <section id="carreira-table-container" class="table-shell table-container" aria-label="Tabela de evolução na carreira">
-            <table class="carreira-table">
-                <thead>
-                    <tr>
-                        <th>Ano</th>
-                        <th>Padrão Efetivo</th>
-                        <th>Vencimento Base</th>
-                        <th>ADE</th>
-                        <th>Função Grat.</th>
-                        <th>Férias</th>
-                        <th>Aux. Creche</th>
-                        <th>Aux. Alimentação</th>
-                        <th>Aux. Saúde</th>
-                        <th>Outras verbas indenizatórias</th>
-                        <th>Remuneração Bruta</th>
-                        <th>Abate-Teto</th>
-                        <th>Desc. Previdência</th>
-                        <th>Desc. Prevcom</th>
-                        <th>Desc. IRPF</th>
-                        <th>IRPF Férias</th>
-                        <th>ASSCONTAS</th>
-                        <th>AudTCE-MG</th>
-                        <th>Outros Descontos</th>
-                        <th>Total Descontos</th>
-                        <th id="header-remuneracao-liquida">Remuneração Líquida</th>
-                        <th>13º Salário (Líq.)</th>
-                        <th id="header-soma-rem-liq">Remuneração Líq. + 13º</th>
-                    </tr>
-                </thead>
-                <tbody id="tabelaCorpo"></tbody>
-            </table>
+        <!-- Tabela Principal de Simulação (expande até 1680px em telas largas) -->
+        <section id="carreira-table-container" class="table-shell table-card" aria-label="Tabela de evolução na carreira">
+            <div class="table-toolbar">
+                <div class="table-toolbar-left">
+                    <span class="table-toolbar-title">Evolução na Carreira</span>
+                    <span class="table-click-hint">Clique em uma linha para ver o contracheque</span>
+                </div>
+                <div class="table-toolbar-right">
+                    <label class="contracheque-mode-label" for="selModoContracheque">
+                        <span>Contracheque:</span>
+                        <select id="selModoContracheque" class="select-inline">
+                            <option value="drawer" selected>Painel lateral</option>
+                            <option value="inline">Abaixo da tabela</option>
+                        </select>
+                    </label>
+                    <div class="segmented-control segmented-auto" role="group" aria-label="Densidade de colunas da tabela">
+                        <button type="button" id="btnTabelaCompacta" class="seg-btn is-active" aria-pressed="true">Visão Compacta</button>
+                        <button type="button" id="btnTabelaCompleta" class="seg-btn" aria-pressed="false">Todas as Colunas</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-scroll-wrap">
+                <table class="carreira-table tabular">
+                    <thead>
+                        <tr>
+                            <th data-essencial="true">Ano</th>
+                            <th data-essencial="true">Padrão Efetivo</th>
+                            <th data-essencial="true">Vencimento Base</th>
+                            <th>ADE</th>
+                            <th>Função Grat.</th>
+                            <th>Férias</th>
+                            <th>Aux. Creche</th>
+                            <th>Aux. Alimentação</th>
+                            <th>Aux. Saúde</th>
+                            <th>Outras verbas indenizatórias</th>
+                            <th data-essencial="true">Remuneração Bruta</th>
+                            <th>Abate-Teto</th>
+                            <th>Desc. Previdência</th>
+                            <th>Desc. Prevcom</th>
+                            <th>Desc. IRPF</th>
+                            <th>IRPF Férias</th>
+                            <th>ASSCONTAS</th>
+                            <th>AudTCE-MG</th>
+                            <th>Outros Descontos</th>
+                            <th data-essencial="true">Total Descontos</th>
+                            <th id="header-remuneracao-liquida" data-essencial="true">Remuneração Líquida</th>
+                            <th data-essencial="true">13º Salário (Líq.)</th>
+                            <th id="header-soma-rem-liq" data-essencial="true">Remuneração Líq. + 13º</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaCorpo"></tbody>
+                </table>
+            </div>
         </section>
+
+        <!-- Card de Contracheque Abaixo da Tabela (quando o usuário escolher "Abaixo da tabela") -->
+        <section id="carreira-detalhe-inline" class="content-container card contracheque-inline-card" aria-label="Demonstrativo do contracheque" hidden></section>
 
         <!-- Painel do Modo Comparação -->
         <section id="panel-comparacao" class="content-container card comparison-panel" aria-label="Parâmetros do Modo Comparação">
@@ -1450,19 +2595,19 @@ tbody tr:hover td.col-decimo {
             <div class="comparison-summary">
                 <div class="comparison-result-box">
                     <span class="label">Salário líquido - Cenário A</span>
-                    <span id="comparacao-liquido-a" class="value">R$ 0,00</span>
+                    <span id="comparacao-liquido-a" class="value tabular">R$ 0,00</span>
                 </div>
                 <div class="comparison-result-box destaque-diferenca">
                     <span class="label">Diferença líquida</span>
-                    <span id="comparacao-diferenca-liquida" class="value">R$ 0,00</span>
+                    <span id="comparacao-diferenca-liquida" class="value tabular">R$ 0,00</span>
                 </div>
                 <div class="comparison-result-box">
                     <span class="label">Salário líquido - Cenário B</span>
-                    <span id="comparacao-liquido-b" class="value">R$ 0,00</span>
+                    <span id="comparacao-liquido-b" class="value tabular">R$ 0,00</span>
                 </div>
             </div>
             <div class="comparison-table-wrap">
-                <table class="comparison-table">
+                <table class="comparison-table tabular">
                     <thead>
                         <tr>
                             <th>Verba</th>
@@ -1479,7 +2624,7 @@ tbody tr:hover td.col-decimo {
         <!-- Constantes Legais no Rodapé -->
         <section class="content-container card" aria-label="Constantes legais utilizadas">
             <h3 id="titulo-constantes">Constantes Utilizadas (Lei 25.808/2026)</h3>
-            <div class="constantes-grid">
+            <div class="constantes-grid tabular">
                 <div class="constante-item"><span>Teto Constitucional:</span><strong id="c_tetoConstitucional"></strong></div>
                 <div class="constante-item"><span>Valor do Ponto de ADE (NS):</span><strong id="c_pontoADE"></strong></div>
                 <div class="constante-item"><span>Auxílio-Alimentação:</span><strong id="c_auxAlimentacao"></strong></div>
@@ -1509,6 +2654,13 @@ tbody tr:hover td.col-decimo {
         </p>
     </footer>
 
+    <!-- Drawer Lateral do Contracheque (padrão) -->
+    <div id="drawerOverlay" class="drawer-overlay" role="dialog" aria-modal="true" aria-label="Demonstrativo do contracheque" hidden>
+        <div class="drawer-panel">
+            <div id="drawerContent" class="drawer-content"></div>
+        </div>
+    </div>
+
     <script>
 'use strict';
 (() => {
@@ -1532,6 +2684,8 @@ const VIGENCIAS = {
             DEDUCAO_DEPENDENTE_IRPF: 189.59,
             TETO_RGPS: 8475.55,
             DESCONTO_RPPS_INSS_TETO: 1108.77,
+            ALIQUOTA_MIN_PREVCOM: 3.5,
+            ALIQUOTA_MAX_PREVCOM: 15.0,
             ALIQUOTA_MAX_IRPF: 0.275,
             PARCELA_DEDUZIR_IRPF: 908.73,
             ALIQUOTA_RPPS_INTEGRAL: 0.16,
@@ -1822,7 +2976,13 @@ function calcularCenarioMensal(parametros, vigencia = VIGENCIA_ATUAL) {
     let descPrevcom = 0.0;
     if (parametros.regimePrevidencia === 'NOVO_PREVCOM') {
         const basePrevcom = Math.max(0.0, basePrevidencia - constantes.TETO_RGPS);
-        const aliquotaPrevcomDecimal = Math.max(0.0, Number(parametros.aliquotaPrevcom) || 0) / 100.0;
+        const aliquotaEfetiva = limitarNumero(
+            parametros.aliquotaPrevcom,
+            constantes.ALIQUOTA_MIN_PREVCOM,
+            constantes.ALIQUOTA_MAX_PREVCOM,
+            constantes.ALIQUOTA_MIN_PREVCOM
+        );
+        const aliquotaPrevcomDecimal = aliquotaEfetiva / 100.0;
         descPrevcom = basePrevcom * aliquotaPrevcomDecimal;
     }
 
@@ -2006,7 +3166,12 @@ function converterCarreiraParaCenarioComparacao(parametrosCarreira, vigencia = V
         funcaoGratificada: parametrosCarreira.funcaoGratificada || 'Nenhuma',
         correcaoInflacao: Math.max(0, Number(parametrosCarreira.correcaoInflacao) || 0),
         regimePrevidencia: parametrosCarreira.regimePrevidencia || 'NOVO_PREVCOM',
-        aliquotaPrevcom: Math.max(0, Number(parametrosCarreira.aliquotaPrevcom) || 0),
+        aliquotaPrevcom: limitarNumero(
+            parametrosCarreira.aliquotaPrevcom,
+            constantes.ALIQUOTA_MIN_PREVCOM,
+            constantes.ALIQUOTA_MAX_PREVCOM,
+            constantes.ALIQUOTA_MIN_PREVCOM
+        ),
         incideAdePrev: Boolean(parametrosCarreira.incideAdePrev),
         incideFuncaoPrev: Boolean(parametrosCarreira.incideFuncaoPrev),
         qtdDependentesIRPF: Math.max(0, parseInt(parametrosCarreira.qtdDependentesIRPF, 10) || 0),
@@ -2024,9 +3189,13 @@ function converterCarreiraParaCenarioComparacao(parametrosCarreira, vigencia = V
 // === src/state/storage.mjs ===
 const CHAVE_STORAGE = 'simulador_tcemg_estado_v6';
 const CHAVE_STORAGE_TEMA = 'simulador_tcemg_tema';
+const CHAVE_STORAGE_PALETA = 'simulador_tcemg_paleta';
 const CHAVE_STORAGE_MODO_LEGADA = 'simulador_tcemg_modo';
 const CHAVE_STORAGE_COMPARACAO_LEGADA = 'simulador_tcemg_comparacao';
 const VERSAO_SCHEMA = 2;
+
+const PALETAS_VALIDAS = ['onix', 'esmeralda', 'terracota', 'indigo', 'classico'];
+const PALETA_PADRAO = 'onix';
 
 const ESTADO_PADRAO_CARREIRA = {
     anoInicial: '1',
@@ -2047,7 +3216,9 @@ const ESTADO_PADRAO_CARREIRA = {
     associadoAsscontas: false,
     valorAsscontas: '32.46',
     associadoAudtce: false,
-    outrosDescontos: '0.00'
+    outrosDescontos: '0.00',
+    tabelaCompacta: true,
+    modoContracheque: 'drawer'
 };
 
 const ESTADO_PADRAO_COMPARACAO = {
@@ -2093,6 +3264,51 @@ const ESTADO_PADRAO_COMPARACAO = {
     }
 };
 
+function lerPaletaSalva(storage = window.localStorage) {
+    try {
+        const salva = storage.getItem(CHAVE_STORAGE_PALETA);
+        if (salva && PALETAS_VALIDAS.includes(salva)) {
+            return salva;
+        }
+    } catch (e) {
+        console.warn('localStorage inacessível ao ler paleta:', e);
+    }
+    return PALETA_PADRAO;
+}
+
+function salvarPaleta(paleta, storage = window.localStorage) {
+    if (!PALETAS_VALIDAS.includes(paleta)) return;
+    try {
+        storage.setItem(CHAVE_STORAGE_PALETA, paleta);
+    } catch (e) {
+        console.warn('localStorage inacessível ao salvar paleta:', e);
+    }
+}
+
+function lerAparenciaSalva(storage = window.localStorage) {
+    try {
+        const salvo = storage.getItem(CHAVE_STORAGE_TEMA);
+        if (salvo === 'light' || salvo === 'dark' || salvo === 'sistema') {
+            return salvo;
+        }
+    } catch (e) {
+        console.warn('localStorage inacessível ao ler aparência:', e);
+    }
+    return 'sistema';
+}
+
+function salvarAparencia(aparencia, storage = window.localStorage) {
+    try {
+        if (aparencia === 'sistema') {
+            storage.removeItem?.(CHAVE_STORAGE_TEMA);
+        } else if (aparencia === 'light' || aparencia === 'dark') {
+            storage.setItem(CHAVE_STORAGE_TEMA, aparencia);
+        }
+    } catch (e) {
+        console.warn('localStorage inacessível ao salvar aparência:', e);
+    }
+}
+
 function normalizarCenarioComparacaoSalvo(cenario, schemaLegado = false) {
     if (!cenario || typeof cenario !== 'object') {
         return null;
@@ -2112,7 +3328,6 @@ function normalizarCenarioComparacaoSalvo(cenario, schemaLegado = false) {
         }
     }
 
-    // Somente converte formato decimal antigo (ex: 0.075 -> 7.5) em estados legados sem schemaVersion
     if (schemaLegado && normalizado.aliquotaPrevcom !== undefined) {
         const valor = Number(normalizado.aliquotaPrevcom);
         if (Number.isFinite(valor) && valor > 0 && valor < 0.2) {
@@ -2215,8 +3430,6 @@ function salvarEstadoPersistido(payload, storage = window.localStorage) {
         };
 
         storage.setItem(CHAVE_STORAGE, JSON.stringify(combinado));
-
-        // Remove chaves legadas redundantes após unificação na chave única versionada
         storage.removeItem?.(CHAVE_STORAGE_MODO_LEGADA);
         storage.removeItem?.(CHAVE_STORAGE_COMPARACAO_LEGADA);
     } catch (e) {
@@ -2331,18 +3544,193 @@ function formatarDiferencaComparacao(diferencaLiquida, ehEmpate) {
     return `${formatarDiferencaMoeda(diferencaLiquida)} (${textoResultado})`;
 }
 
+// === src/ui/contrachequeView.mjs ===
+function montarHtmlContracheque(linha, emDrawer) {
+    const vantagens = [
+        [ROTULOS_VERBAS.vencimentoBase, linha.vencimentoBase],
+        [ROTULOS_VERBAS.ade, linha.valorADE],
+        [ROTULOS_VERBAS.funcaoGratificada, linha.valorFG],
+        [ROTULOS_VERBAS.ferias, linha.valorFerias],
+        [ROTULOS_VERBAS.auxCreche, linha.valorAuxCreche],
+        [ROTULOS_VERBAS.auxAlimentacao, linha.auxAlimentacao],
+        [ROTULOS_VERBAS.auxSaude, linha.auxSaude],
+        [ROTULOS_VERBAS.outrasVerbas, linha.outrasVerbasIndenizatorias]
+    ].filter(([, valor]) => valor > 0.001);
+
+    const descontos = [
+        [ROTULOS_VERBAS.abateTeto, linha.abateTeto],
+        [ROTULOS_VERBAS.descPrevidencia, linha.descPrevidencia],
+        [ROTULOS_VERBAS.descPrevcom, linha.descPrevcom],
+        [ROTULOS_VERBAS.descIRPF, linha.descIRPF],
+        [ROTULOS_VERBAS.impostoFerias, linha.impostoFerias],
+        [ROTULOS_VERBAS.asscontas, linha.descAsscontas],
+        [ROTULOS_VERBAS.audtce, linha.descAudtce],
+        [ROTULOS_VERBAS.outrosDescontos, linha.descOutros]
+    ].filter(([, valor]) => valor > 0.001);
+
+    const fatias = [
+        { label: 'Líquido no bolso', val: Math.max(0, linha.remuneracaoLiquida), colorVar: 'var(--color-liquido-text)' },
+        { label: 'IRPF (mensal + férias)', val: linha.descIRPF + linha.impostoFerias, colorVar: 'var(--color-desconto-text)' },
+        { label: 'Previdência + Prevcom', val: linha.descPrevidencia + linha.descPrevcom, colorVar: 'var(--color-warn)' },
+        { label: 'Abate-Teto', val: linha.abateTeto, colorVar: 'var(--color-violet)' },
+        { label: 'Associações / Outros', val: linha.descAsscontas + linha.descAudtce + linha.descOutros, colorVar: 'var(--accent-secondary)' }
+    ].filter((f) => f.val > 0.001);
+
+    const barraHtml = fatias.map((f) => {
+        const pct = linha.remuneracaoBruta > 0 ? (f.val / linha.remuneracaoBruta) * 100 : 0;
+        return `<div class="fatia-seg" style="width:${pct.toFixed(2)}%; background:${f.colorVar};" title="${f.label}: ${formatarMoeda(f.val)} (${formatarPercentual(pct, 1)})"></div>`;
+    }).join('');
+
+    const legendaHtml = fatias.map((f) => {
+        const pct = linha.remuneracaoBruta > 0 ? (f.val / linha.remuneracaoBruta) * 100 : 0;
+        return `
+            <div class="fatia-legenda-item">
+                <span class="fatia-legenda-label">
+                    <span class="fatia-swatch" style="background:${f.colorVar};"></span>
+                    ${f.label}
+                </span>
+                <span class="fatia-legenda-valor tabular">
+                    ${formatarMoeda(f.val)} <span class="fatia-legenda-pct">(${formatarPercentual(pct, 1)})</span>
+                </span>
+            </div>
+        `;
+    }).join('');
+
+    const htmlVantagens = vantagens.map(([rotulo, val]) => `
+        <div class="contracheque-linha">
+            <span>${rotulo}</span>
+            <span class="tabular font-medium">${formatarMoeda(val)}</span>
+        </div>
+    `).join('');
+
+    const htmlDescontos = descontos.length > 0
+        ? descontos.map(([rotulo, val]) => `
+            <div class="contracheque-linha">
+                <span>${rotulo}</span>
+                <span class="tabular font-medium col-desconto">-${formatarMoeda(val)}</span>
+            </div>
+        `).join('')
+        : '<div class="contracheque-vazio">Sem descontos nesta simulação.</div>';
+
+    const decimoInfo = linha.valorDecimo > 0.001
+        ? `<div class="contracheque-decimo-sub">+ 13º Salário: <strong class="tabular">${formatarMoeda(linha.valorDecimo)}</strong> · Total: <strong class="tabular">${formatarMoeda(linha.somaRemuneracaoLiquida)}</strong></div>`
+        : '';
+
+    return `
+        <div class="contracheque-header">
+            <div>
+                <span class="contracheque-kicker">Demonstrativo Estimado</span>
+                <h3 class="contracheque-titulo">${linha.ano}º Ano · Padrão TC-${linha.padraoEfetivo}</h3>
+            </div>
+            <div class="contracheque-header-actions">
+                <button type="button" class="btn-subtle btn-trocar-modo-contracheque" data-trocar-modo-contracheque>
+                    ${emDrawer ? 'Fixar abaixo da tabela' : 'Usar painel lateral'}
+                </button>
+                ${emDrawer ? '<button type="button" id="btnFecharDrawer" class="btn-icon-close" aria-label="Fechar demonstrativo">✕</button>' : ''}
+            </div>
+        </div>
+
+        <div class="fatias-box">
+            <div class="fatias-box-header">
+                <strong>Composição da Remuneração Bruta</strong>
+                <strong class="tabular fatias-total">${formatarMoeda(linha.remuneracaoBruta)}</strong>
+            </div>
+            <div class="fatias-bar" role="img" aria-label="Distribuição percentual da remuneração bruta">
+                ${barraHtml}
+            </div>
+            <div class="fatias-legenda">
+                ${legendaHtml}
+            </div>
+        </div>
+
+        <div class="contracheque-colunas ${emDrawer ? 'contracheque-colunas-drawer' : ''}">
+            <div class="contracheque-bloco">
+                <div class="contracheque-bloco-titulo">Vantagens</div>
+                ${htmlVantagens}
+                <div class="contracheque-subtotal contracheque-subtotal-bruta">
+                    <span>${ROTULOS_VERBAS.remuneracaoBruta}</span>
+                    <span class="tabular">${formatarMoeda(linha.remuneracaoBruta)}</span>
+                </div>
+            </div>
+
+            <div class="contracheque-bloco">
+                <div class="contracheque-bloco-titulo">Descontos</div>
+                ${htmlDescontos}
+                <div class="contracheque-subtotal contracheque-subtotal-desconto">
+                    <span>${ROTULOS_VERBAS.totalDescontos}</span>
+                    <span class="tabular">-${formatarMoeda(linha.totalDescontos)}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="contracheque-liquido-box">
+            <div>
+                <div class="contracheque-liquido-label">Remuneração Líquida Estimada</div>
+                ${decimoInfo}
+            </div>
+            <strong class="contracheque-liquido-valor tabular">${formatarMoeda(linha.remuneracaoLiquida)}</strong>
+        </div>
+    `;
+}
+
+function fecharDrawerContracheque() {
+    const overlay = document.getElementById('drawerOverlay');
+    if (overlay) {
+        overlay.hidden = true;
+    }
+}
+
+function renderizarDetalheContracheque(linha, modoContracheque, abrirSeDrawer, aoTrocarModo) {
+    const overlay = document.getElementById('drawerOverlay');
+    const drawerContent = document.getElementById('drawerContent');
+    const inlineContainer = document.getElementById('carreira-detalhe-inline');
+
+    if (!linha) {
+        fecharDrawerContracheque();
+        if (inlineContainer) inlineContainer.hidden = true;
+        return;
+    }
+
+    if (modoContracheque === 'inline') {
+        fecharDrawerContracheque();
+        if (inlineContainer) {
+            inlineContainer.innerHTML = montarHtmlContracheque(linha, false);
+            inlineContainer.hidden = false;
+            inlineContainer.querySelector('[data-trocar-modo-contracheque]')?.addEventListener('click', () => {
+                aoTrocarModo('drawer', true);
+            });
+        }
+        return;
+    }
+
+    if (inlineContainer) {
+        inlineContainer.hidden = true;
+    }
+
+    const drawerJaAberto = overlay ? !overlay.hidden : false;
+    if (abrirSeDrawer || drawerJaAberto) {
+        if (drawerContent) {
+            drawerContent.innerHTML = montarHtmlContracheque(linha, true);
+            drawerContent.querySelector('#btnFecharDrawer')?.addEventListener('click', fecharDrawerContracheque);
+            drawerContent.querySelector('[data-trocar-modo-contracheque]')?.addEventListener('click', () => {
+                aoTrocarModo('inline', false);
+            });
+        }
+        if (overlay) {
+            overlay.hidden = false;
+        }
+    }
+}
+
 // === src/ui/carreiraView.mjs ===
 const CAMPOS_TEXTO_CARREIRA = [
     'anoInicial',
     'pontosADE',
-    'avancoTitulacao',
     'correcaoInflacao',
-    'modoReajuste',
     'regimePrevidencia',
     'aliquotaPrevcom',
     'qtdDependentesIRPF',
     'funcaoGratificada',
-    'decimoTerceiroSalario',
     'outrasVerbasIndenizatorias',
     'feriasDias',
     'valorAsscontas',
@@ -2355,6 +3743,127 @@ const CAMPOS_CHECKBOX_CARREIRA = [
     'incideAdePrev',
     'incideFuncaoPrev'
 ];
+
+const estadoUICarreira = {
+    mestrado: false,
+    doutorado: false,
+    modoReajuste: 'UNICO',
+    decimoTerceiroSalario: 'NAO',
+    tabelaCompacta: true,
+    modoContracheque: 'drawer',
+    anoSelecionado: null,
+    ultimasLinhas: []
+};
+
+function calcularAvancoTitulacaoFlags(mestrado, doutorado) {
+    return (mestrado ? 1 : 0) + (doutorado ? 2 : 0);
+}
+
+function decomporAvancoTitulacao(valor) {
+    const num = Math.max(0, Math.min(3, parseInt(valor, 10) || 0));
+    return {
+        mestrado: num === 1 || num === 3,
+        doutorado: num === 2 || num === 3
+    };
+}
+
+function formatarResumoTitulacao(avanco) {
+    if (avanco === 0) return 'Nenhum (0 padrões)';
+    if (avanco === 1) return '+1 padrão';
+    return `+${avanco} padrões`;
+}
+
+function atualizarControlesTitulacaoCarreira() {
+    const btnM = document.getElementById('titulacaoMestrado');
+    const btnD = document.getElementById('titulacaoDoutorado');
+    const resumo = document.getElementById('titulacaoResumo');
+    const avanco = calcularAvancoTitulacaoFlags(estadoUICarreira.mestrado, estadoUICarreira.doutorado);
+
+    if (btnM) btnM.setAttribute('aria-pressed', String(estadoUICarreira.mestrado));
+    if (btnD) btnD.setAttribute('aria-pressed', String(estadoUICarreira.doutorado));
+    if (resumo) resumo.textContent = formatarResumoTitulacao(avanco);
+}
+
+function alternarTitulacaoCarreira(tipo) {
+    if (tipo === 'mestrado') estadoUICarreira.mestrado = !estadoUICarreira.mestrado;
+    if (tipo === 'doutorado') estadoUICarreira.doutorado = !estadoUICarreira.doutorado;
+    atualizarControlesTitulacaoCarreira();
+}
+
+function definirModoReajusteCarreira(modo) {
+    estadoUICarreira.modoReajuste = modo === 'COMPOSTO' ? 'COMPOSTO' : 'UNICO';
+    document.querySelectorAll('#modoReajustePills [data-val]').forEach((btn) => {
+        const ativo = btn.dataset.val === estadoUICarreira.modoReajuste;
+        btn.classList.toggle('is-active', ativo);
+        btn.setAttribute('aria-pressed', String(ativo));
+    });
+    atualizarAvisoReajuste();
+}
+
+function definirDecimoTerceiroCarreira(opcao) {
+    const valida = opcao === 'PRIMEIRA' || opcao === 'SEGUNDA' ? opcao : 'NAO';
+    estadoUICarreira.decimoTerceiroSalario = valida;
+    document.querySelectorAll('#decimoTerceiroPills [data-val]').forEach((btn) => {
+        const ativo = btn.dataset.val === valida;
+        btn.classList.toggle('is-active', ativo);
+        btn.setAttribute('aria-pressed', String(ativo));
+    });
+}
+
+function definirTabelaCompacta(compacta) {
+    estadoUICarreira.tabelaCompacta = Boolean(compacta);
+    const btnComp = document.getElementById('btnTabelaCompacta');
+    const btnFull = document.getElementById('btnTabelaCompleta');
+    if (btnComp) {
+        btnComp.classList.toggle('is-active', estadoUICarreira.tabelaCompacta);
+        btnComp.setAttribute('aria-pressed', String(estadoUICarreira.tabelaCompacta));
+    }
+    if (btnFull) {
+        btnFull.classList.toggle('is-active', !estadoUICarreira.tabelaCompacta);
+        btnFull.setAttribute('aria-pressed', String(!estadoUICarreira.tabelaCompacta));
+    }
+}
+
+function definirModoContracheque(modo, abrirDrawerSeNecessario = false, onPersistir) {
+    estadoUICarreira.modoContracheque = modo === 'inline' ? 'inline' : 'drawer';
+    const sel = document.getElementById('selModoContracheque');
+    if (sel) sel.value = estadoUICarreira.modoContracheque;
+
+    const linhaAtual = obterLinhaSelecionada();
+    renderizarDetalheContracheque(
+        linhaAtual,
+        estadoUICarreira.modoContracheque,
+        abrirDrawerSeNecessario,
+        (novoModo, abrir) => definirModoContracheque(novoModo, abrir, onPersistir)
+    );
+    if (estadoUICarreira.modoContracheque === 'inline') {
+        document.getElementById('carreira-detalhe-inline')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    if (typeof onPersistir === 'function') {
+        onPersistir();
+    }
+}
+
+function obterLinhaSelecionada() {
+    const linhas = estadoUICarreira.ultimasLinhas;
+    if (!linhas.length) return null;
+    return linhas.find((l) => l.ano === estadoUICarreira.anoSelecionado) || linhas[0];
+}
+
+function sincronizarSlidersCarreira() {
+    const sync = (inputId, rangeId, minRange, maxRange) => {
+        const input = document.getElementById(inputId);
+        const range = document.getElementById(rangeId);
+        if (!input || !range) return;
+        const val = parseFloat(input.value);
+        if (Number.isFinite(val)) {
+            range.value = String(Math.min(maxRange, Math.max(minRange, val)));
+        }
+    };
+    sync('pontosADE', 'pontosADERange', 0, 100);
+    sync('correcaoInflacao', 'correcaoInflacaoRange', 0, 15);
+    sync('aliquotaPrevcom', 'aliquotaPrevcomRange', 3.5, 15);
+}
 
 function preencherConstantesLegais(vigencia) {
     const c = vigencia.constantes;
@@ -2369,6 +3878,17 @@ function preencherConstantesLegais(vigencia) {
     const tituloConstantes = document.getElementById('titulo-constantes');
     if (tituloConstantes) {
         tituloConstantes.textContent = `Constantes Utilizadas (${vigencia.rotuloCurto})`;
+    }
+
+    const inputPrevcom = document.getElementById('aliquotaPrevcom');
+    const rangePrevcom = document.getElementById('aliquotaPrevcomRange');
+    if (inputPrevcom) {
+        inputPrevcom.min = String(c.ALIQUOTA_MIN_PREVCOM);
+        inputPrevcom.max = String(c.ALIQUOTA_MAX_PREVCOM);
+    }
+    if (rangePrevcom) {
+        rangePrevcom.min = String(c.ALIQUOTA_MIN_PREVCOM);
+        rangePrevcom.max = String(c.ALIQUOTA_MAX_PREVCOM);
     }
 
     const inputValorAsscontas = document.getElementById('valorAsscontas');
@@ -2412,7 +3932,7 @@ function preencherSelectsCarreira(vigencia) {
         vigencia.padroesBaseCarreira.forEach(({ ano, padraoBase }) => {
             const opt = document.createElement('option');
             opt.value = String(ano);
-            opt.innerText = `${ano}º Ano` + (ano === 1 ? ` (Ingresso / TC-${padraoBase})` : '');
+            opt.innerText = `${ano}º Ano` + (ano === 1 ? ` (Ingresso / TC-${padraoBase})` : ` (Base TC-${padraoBase})`);
             selectAno.appendChild(opt);
         });
         selectAno.value = '1';
@@ -2424,7 +3944,7 @@ function preencherSelectsCarreira(vigencia) {
         Object.entries(vigencia.funcoesGratificadas).forEach(([fg, valor]) => {
             const opt = document.createElement('option');
             opt.value = fg;
-            opt.innerText = `${fg} (${formatarMoeda(valor)})`;
+            opt.innerText = valor > 0 ? `${fg} (${formatarMoeda(valor)})` : fg;
             selectFG.appendChild(opt);
         });
     }
@@ -2445,10 +3965,9 @@ function alternarAbaCarreira(idAba, botaoAtivo) {
 }
 
 function atualizarAvisoReajuste() {
-    const modoEl = document.getElementById('modoReajuste');
     const alerta = document.getElementById('alertaReajusteComposto');
-    if (modoEl && alerta) {
-        alerta.style.display = modoEl.value === 'COMPOSTO' ? 'block' : 'none';
+    if (alerta) {
+        alerta.style.display = estadoUICarreira.modoReajuste === 'COMPOSTO' ? 'block' : 'none';
     }
 }
 
@@ -2467,6 +3986,12 @@ function obterFilhosCrecheCarreira() {
 }
 
 function atualizarEstadoCamposCarreira() {
+    const anoAtual = parseInt(document.getElementById('anoInicial')?.value, 10) || 1;
+    const notaAde = document.getElementById('notaAdePrimeiroAno');
+    if (notaAde) {
+        notaAde.textContent = anoAtual === 1 ? '(pago a partir do 2º ano)' : '';
+    }
+
     document.querySelectorAll('#listaFilhosCreche .filho-creche-item').forEach((item) => {
         const selectTipo = item.querySelector('select');
         const inputIdade = item.querySelector('input');
@@ -2482,27 +4007,23 @@ function atualizarEstadoCamposCarreira() {
 
     const selectRegime = document.getElementById('regimePrevidencia');
     const inputAliquotaPrevcom = document.getElementById('aliquotaPrevcom');
-    const groupAliquota = inputAliquotaPrevcom ? inputAliquotaPrevcom.closest('.form-group') : null;
+    const rangeAliquotaPrevcom = document.getElementById('aliquotaPrevcomRange');
+    const groupAliquota = inputAliquotaPrevcom ? inputAliquotaPrevcom.closest('.field-block') : null;
     const isPrevcomAtivo = selectRegime ? selectRegime.value === 'NOVO_PREVCOM' : false;
 
-    if (inputAliquotaPrevcom) {
-        inputAliquotaPrevcom.disabled = !isPrevcomAtivo;
-    }
-    if (groupAliquota) {
-        groupAliquota.classList.toggle('campo-desabilitado', !isPrevcomAtivo);
-    }
+    if (inputAliquotaPrevcom) inputAliquotaPrevcom.disabled = !isPrevcomAtivo;
+    if (rangeAliquotaPrevcom) rangeAliquotaPrevcom.disabled = !isPrevcomAtivo;
+    if (groupAliquota) groupAliquota.classList.toggle('campo-desabilitado', !isPrevcomAtivo);
 
     const checkAsscontas = document.getElementById('associadoAsscontas');
     const inputValorAsscontas = document.getElementById('valorAsscontas');
-    const groupAsscontas = inputValorAsscontas ? inputValorAsscontas.closest('.form-group-com-dica') : null;
+    const groupAsscontas = inputValorAsscontas ? inputValorAsscontas.closest('.field-block') : null;
     const isAsscontasAtivo = checkAsscontas ? checkAsscontas.checked : false;
 
-    if (inputValorAsscontas) {
-        inputValorAsscontas.disabled = !isAsscontasAtivo;
-    }
-    if (groupAsscontas) {
-        groupAsscontas.classList.toggle('campo-desabilitado', !isAsscontasAtivo);
-    }
+    if (inputValorAsscontas) inputValorAsscontas.disabled = !isAsscontasAtivo;
+    if (groupAsscontas) groupAsscontas.classList.toggle('campo-desabilitado', !isAsscontasAtivo);
+
+    atualizarControlesTitulacaoCarreira();
 }
 
 function renderizarListaFilhosCrecheCarreira(filhos = [], onChange) {
@@ -2511,6 +4032,15 @@ function renderizarListaFilhosCrecheCarreira(filhos = [], onChange) {
 
     container.innerHTML = '';
     const dadosFilhos = Array.isArray(filhos) ? filhos : [];
+
+    if (dadosFilhos.length === 0) {
+        const vazio = document.createElement('p');
+        vazio.className = 'creche-vazio';
+        vazio.textContent = 'Nenhum auxílio-creche adicionado.';
+        container.appendChild(vazio);
+        atualizarEstadoCamposCarreira();
+        return;
+    }
 
     dadosFilhos.forEach((filho, index) => {
         const item = document.createElement('div');
@@ -2587,14 +4117,14 @@ function coletarParametrosCarreira() {
     return {
         anoInicial: parseInt(getVal('anoInicial'), 10) || 1,
         pontosADE: parseFloat(getVal('pontosADE')) || 0,
-        avancoTitulacao: parseInt(getVal('avancoTitulacao'), 10) || 0,
+        avancoTitulacao: calcularAvancoTitulacaoFlags(estadoUICarreira.mestrado, estadoUICarreira.doutorado),
         correcaoInflacao: Math.max(0, parseFloat(getVal('correcaoInflacao')) || 0),
-        modoReajuste: getVal('modoReajuste') || 'UNICO',
+        modoReajuste: estadoUICarreira.modoReajuste,
         regimePrevidencia: getVal('regimePrevidencia') || 'NOVO_PREVCOM',
         aliquotaPrevcom: parseFloat(getVal('aliquotaPrevcom')) || 0,
         qtdDependentesIRPF: parseInt(getVal('qtdDependentesIRPF'), 10) || 0,
         funcaoGratificada: getVal('funcaoGratificada') || 'Nenhuma',
-        decimoTerceiroSalario: getVal('decimoTerceiroSalario') || 'NAO',
+        decimoTerceiroSalario: estadoUICarreira.decimoTerceiroSalario,
         outrasVerbasIndenizatorias: Math.max(0.0, parseFloat(getVal('outrasVerbasIndenizatorias')) || 0.0),
         feriasDias: Math.max(0, parseInt(getVal('feriasDias'), 10) || 0),
         incideAdePrev: getChecked('incideAdePrev'),
@@ -2617,6 +4147,11 @@ function coletarEstadoFormularioCarreira() {
         const el = document.getElementById(id);
         if (el) estado[id] = el.checked;
     });
+    estado.avancoTitulacao = String(calcularAvancoTitulacaoFlags(estadoUICarreira.mestrado, estadoUICarreira.doutorado));
+    estado.modoReajuste = estadoUICarreira.modoReajuste;
+    estado.decimoTerceiroSalario = estadoUICarreira.decimoTerceiroSalario;
+    estado.tabelaCompacta = estadoUICarreira.tabelaCompacta;
+    estado.modoContracheque = estadoUICarreira.modoContracheque;
     estado.filhosCreche = obterFilhosCrecheCarreira();
     return estado;
 }
@@ -2636,11 +4171,79 @@ function aplicarEstadoCarreira(estado, onChange) {
             if (el) el.checked = Boolean(estado[id]);
         }
     });
+    if (estado.avancoTitulacao !== undefined) {
+        const flags = decomporAvancoTitulacao(estado.avancoTitulacao);
+        estadoUICarreira.mestrado = flags.mestrado;
+        estadoUICarreira.doutorado = flags.doutorado;
+        atualizarControlesTitulacaoCarreira();
+    }
+    if (estado.modoReajuste !== undefined) {
+        definirModoReajusteCarreira(estado.modoReajuste);
+    }
+    if (estado.decimoTerceiroSalario !== undefined) {
+        definirDecimoTerceiroCarreira(estado.decimoTerceiroSalario);
+    }
+    if (estado.tabelaCompacta !== undefined) {
+        definirTabelaCompacta(Boolean(estado.tabelaCompacta));
+    }
+    if (estado.modoContracheque === 'inline' || estado.modoContracheque === 'drawer') {
+        estadoUICarreira.modoContracheque = estado.modoContracheque;
+        const sel = document.getElementById('selModoContracheque');
+        if (sel) sel.value = estado.modoContracheque;
+    }
     if (Array.isArray(estado.filhosCreche)) {
         renderizarListaFilhosCrecheCarreira(estado.filhosCreche, onChange);
     }
+
+    sincronizarSlidersCarreira();
     atualizarEstadoCamposCarreira();
     atualizarAvisoReajuste();
+}
+
+function restaurarPadraoCarreira(onChange) {
+    fecharDrawerContracheque();
+    estadoUICarreira.anoSelecionado = null;
+    aplicarEstadoCarreira(ESTADO_PADRAO_CARREIRA, onChange);
+}
+
+function atualizarChipsAtivosCarreira(parametros, primeiraLinha, vigencia) {
+    const container = document.getElementById('carreira-chips-ativos');
+    if (!container || !primeiraLinha) return;
+
+    const titChip = (estadoUICarreira.mestrado && estadoUICarreira.doutorado)
+        ? 'Mestrado + Doutorado'
+        : (estadoUICarreira.mestrado ? 'Mestrado' : (estadoUICarreira.doutorado ? 'Doutorado' : null));
+
+    const aliquotaPrevcomEfetiva = Math.min(
+        vigencia.constantes.ALIQUOTA_MAX_PREVCOM,
+        Math.max(vigencia.constantes.ALIQUOTA_MIN_PREVCOM, Number(parametros.aliquotaPrevcom) || vigencia.constantes.ALIQUOTA_MIN_PREVCOM)
+    );
+    const regimeChip = parametros.regimePrevidencia === 'NOVO_PREVCOM'
+        ? `Prevcom ${formatarPercentual(aliquotaPrevcomEfetiva, 1)}`
+        : (parametros.regimePrevidencia === 'ANTIGO_RPPS' ? 'RPPS 16%' : 'Sem Prevcom');
+
+    const chips = [
+        `${primeiraLinha.ano}º Ano · TC-${primeiraLinha.padraoEfetivo}`,
+        titChip,
+        parametros.funcaoGratificada !== 'Nenhuma' ? parametros.funcaoGratificada : 'Sem FG',
+        regimeChip,
+        parametros.correcaoInflacao > 0
+            ? `Reajuste +${formatarPercentual(parametros.correcaoInflacao, 1)} (${parametros.modoReajuste === 'COMPOSTO' ? 'anual' : 'único'})`
+            : null,
+        parametros.filhosCreche.length > 0 ? `${parametros.filhosCreche.length} Creche` : null,
+        parametros.feriasDias > 0 ? `${parametros.feriasDias}d Férias` : null,
+        parametros.decimoTerceiroSalario !== 'NAO'
+            ? `13º (${parametros.decimoTerceiroSalario === 'PRIMEIRA' ? '1ª' : '2ª'})`
+            : null,
+        parametros.associadoAsscontas
+            ? `ASSCONTAS ${formatarMoeda(Math.max(vigencia.constantes.MENSALIDADE_ASSCONTAS, parametros.valorAsscontas || 0))}`
+            : null,
+        parametros.associadoAudtce ? 'AudTCE-MG' : null
+    ].filter(Boolean);
+
+    container.innerHTML = chips
+        .map((texto) => `<span class="active-chip">${texto}</span>`)
+        .join('');
 }
 
 function atualizarKpisCarreira(linhas, opcaoDecimoTerceiro) {
@@ -2692,7 +4295,8 @@ function ocultarColunasZero() {
     if (linhas.length === 0) return;
 
     const numColunas = headers.length;
-    const opcaoDecimoTerceiro = document.getElementById('decimoTerceiroSalario')?.value || 'NAO';
+    const opcaoDecimoTerceiro = estadoUICarreira.decimoTerceiroSalario || 'NAO';
+    const compacta = estadoUICarreira.tabelaCompacta;
     const headerRemuneracaoLiquida = document.getElementById('header-remuneracao-liquida');
     const headerSoma = document.getElementById('header-soma-rem-liq');
     const indiceColunaSoma = headerSoma ? Array.from(headers).indexOf(headerSoma) : -1;
@@ -2704,8 +4308,19 @@ function ocultarColunasZero() {
     }
 
     for (let colIndex = 0; colIndex < numColunas; colIndex++) {
+        const th = headers[colIndex];
+        const ehEssencial = th.dataset.essencial === 'true';
+
         if (colIndex === indiceColunaSoma && opcaoDecimoTerceiro === 'NAO') {
-            headers[colIndex].style.display = 'none';
+            th.style.display = 'none';
+            linhas.forEach((linha) => {
+                if (linha.children[colIndex]) linha.children[colIndex].style.display = 'none';
+            });
+            continue;
+        }
+
+        if (compacta && !ehEssencial) {
+            th.style.display = 'none';
             linhas.forEach((linha) => {
                 if (linha.children[colIndex]) linha.children[colIndex].style.display = 'none';
             });
@@ -2725,17 +4340,22 @@ function ocultarColunasZero() {
         });
 
         const displayVal = todosZero ? 'none' : '';
-        headers[colIndex].style.display = displayVal;
+        th.style.display = displayVal;
         linhas.forEach((linha) => {
             if (linha.children[colIndex]) linha.children[colIndex].style.display = displayVal;
         });
     }
 }
 
-function renderizarSimulacaoCarreira(vigencia) {
+function renderizarSimulacaoCarreira(vigencia, onPersistir) {
     atualizarEstadoCamposCarreira();
     const parametros = coletarParametrosCarreira();
     const linhas = calcularSimulacaoCarreira(parametros, vigencia);
+    estadoUICarreira.ultimasLinhas = linhas;
+
+    if (!linhas.some((l) => l.ano === estadoUICarreira.anoSelecionado)) {
+        estadoUICarreira.anoSelecionado = linhas[0]?.ano ?? null;
+    }
 
     const tbody = document.getElementById('tabelaCorpo');
     if (!tbody) return;
@@ -2745,9 +4365,12 @@ function renderizarSimulacaoCarreira(vigencia) {
 
     linhas.forEach((item) => {
         const tr = document.createElement('tr');
+        tr.dataset.ano = String(item.ano);
+        tr.className = item.ano === estadoUICarreira.anoSelecionado ? 'carreira-row is-selected' : 'carreira-row';
+        tr.title = `Clique para ver o contracheque estimado do ${item.ano}º Ano (TC-${item.padraoEfetivo})`;
         tr.innerHTML = `
             <td class="text-center font-bold">${item.ano}º Ano</td>
-            <td class="text-center font-bold">TC-${item.padraoEfetivo}</td>
+            <td class="text-center"><span class="padrao-pill">TC-${item.padraoEfetivo}</span></td>
             <td class="${classeCorrigida}">${formatarMoeda(item.vencimentoBase)}</td>
             <td class="${classeCorrigida}">${formatarMoeda(item.valorADE)}</td>
             <td class="${classeCorrigida}">${formatarMoeda(item.valorFG)}</td>
@@ -2770,18 +4393,37 @@ function renderizarSimulacaoCarreira(vigencia) {
             <td class="col-decimo">${formatarMoeda(item.valorDecimo)}</td>
             <td class="col-liquido">${formatarMoeda(item.somaRemuneracaoLiquida)}</td>
         `;
+        tr.addEventListener('click', () => {
+            estadoUICarreira.anoSelecionado = item.ano;
+            tbody.querySelectorAll('tr').forEach((rowEl) => {
+                rowEl.classList.toggle('is-selected', Number(rowEl.dataset.ano) === item.ano);
+            });
+            renderizarDetalheContracheque(
+                item,
+                estadoUICarreira.modoContracheque,
+                true,
+                (novoModo, abrir) => definirModoContracheque(novoModo, abrir, onPersistir)
+            );
+        });
         tbody.appendChild(tr);
     });
 
+    atualizarChipsAtivosCarreira(parametros, linhas[0], vigencia);
     atualizarKpisCarreira(linhas, parametros.decimoTerceiroSalario);
     ocultarColunasZero();
+
+    renderizarDetalheContracheque(
+        obterLinhaSelecionada(),
+        estadoUICarreira.modoContracheque,
+        false,
+        (novoModo, abrir) => definirModoContracheque(novoModo, abrir, onPersistir)
+    );
 }
 
 // === src/ui/comparacaoView.mjs ===
 const CHAVES_CAMPOS_COMPARACAO = [
     'padraoAtual',
     'pontosADE',
-    'avancoTitulacao',
     'funcaoGratificada',
     'correcaoInflacao',
     'regimePrevidencia',
@@ -2812,6 +4454,11 @@ const estadoSecoesAbertas = {
     descontos: false
 };
 
+const titulacaoComparacao = {
+    a: { mestrado: false, doutorado: false },
+    b: { mestrado: false, doutorado: false }
+};
+
 const LINHAS_BRUTAS = new Set([ROTULOS_VERBAS.remuneracaoBruta]);
 const LINHAS_LIQUIDAS = new Set([
     ROTULOS_VERBAS.remuneracaoLiquida,
@@ -2835,7 +4482,7 @@ function obterDefinicaoCampos(vigencia) {
     return [
         { secao: 'carreira', key: 'padraoAtual', label: 'Padrão base na carreira:', type: 'number', min: c.PADRAO_MINIMO_CARREIRA, max: c.PADRAO_MAXIMO, step: 1, value: c.PADRAO_MINIMO_CARREIRA },
         { secao: 'carreira', key: 'pontosADE', label: 'Pontos de ADE (0 a 100):', type: 'number', min: 0, max: 100, value: 100 },
-        { secao: 'carreira', key: 'avancoTitulacao', label: 'Avanço por Titulação:', type: 'select', options: OPCOES_TITULACAO },
+        { secao: 'carreira', key: 'avancoTitulacao', label: 'Avanço por Titulação:', type: 'titulacao' },
         {
             secao: 'carreira',
             key: 'funcaoGratificada',
@@ -2846,7 +4493,7 @@ function obterDefinicaoCampos(vigencia) {
         { secao: 'carreira', key: 'correcaoInflacao', label: 'Projeção Reajuste (%):', type: 'number', step: 0.5, min: 0, value: 0 },
 
         { secao: 'previdencia', key: 'regimePrevidencia', label: 'Regime de Previdência:', type: 'select', options: OPCOES_REGIME_PREVIDENCIA },
-        { secao: 'previdencia', key: 'aliquotaPrevcom', label: 'Alíquota Prevcom (%):', type: 'number', step: 0.5, min: 0, max: 15, value: 7.5 },
+        { secao: 'previdencia', key: 'aliquotaPrevcom', label: 'Alíquota Prevcom (%):', type: 'number', step: 0.5, min: c.ALIQUOTA_MIN_PREVCOM, max: c.ALIQUOTA_MAX_PREVCOM, value: 7.5 },
         { secao: 'previdencia', key: 'incideAdePrev', label: 'ADE incide sobre a previdência?', type: 'checkbox', checked: true },
         { secao: 'previdencia', key: 'incideFuncaoPrev', label: 'Função incide sobre a previdência?', type: 'checkbox', checked: true },
 
@@ -2907,9 +4554,19 @@ function alternarTodasSecoesComparacao() {
     });
 }
 
+function atualizarBotoesTitulacaoComparacao(codigo) {
+    const flags = titulacaoComparacao[codigo];
+    const avanco = calcularAvancoTitulacaoFlags(flags.mestrado, flags.doutorado);
+    const btnM = document.getElementById(`comp-${codigo}-titulacaoMestrado`);
+    const btnD = document.getElementById(`comp-${codigo}-titulacaoDoutorado`);
+    const resumo = document.getElementById(`comp-${codigo}-titulacaoResumo`);
+    if (btnM) btnM.setAttribute('aria-pressed', String(flags.mestrado));
+    if (btnD) btnD.setAttribute('aria-pressed', String(flags.doutorado));
+    if (resumo) resumo.textContent = formatarResumoTitulacao(avanco);
+}
+
 function atualizarResumosSecoesComparacao() {
     ['a', 'b'].forEach((codigo) => {
-        // Resumo de Adicionais
         const itensAdicionais = [];
         const dep = parseInt(document.getElementById(`comp-${codigo}-qtdDependentesIRPF`)?.value, 10) || 0;
         const decimo = document.getElementById(`comp-${codigo}-decimoTerceiroSalario`)?.value || 'NAO';
@@ -2930,7 +4587,6 @@ function atualizarResumosSecoesComparacao() {
             badgeAdicionais.hidden = itensAdicionais.length === 0;
         }
 
-        // Resumo de Descontos
         const itensDescontos = [];
         const asscontas = Boolean(document.getElementById(`comp-${codigo}-associadoAsscontas`)?.checked);
         const audtce = Boolean(document.getElementById(`comp-${codigo}-associadoAudtce`)?.checked);
@@ -2960,7 +4616,10 @@ function atualizarIndicadorPadraoEfetivoComparacao(vigencia) {
             c.PADRAO_MAXIMO,
             c.PADRAO_MINIMO_CARREIRA
         );
-        const avanco = Math.max(0, parseInt(document.getElementById(`comp-${codigo}-avancoTitulacao`)?.value, 10) || 0);
+        const avanco = calcularAvancoTitulacaoFlags(
+            titulacaoComparacao[codigo].mestrado,
+            titulacaoComparacao[codigo].doutorado
+        );
         const padraoEfetivo = Math.min(c.PADRAO_MAXIMO, padraoBase + avanco);
         const atingiuTopo = padraoEfetivo >= c.PADRAO_MAXIMO;
 
@@ -2978,17 +4637,15 @@ function atualizarIndicadorPadraoEfetivoComparacao(vigencia) {
 
 function atualizarEstadoCamposComparacao(vigencia) {
     ['a', 'b'].forEach((codigo) => {
+        atualizarBotoesTitulacaoComparacao(codigo);
+
         const selectRegime = document.getElementById(`comp-${codigo}-regimePrevidencia`);
         const inputAliquotaPrevcom = document.getElementById(`comp-${codigo}-aliquotaPrevcom`);
         const groupAliquota = inputAliquotaPrevcom ? inputAliquotaPrevcom.closest('.form-group') : null;
         const isPrevcomAtivo = selectRegime ? selectRegime.value === 'NOVO_PREVCOM' : false;
 
-        if (inputAliquotaPrevcom) {
-            inputAliquotaPrevcom.disabled = !isPrevcomAtivo;
-        }
-        if (groupAliquota) {
-            groupAliquota.classList.toggle('campo-desabilitado', !isPrevcomAtivo);
-        }
+        if (inputAliquotaPrevcom) inputAliquotaPrevcom.disabled = !isPrevcomAtivo;
+        if (groupAliquota) groupAliquota.classList.toggle('campo-desabilitado', !isPrevcomAtivo);
 
         const checkAsscontas = document.getElementById(`comp-${codigo}-associadoAsscontas`);
         const inputValorAsscontas = document.getElementById(`comp-${codigo}-valorAsscontas`);
@@ -2997,12 +4654,8 @@ function atualizarEstadoCamposComparacao(vigencia) {
             : null;
         const isAsscontasAtivo = checkAsscontas ? checkAsscontas.checked : false;
 
-        if (inputValorAsscontas) {
-            inputValorAsscontas.disabled = !isAsscontasAtivo;
-        }
-        if (groupAsscontas) {
-            groupAsscontas.classList.toggle('campo-desabilitado', !isAsscontasAtivo);
-        }
+        if (inputValorAsscontas) inputValorAsscontas.disabled = !isAsscontasAtivo;
+        if (groupAsscontas) groupAsscontas.classList.toggle('campo-desabilitado', !isAsscontasAtivo);
     });
 
     if (vigencia) {
@@ -3110,8 +4763,13 @@ function renderizarListaFilhosCrecheComparacao(codigo, filhos = [], onChange) {
 function aplicarCenarioComparacao(codigo, dados, onChange) {
     if (!dados || typeof dados !== 'object') return;
 
+    if (dados.avancoTitulacao !== undefined) {
+        titulacaoComparacao[codigo] = decomporAvancoTitulacao(dados.avancoTitulacao);
+        atualizarBotoesTitulacaoComparacao(codigo);
+    }
+
     Object.entries(dados).forEach(([key, value]) => {
-        if (key === 'filhosCreche') return;
+        if (key === 'filhosCreche' || key === 'avancoTitulacao') return;
         const input = document.getElementById(`comp-${codigo}-${key}`);
         if (!input) return;
         if (input.type === 'checkbox') {
@@ -3122,6 +4780,12 @@ function aplicarCenarioComparacao(codigo, dados, onChange) {
     });
 
     renderizarListaFilhosCrecheComparacao(codigo, Array.isArray(dados.filhosCreche) ? dados.filhosCreche : [], onChange);
+}
+
+function restaurarPadraoComparacao(vigencia, onChange) {
+    aplicarCenarioComparacao('a', ESTADO_PADRAO_COMPARACAO.a, onChange);
+    aplicarCenarioComparacao('b', ESTADO_PADRAO_COMPARACAO.b, onChange);
+    atualizarEstadoCamposComparacao(vigencia);
 }
 
 function construirCamposComparacao(vigencia, onChange) {
@@ -3179,17 +4843,56 @@ function construirCamposComparacao(vigencia, onChange) {
 
         campos.forEach((campo) => {
             const destino = corposSecao[campo.secao] || container;
-            const group = document.createElement('div');
-            group.className = 'form-group';
-            if (campo.key === 'correcaoInflacao') {
-                group.classList.add('form-group-destaque');
+
+            if (campo.type === 'titulacao') {
+                const bloco = document.createElement('div');
+                bloco.className = 'field-block';
+                bloco.innerHTML = `
+                    <div class="field-label-row">
+                        <span class="field-label-text">${campo.label}</span>
+                        <span id="comp-${codigo}-titulacaoResumo" class="field-inline-badge">Nenhum (0 padrões)</span>
+                    </div>
+                    <div class="titulacao-toggle-grid">
+                        <button type="button" id="comp-${codigo}-titulacaoMestrado" class="toggle-chip" aria-pressed="false">
+                            <span class="toggle-chip-check" aria-hidden="true">✓</span>
+                            <span>Mestrado <span class="toggle-chip-pts">(+1)</span></span>
+                        </button>
+                        <button type="button" id="comp-${codigo}-titulacaoDoutorado" class="toggle-chip" aria-pressed="false">
+                            <span class="toggle-chip-check" aria-hidden="true">✓</span>
+                            <span>Doutorado <span class="toggle-chip-pts">(+2)</span></span>
+                        </button>
+                    </div>
+                `;
+                bloco.querySelector(`#comp-${codigo}-titulacaoMestrado`)?.addEventListener('click', () => {
+                    titulacaoComparacao[codigo].mestrado = !titulacaoComparacao[codigo].mestrado;
+                    atualizarEstadoCamposComparacao(vigencia);
+                    onChange();
+                });
+                bloco.querySelector(`#comp-${codigo}-titulacaoDoutorado`)?.addEventListener('click', () => {
+                    titulacaoComparacao[codigo].doutorado = !titulacaoComparacao[codigo].doutorado;
+                    atualizarEstadoCamposComparacao(vigencia);
+                    onChange();
+                });
+                destino.appendChild(bloco);
+
+                const infoPadrao = document.createElement('div');
+                infoPadrao.id = `comp-${codigo}-padrao-efetivo-info`;
+                infoPadrao.className = 'padrao-efetivo-info';
+                destino.appendChild(infoPadrao);
+                return;
             }
 
             if (campo.type === 'checkbox') {
-                group.classList.add('form-group-checkbox');
                 const label = document.createElement('label');
+                label.className = 'switch-row';
                 label.setAttribute('for', `comp-${codigo}-${campo.key}`);
-                label.textContent = campo.label;
+
+                const texto = document.createElement('span');
+                texto.className = 'switch-row-label';
+                texto.textContent = campo.label;
+
+                const switchWrap = document.createElement('span');
+                switchWrap.className = 'switch-control';
 
                 const input = document.createElement('input');
                 input.type = 'checkbox';
@@ -3200,10 +4903,21 @@ function construirCamposComparacao(vigencia, onChange) {
                     onChange();
                 });
 
-                group.appendChild(label);
-                group.appendChild(input);
-                destino.appendChild(group);
+                const track = document.createElement('span');
+                track.className = 'switch-track';
+
+                switchWrap.appendChild(input);
+                switchWrap.appendChild(track);
+                label.appendChild(texto);
+                label.appendChild(switchWrap);
+                destino.appendChild(label);
                 return;
+            }
+
+            const group = document.createElement('div');
+            group.className = 'form-group';
+            if (campo.key === 'correcaoInflacao') {
+                group.classList.add('form-group-destaque');
             }
 
             const label = document.createElement('label');
@@ -3230,6 +4944,16 @@ function construirCamposComparacao(vigencia, onChange) {
                         const numero = parseFloat(input.value);
                         if (!Number.isFinite(numero) || numero < minimoAsscontas) {
                             input.value = minimoAsscontas.toFixed(2);
+                        }
+                    }
+                    if (campo.key === 'aliquotaPrevcom') {
+                        const numero = parseFloat(input.value);
+                        const minP = vigencia.constantes.ALIQUOTA_MIN_PREVCOM;
+                        const maxP = vigencia.constantes.ALIQUOTA_MAX_PREVCOM;
+                        if (!Number.isFinite(numero) || numero < minP) {
+                            input.value = String(minP);
+                        } else if (numero > maxP) {
+                            input.value = String(maxP);
                         }
                     }
                     atualizarEstadoCamposComparacao(vigencia);
@@ -3264,13 +4988,6 @@ function construirCamposComparacao(vigencia, onChange) {
             } else {
                 destino.appendChild(group);
             }
-
-            if (campo.key === 'avancoTitulacao') {
-                const infoPadrao = document.createElement('div');
-                infoPadrao.id = `comp-${codigo}-padrao-efetivo-info`;
-                infoPadrao.className = 'padrao-efetivo-info';
-                destino.appendChild(infoPadrao);
-            }
         });
     });
 
@@ -3294,6 +5011,7 @@ function copiarParametrosComparacao(origem, destino, vigencia, onChange) {
         }
     });
 
+    titulacaoComparacao[destino] = { ...titulacaoComparacao[origem] };
     renderizarListaFilhosCrecheComparacao(destino, obterFilhosCrecheComparacao(origem), onChange);
     atualizarEstadoCamposComparacao(vigencia);
     onChange();
@@ -3319,6 +5037,10 @@ function trocarParametrosComparacao(vigencia, onChange) {
         }
     });
 
+    const tempTit = titulacaoComparacao.a;
+    titulacaoComparacao.a = titulacaoComparacao.b;
+    titulacaoComparacao.b = tempTit;
+
     renderizarListaFilhosCrecheComparacao('a', filhosB, onChange);
     renderizarListaFilhosCrecheComparacao('b', filhosA, onChange);
     atualizarEstadoCamposComparacao(vigencia);
@@ -3332,11 +5054,19 @@ function coletarParametrosComparacao(codigo, vigencia) {
     return {
         padraoAtual: limitarNumero(input('padraoAtual')?.value, c.PADRAO_MINIMO_CARREIRA, c.PADRAO_MAXIMO, c.PADRAO_MINIMO_CARREIRA),
         pontosADE: limitarNumero(input('pontosADE')?.value, 0, 100, 0),
-        avancoTitulacao: parseInt(input('avancoTitulacao')?.value, 10) || 0,
+        avancoTitulacao: calcularAvancoTitulacaoFlags(
+            titulacaoComparacao[codigo].mestrado,
+            titulacaoComparacao[codigo].doutorado
+        ),
         funcaoGratificada: input('funcaoGratificada')?.value || 'Nenhuma',
         correcaoInflacao: Math.max(0, Number(input('correcaoInflacao')?.value) || 0),
         regimePrevidencia: input('regimePrevidencia')?.value || 'NOVO_PREVCOM',
-        aliquotaPrevcom: Math.max(0, Number(input('aliquotaPrevcom')?.value) || 0),
+        aliquotaPrevcom: limitarNumero(
+            input('aliquotaPrevcom')?.value,
+            c.ALIQUOTA_MIN_PREVCOM,
+            c.ALIQUOTA_MAX_PREVCOM,
+            c.ALIQUOTA_MIN_PREVCOM
+        ),
         qtdDependentesIRPF: Math.max(0, parseInt(input('qtdDependentesIRPF')?.value, 10) || 0),
         decimoTerceiroSalario: input('decimoTerceiroSalario')?.value || 'NAO',
         outrasVerbasIndenizatorias: Math.max(0, Number(input('outrasVerbasIndenizatorias')?.value) || 0),
@@ -3458,42 +5188,124 @@ function renderizarComparacao(vigencia) {
 }
 
 // === src/ui/theme.mjs ===
-function aplicarTemaInicial() {
-    const salvo = localStorage.getItem(CHAVE_STORAGE_TEMA);
-    if (salvo === 'dark' || salvo === 'light') {
-        document.documentElement.setAttribute('data-theme', salvo);
-    } else {
-        const prefereEscuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.setAttribute('data-theme', prefereEscuro ? 'dark' : 'light');
-    }
+function prefereEscuroSistema() {
+    return Boolean(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
 }
 
-function atualizarBotaoTema() {
-    const temaAtual = document.documentElement.getAttribute('data-theme');
-    const btn = document.getElementById('themeToggleBtn');
-    if (btn) {
-        btn.title = temaAtual === 'dark' ? 'Mudar para modo claro' : 'Mudar para modo escuro';
-        btn.setAttribute('aria-label', btn.title);
+function resolverTemaEfetivo(aparencia) {
+    if (aparencia === 'dark') return 'dark';
+    if (aparencia === 'light') return 'light';
+    return prefereEscuroSistema() ? 'dark' : 'light';
+}
+
+function aplicarPaletaETema(paleta, aparencia) {
+    const paletaFinal = paleta || lerPaletaSalva() || PALETA_PADRAO;
+    const aparenciaFinal = aparencia || lerAparenciaSalva();
+    const temaEfetivo = resolverTemaEfetivo(aparenciaFinal);
+
+    document.documentElement.setAttribute('data-palette', paletaFinal);
+    document.documentElement.setAttribute('data-theme', temaEfetivo);
+
+    atualizarControlesTema(paletaFinal, aparenciaFinal, temaEfetivo);
+}
+
+function atualizarControlesTema(
+    paleta = lerPaletaSalva(),
+    aparencia = lerAparenciaSalva(),
+    temaEfetivo = document.documentElement.getAttribute('data-theme') || resolverTemaEfetivo(aparencia)
+) {
+    const btnTema = document.getElementById('themeToggleBtn');
+    if (btnTema) {
+        btnTema.title = temaEfetivo === 'dark' ? 'Mudar para modo claro' : 'Mudar para modo escuro';
+        btnTema.setAttribute('aria-label', btnTema.title);
     }
+
+    document.querySelectorAll('[data-paleta]').forEach((btn) => {
+        const ativo = btn.dataset.paleta === paleta;
+        btn.setAttribute('aria-checked', String(ativo));
+        btn.classList.toggle('is-selected', ativo);
+    });
+
+    document.querySelectorAll('[data-aparencia]').forEach((btn) => {
+        const ativo = btn.dataset.aparencia === aparencia;
+        btn.classList.toggle('is-active', ativo);
+        btn.setAttribute('aria-pressed', String(ativo));
+    });
+}
+
+function selecionarPaleta(paleta) {
+    salvarPaleta(paleta);
+    aplicarPaletaETema(paleta, lerAparenciaSalva());
+}
+
+function selecionarAparencia(aparencia) {
+    salvarAparencia(aparencia);
+    aplicarPaletaETema(lerPaletaSalva(), aparencia);
 }
 
 function alternarTemaManual() {
     const temaAtual = document.documentElement.getAttribute('data-theme');
     const novoTema = temaAtual === 'dark' ? 'light' : 'dark';
+    selecionarAparencia(novoTema);
+}
 
-    document.documentElement.setAttribute('data-theme', novoTema);
-    localStorage.setItem(CHAVE_STORAGE_TEMA, novoTema);
-    atualizarBotaoTema();
+function vincularPopoverPaleta() {
+    const btnMenu = document.getElementById('btnPaletaMenu');
+    const popover = document.getElementById('paletaPopover');
+    if (!btnMenu || !popover) return;
+
+    const fechar = () => {
+        popover.hidden = true;
+        btnMenu.setAttribute('aria-expanded', 'false');
+    };
+
+    btnMenu.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const abrir = popover.hidden;
+        popover.hidden = !abrir;
+        btnMenu.setAttribute('aria-expanded', String(abrir));
+    });
+
+    document.addEventListener('click', (event) => {
+        if (!popover.hidden && !popover.contains(event.target) && !btnMenu.contains(event.target)) {
+            fechar();
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !popover.hidden) {
+            fechar();
+            btnMenu.focus();
+        }
+    });
+
+    popover.querySelectorAll('[data-paleta]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (btn.dataset.paleta) {
+                selecionarPaleta(btn.dataset.paleta);
+            }
+            fechar();
+        });
+    });
+
+    popover.querySelectorAll('[data-aparencia]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            if (btn.dataset.aparencia) {
+                selecionarAparencia(btn.dataset.aparencia);
+            }
+        });
+    });
 }
 
 function inicializarTema() {
-    aplicarTemaInicial();
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-        if (!localStorage.getItem(CHAVE_STORAGE_TEMA)) {
-            document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
-            atualizarBotaoTema();
-        }
-    });
+    aplicarPaletaETema();
+    if (window.matchMedia) {
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+            if (lerAparenciaSalva() === 'sistema') {
+                aplicarPaletaETema(lerPaletaSalva(), 'sistema');
+            }
+        });
+    }
 }
 
 // === src/app.mjs ===
@@ -3524,12 +5336,17 @@ function atualizarModoVisual(modoAtual) {
     const panelCarreira = document.getElementById('panel-carreira');
     const kpisCarreira = document.getElementById('carreira-kpis');
     const tableCarreira = document.getElementById('carreira-table-container');
+    const detalheInline = document.getElementById('carreira-detalhe-inline');
     const panelComparacao = document.getElementById('panel-comparacao');
     const resultsComparacao = document.getElementById('comparacao-results');
 
     if (panelCarreira) panelCarreira.style.display = emCarreira ? 'block' : 'none';
     if (kpisCarreira) kpisCarreira.style.display = emCarreira ? 'grid' : 'none';
     if (tableCarreira) tableCarreira.style.display = emCarreira ? 'block' : 'none';
+    if (!emCarreira) {
+        fecharDrawerContracheque();
+        if (detalheInline) detalheInline.hidden = true;
+    }
     if (panelComparacao) panelComparacao.classList.toggle('active', !emCarreira);
     if (resultsComparacao) resultsComparacao.classList.toggle('active', !emCarreira);
 }
@@ -3539,7 +5356,7 @@ function aoAlterarCarreira() {
         aoAlterarComparacao();
         return;
     }
-    renderizarSimulacaoCarreira(vigencia);
+    renderizarSimulacaoCarreira(vigencia, () => persistirTudo('carreira'));
     persistirTudo('carreira');
 }
 
@@ -3552,7 +5369,7 @@ function alternarModo(modo) {
     persistirTudo(modo);
     atualizarModoVisual(modo);
     if (modo === 'carreira') {
-        renderizarSimulacaoCarreira(vigencia);
+        renderizarSimulacaoCarreira(vigencia, () => persistirTudo('carreira'));
     } else {
         renderizarComparacao(vigencia);
     }
@@ -3578,10 +5395,41 @@ function importarCarreiraParaCenario(codigo, botao) {
     }
 }
 
+function vincularSliderComInput(rangeId, inputId, minRange, maxRange) {
+    const range = document.getElementById(rangeId);
+    const input = document.getElementById(inputId);
+    if (!range || !input) return;
+
+    range.addEventListener('input', () => {
+        input.value = range.value;
+        aoAlterarCarreira();
+    });
+
+    input.addEventListener('input', () => {
+        const val = parseFloat(input.value);
+        if (Number.isFinite(val)) {
+            range.value = String(Math.min(maxRange, Math.max(minRange, val)));
+        }
+    });
+}
+
 function vincularEventos() {
     const minimoAsscontas = vigencia.constantes.MENSALIDADE_ASSCONTAS;
+    const minPrevcom = vigencia.constantes.ALIQUOTA_MIN_PREVCOM;
+    const maxPrevcom = vigencia.constantes.ALIQUOTA_MAX_PREVCOM;
 
     document.getElementById('themeToggleBtn')?.addEventListener('click', alternarTemaManual);
+    vincularPopoverPaleta();
+
+    document.getElementById('btnRestaurarPadrao')?.addEventListener('click', () => {
+        if (obterModoSalvo() === 'comparacao') {
+            restaurarPadraoComparacao(vigencia, aoAlterarComparacao);
+            aoAlterarComparacao();
+        } else {
+            restaurarPadraoCarreira(aoAlterarCarreira);
+            aoAlterarCarreira();
+        }
+    });
 
     document.querySelectorAll('.mode-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -3616,18 +5464,43 @@ function vincularEventos() {
         });
     });
 
+    document.getElementById('titulacaoMestrado')?.addEventListener('click', () => {
+        alternarTitulacaoCarreira('mestrado');
+        aoAlterarCarreira();
+    });
+    document.getElementById('titulacaoDoutorado')?.addEventListener('click', () => {
+        alternarTitulacaoCarreira('doutorado');
+        aoAlterarCarreira();
+    });
+
+    document.querySelectorAll('#modoReajustePills [data-val]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            definirModoReajusteCarreira(btn.dataset.val);
+            aoAlterarCarreira();
+        });
+    });
+
+    document.querySelectorAll('#decimoTerceiroPills [data-val]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            definirDecimoTerceiroCarreira(btn.dataset.val);
+            aoAlterarCarreira();
+        });
+    });
+
+    vincularSliderComInput('pontosADERange', 'pontosADE', 0, 100);
+    vincularSliderComInput('correcaoInflacaoRange', 'correcaoInflacao', 0, 15);
+    vincularSliderComInput('aliquotaPrevcomRange', 'aliquotaPrevcom', minPrevcom, maxPrevcom);
+
     const painelCarreira = document.getElementById('panel-carreira');
     painelCarreira?.querySelectorAll('input, select').forEach((campo) => {
+        if (campo.type === 'range') return;
         if (campo.tagName === 'INPUT' && campo.type === 'number') {
             campo.addEventListener('input', () => {
                 aoAlterarCarreira();
             });
         }
         campo.addEventListener('change', () => {
-            if (campo.id === 'modoReajuste') {
-                atualizarAvisoReajuste();
-            }
-            if (campo.id === 'regimePrevidencia' || campo.id === 'associadoAsscontas') {
+            if (campo.id === 'regimePrevidencia' || campo.id === 'associadoAsscontas' || campo.id === 'anoInicial') {
                 atualizarEstadoCamposCarreira();
             }
             if (campo.id === 'valorAsscontas') {
@@ -3636,12 +5509,46 @@ function vincularEventos() {
                     campo.value = minimoAsscontas.toFixed(2);
                 }
             }
+            if (campo.id === 'aliquotaPrevcom') {
+                const numero = parseFloat(campo.value);
+                if (!Number.isFinite(numero) || numero < minPrevcom) {
+                    campo.value = String(minPrevcom);
+                } else if (numero > maxPrevcom) {
+                    campo.value = String(maxPrevcom);
+                }
+                sincronizarSlidersCarreira();
+            }
             aoAlterarCarreira();
         });
     });
 
     document.getElementById('btnAdicionarCrecheCarreira')?.addEventListener('click', () => {
         adicionarFilhoCrecheCarreira(aoAlterarCarreira);
+    });
+
+    document.getElementById('btnTabelaCompacta')?.addEventListener('click', () => {
+        definirTabelaCompacta(true);
+        aoAlterarCarreira();
+    });
+    document.getElementById('btnTabelaCompleta')?.addEventListener('click', () => {
+        definirTabelaCompacta(false);
+        aoAlterarCarreira();
+    });
+
+    document.getElementById('selModoContracheque')?.addEventListener('change', (e) => {
+        definirModoContracheque(e.target.value, false, () => persistirTudo('carreira'));
+    });
+
+    document.getElementById('drawerOverlay')?.addEventListener('click', (e) => {
+        if (e.target.id === 'drawerOverlay') {
+            fecharDrawerContracheque();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            fecharDrawerContracheque();
+        }
     });
 
     document.getElementById('btnCopiarAParaB')?.addEventListener('click', () => {
@@ -3669,6 +5576,9 @@ function inicializarInterface() {
     preencherConstantesLegais(vigencia);
     construirCamposComparacao(vigencia, aoAlterarComparacao);
     renderizarListaFilhosCrecheCarreira([], aoAlterarCarreira);
+    definirTabelaCompacta(true);
+    definirModoReajusteCarreira('UNICO');
+    definirDecimoTerceiroCarreira('NAO');
     vincularEventos();
 
     const persistido = lerEstadoPersistido();
@@ -3685,12 +5595,13 @@ function inicializarInterface() {
         }
     }
 
+    sincronizarSlidersCarreira();
     atualizarEstadoCamposCarreira();
     atualizarEstadoCamposComparacao(vigencia);
     atualizarModoVisual(persistido.modo);
-    renderizarSimulacaoCarreira(vigencia);
+    renderizarSimulacaoCarreira(vigencia, () => persistirTudo('carreira'));
     renderizarComparacao(vigencia);
-    atualizarBotaoTema();
+    atualizarControlesTema();
     atualizarAvisoReajuste();
 }
 

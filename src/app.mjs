@@ -5,15 +5,22 @@ import { registrarHit } from './ui/analytics.mjs';
 import {
     adicionarFilhoCrecheCarreira,
     alternarAbaCarreira,
+    alternarTitulacaoCarreira,
     aplicarEstadoCarreira,
     atualizarAvisoReajuste,
     atualizarEstadoCamposCarreira,
     coletarEstadoFormularioCarreira,
     coletarParametrosCarreira,
+    definirDecimoTerceiroCarreira,
+    definirModoContracheque,
+    definirModoReajusteCarreira,
+    definirTabelaCompacta,
     preencherConstantesLegais,
     preencherSelectsCarreira,
     renderizarListaFilhosCrecheCarreira,
-    renderizarSimulacaoCarreira
+    renderizarSimulacaoCarreira,
+    restaurarPadraoCarreira,
+    sincronizarSlidersCarreira
 } from './ui/carreiraView.mjs';
 import {
     alternarTodasSecoesComparacao,
@@ -23,9 +30,16 @@ import {
     construirCamposComparacao,
     copiarParametrosComparacao,
     renderizarComparacao,
+    restaurarPadraoComparacao,
     trocarParametrosComparacao
 } from './ui/comparacaoView.mjs';
-import { alternarTemaManual, atualizarBotaoTema, inicializarTema } from './ui/theme.mjs';
+import { fecharDrawerContracheque } from './ui/contrachequeView.mjs';
+import {
+    alternarTemaManual,
+    atualizarControlesTema,
+    inicializarTema,
+    vincularPopoverPaleta
+} from './ui/theme.mjs';
 
 const vigencia = obterVigencia();
 
@@ -54,12 +68,17 @@ function atualizarModoVisual(modoAtual) {
     const panelCarreira = document.getElementById('panel-carreira');
     const kpisCarreira = document.getElementById('carreira-kpis');
     const tableCarreira = document.getElementById('carreira-table-container');
+    const detalheInline = document.getElementById('carreira-detalhe-inline');
     const panelComparacao = document.getElementById('panel-comparacao');
     const resultsComparacao = document.getElementById('comparacao-results');
 
     if (panelCarreira) panelCarreira.style.display = emCarreira ? 'block' : 'none';
     if (kpisCarreira) kpisCarreira.style.display = emCarreira ? 'grid' : 'none';
     if (tableCarreira) tableCarreira.style.display = emCarreira ? 'block' : 'none';
+    if (!emCarreira) {
+        fecharDrawerContracheque();
+        if (detalheInline) detalheInline.hidden = true;
+    }
     if (panelComparacao) panelComparacao.classList.toggle('active', !emCarreira);
     if (resultsComparacao) resultsComparacao.classList.toggle('active', !emCarreira);
 }
@@ -69,7 +88,7 @@ function aoAlterarCarreira() {
         aoAlterarComparacao();
         return;
     }
-    renderizarSimulacaoCarreira(vigencia);
+    renderizarSimulacaoCarreira(vigencia, () => persistirTudo('carreira'));
     persistirTudo('carreira');
 }
 
@@ -82,7 +101,7 @@ function alternarModo(modo) {
     persistirTudo(modo);
     atualizarModoVisual(modo);
     if (modo === 'carreira') {
-        renderizarSimulacaoCarreira(vigencia);
+        renderizarSimulacaoCarreira(vigencia, () => persistirTudo('carreira'));
     } else {
         renderizarComparacao(vigencia);
     }
@@ -108,10 +127,41 @@ function importarCarreiraParaCenario(codigo, botao) {
     }
 }
 
+function vincularSliderComInput(rangeId, inputId, minRange, maxRange) {
+    const range = document.getElementById(rangeId);
+    const input = document.getElementById(inputId);
+    if (!range || !input) return;
+
+    range.addEventListener('input', () => {
+        input.value = range.value;
+        aoAlterarCarreira();
+    });
+
+    input.addEventListener('input', () => {
+        const val = parseFloat(input.value);
+        if (Number.isFinite(val)) {
+            range.value = String(Math.min(maxRange, Math.max(minRange, val)));
+        }
+    });
+}
+
 function vincularEventos() {
     const minimoAsscontas = vigencia.constantes.MENSALIDADE_ASSCONTAS;
+    const minPrevcom = vigencia.constantes.ALIQUOTA_MIN_PREVCOM;
+    const maxPrevcom = vigencia.constantes.ALIQUOTA_MAX_PREVCOM;
 
     document.getElementById('themeToggleBtn')?.addEventListener('click', alternarTemaManual);
+    vincularPopoverPaleta();
+
+    document.getElementById('btnRestaurarPadrao')?.addEventListener('click', () => {
+        if (obterModoSalvo() === 'comparacao') {
+            restaurarPadraoComparacao(vigencia, aoAlterarComparacao);
+            aoAlterarComparacao();
+        } else {
+            restaurarPadraoCarreira(aoAlterarCarreira);
+            aoAlterarCarreira();
+        }
+    });
 
     document.querySelectorAll('.mode-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -146,18 +196,43 @@ function vincularEventos() {
         });
     });
 
+    document.getElementById('titulacaoMestrado')?.addEventListener('click', () => {
+        alternarTitulacaoCarreira('mestrado');
+        aoAlterarCarreira();
+    });
+    document.getElementById('titulacaoDoutorado')?.addEventListener('click', () => {
+        alternarTitulacaoCarreira('doutorado');
+        aoAlterarCarreira();
+    });
+
+    document.querySelectorAll('#modoReajustePills [data-val]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            definirModoReajusteCarreira(btn.dataset.val);
+            aoAlterarCarreira();
+        });
+    });
+
+    document.querySelectorAll('#decimoTerceiroPills [data-val]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            definirDecimoTerceiroCarreira(btn.dataset.val);
+            aoAlterarCarreira();
+        });
+    });
+
+    vincularSliderComInput('pontosADERange', 'pontosADE', 0, 100);
+    vincularSliderComInput('correcaoInflacaoRange', 'correcaoInflacao', 0, 15);
+    vincularSliderComInput('aliquotaPrevcomRange', 'aliquotaPrevcom', minPrevcom, maxPrevcom);
+
     const painelCarreira = document.getElementById('panel-carreira');
     painelCarreira?.querySelectorAll('input, select').forEach((campo) => {
+        if (campo.type === 'range') return;
         if (campo.tagName === 'INPUT' && campo.type === 'number') {
             campo.addEventListener('input', () => {
                 aoAlterarCarreira();
             });
         }
         campo.addEventListener('change', () => {
-            if (campo.id === 'modoReajuste') {
-                atualizarAvisoReajuste();
-            }
-            if (campo.id === 'regimePrevidencia' || campo.id === 'associadoAsscontas') {
+            if (campo.id === 'regimePrevidencia' || campo.id === 'associadoAsscontas' || campo.id === 'anoInicial') {
                 atualizarEstadoCamposCarreira();
             }
             if (campo.id === 'valorAsscontas') {
@@ -166,12 +241,46 @@ function vincularEventos() {
                     campo.value = minimoAsscontas.toFixed(2);
                 }
             }
+            if (campo.id === 'aliquotaPrevcom') {
+                const numero = parseFloat(campo.value);
+                if (!Number.isFinite(numero) || numero < minPrevcom) {
+                    campo.value = String(minPrevcom);
+                } else if (numero > maxPrevcom) {
+                    campo.value = String(maxPrevcom);
+                }
+                sincronizarSlidersCarreira();
+            }
             aoAlterarCarreira();
         });
     });
 
     document.getElementById('btnAdicionarCrecheCarreira')?.addEventListener('click', () => {
         adicionarFilhoCrecheCarreira(aoAlterarCarreira);
+    });
+
+    document.getElementById('btnTabelaCompacta')?.addEventListener('click', () => {
+        definirTabelaCompacta(true);
+        aoAlterarCarreira();
+    });
+    document.getElementById('btnTabelaCompleta')?.addEventListener('click', () => {
+        definirTabelaCompacta(false);
+        aoAlterarCarreira();
+    });
+
+    document.getElementById('selModoContracheque')?.addEventListener('change', (e) => {
+        definirModoContracheque(e.target.value, false, () => persistirTudo('carreira'));
+    });
+
+    document.getElementById('drawerOverlay')?.addEventListener('click', (e) => {
+        if (e.target.id === 'drawerOverlay') {
+            fecharDrawerContracheque();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            fecharDrawerContracheque();
+        }
     });
 
     document.getElementById('btnCopiarAParaB')?.addEventListener('click', () => {
@@ -199,6 +308,9 @@ function inicializarInterface() {
     preencherConstantesLegais(vigencia);
     construirCamposComparacao(vigencia, aoAlterarComparacao);
     renderizarListaFilhosCrecheCarreira([], aoAlterarCarreira);
+    definirTabelaCompacta(true);
+    definirModoReajusteCarreira('UNICO');
+    definirDecimoTerceiroCarreira('NAO');
     vincularEventos();
 
     const persistido = lerEstadoPersistido();
@@ -215,12 +327,13 @@ function inicializarInterface() {
         }
     }
 
+    sincronizarSlidersCarreira();
     atualizarEstadoCamposCarreira();
     atualizarEstadoCamposComparacao(vigencia);
     atualizarModoVisual(persistido.modo);
-    renderizarSimulacaoCarreira(vigencia);
+    renderizarSimulacaoCarreira(vigencia, () => persistirTudo('carreira'));
     renderizarComparacao(vigencia);
-    atualizarBotaoTema();
+    atualizarControlesTema();
     atualizarAvisoReajuste();
 }
 

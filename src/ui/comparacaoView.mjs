@@ -1,11 +1,15 @@
 import {
     OPCOES_DECIMO_TERCEIRO,
     OPCOES_FERIAS,
-    OPCOES_REGIME_PREVIDENCIA,
-    OPCOES_TITULACAO
+    OPCOES_REGIME_PREVIDENCIA
 } from '../data/vigencias.mjs';
 import { compararCenarios, limitarNumero } from '../engine/calculo.mjs';
 import { ESTADO_PADRAO_COMPARACAO } from '../state/storage.mjs';
+import {
+    calcularAvancoTitulacaoFlags,
+    decomporAvancoTitulacao,
+    formatarResumoTitulacao
+} from './carreiraView.mjs';
 import {
     formatarDiferencaComparacao,
     formatarDiferencaLinha,
@@ -16,7 +20,6 @@ import {
 export const CHAVES_CAMPOS_COMPARACAO = [
     'padraoAtual',
     'pontosADE',
-    'avancoTitulacao',
     'funcaoGratificada',
     'correcaoInflacao',
     'regimePrevidencia',
@@ -47,6 +50,11 @@ const estadoSecoesAbertas = {
     descontos: false
 };
 
+const titulacaoComparacao = {
+    a: { mestrado: false, doutorado: false },
+    b: { mestrado: false, doutorado: false }
+};
+
 const LINHAS_BRUTAS = new Set([ROTULOS_VERBAS.remuneracaoBruta]);
 const LINHAS_LIQUIDAS = new Set([
     ROTULOS_VERBAS.remuneracaoLiquida,
@@ -70,7 +78,7 @@ function obterDefinicaoCampos(vigencia) {
     return [
         { secao: 'carreira', key: 'padraoAtual', label: 'Padrão base na carreira:', type: 'number', min: c.PADRAO_MINIMO_CARREIRA, max: c.PADRAO_MAXIMO, step: 1, value: c.PADRAO_MINIMO_CARREIRA },
         { secao: 'carreira', key: 'pontosADE', label: 'Pontos de ADE (0 a 100):', type: 'number', min: 0, max: 100, value: 100 },
-        { secao: 'carreira', key: 'avancoTitulacao', label: 'Avanço por Titulação:', type: 'select', options: OPCOES_TITULACAO },
+        { secao: 'carreira', key: 'avancoTitulacao', label: 'Avanço por Titulação:', type: 'titulacao' },
         {
             secao: 'carreira',
             key: 'funcaoGratificada',
@@ -81,7 +89,7 @@ function obterDefinicaoCampos(vigencia) {
         { secao: 'carreira', key: 'correcaoInflacao', label: 'Projeção Reajuste (%):', type: 'number', step: 0.5, min: 0, value: 0 },
 
         { secao: 'previdencia', key: 'regimePrevidencia', label: 'Regime de Previdência:', type: 'select', options: OPCOES_REGIME_PREVIDENCIA },
-        { secao: 'previdencia', key: 'aliquotaPrevcom', label: 'Alíquota Prevcom (%):', type: 'number', step: 0.5, min: 0, max: 15, value: 7.5 },
+        { secao: 'previdencia', key: 'aliquotaPrevcom', label: 'Alíquota Prevcom (%):', type: 'number', step: 0.5, min: c.ALIQUOTA_MIN_PREVCOM, max: c.ALIQUOTA_MAX_PREVCOM, value: 7.5 },
         { secao: 'previdencia', key: 'incideAdePrev', label: 'ADE incide sobre a previdência?', type: 'checkbox', checked: true },
         { secao: 'previdencia', key: 'incideFuncaoPrev', label: 'Função incide sobre a previdência?', type: 'checkbox', checked: true },
 
@@ -142,9 +150,19 @@ export function alternarTodasSecoesComparacao() {
     });
 }
 
+function atualizarBotoesTitulacaoComparacao(codigo) {
+    const flags = titulacaoComparacao[codigo];
+    const avanco = calcularAvancoTitulacaoFlags(flags.mestrado, flags.doutorado);
+    const btnM = document.getElementById(`comp-${codigo}-titulacaoMestrado`);
+    const btnD = document.getElementById(`comp-${codigo}-titulacaoDoutorado`);
+    const resumo = document.getElementById(`comp-${codigo}-titulacaoResumo`);
+    if (btnM) btnM.setAttribute('aria-pressed', String(flags.mestrado));
+    if (btnD) btnD.setAttribute('aria-pressed', String(flags.doutorado));
+    if (resumo) resumo.textContent = formatarResumoTitulacao(avanco);
+}
+
 function atualizarResumosSecoesComparacao() {
     ['a', 'b'].forEach((codigo) => {
-        // Resumo de Adicionais
         const itensAdicionais = [];
         const dep = parseInt(document.getElementById(`comp-${codigo}-qtdDependentesIRPF`)?.value, 10) || 0;
         const decimo = document.getElementById(`comp-${codigo}-decimoTerceiroSalario`)?.value || 'NAO';
@@ -165,7 +183,6 @@ function atualizarResumosSecoesComparacao() {
             badgeAdicionais.hidden = itensAdicionais.length === 0;
         }
 
-        // Resumo de Descontos
         const itensDescontos = [];
         const asscontas = Boolean(document.getElementById(`comp-${codigo}-associadoAsscontas`)?.checked);
         const audtce = Boolean(document.getElementById(`comp-${codigo}-associadoAudtce`)?.checked);
@@ -195,7 +212,10 @@ export function atualizarIndicadorPadraoEfetivoComparacao(vigencia) {
             c.PADRAO_MAXIMO,
             c.PADRAO_MINIMO_CARREIRA
         );
-        const avanco = Math.max(0, parseInt(document.getElementById(`comp-${codigo}-avancoTitulacao`)?.value, 10) || 0);
+        const avanco = calcularAvancoTitulacaoFlags(
+            titulacaoComparacao[codigo].mestrado,
+            titulacaoComparacao[codigo].doutorado
+        );
         const padraoEfetivo = Math.min(c.PADRAO_MAXIMO, padraoBase + avanco);
         const atingiuTopo = padraoEfetivo >= c.PADRAO_MAXIMO;
 
@@ -213,17 +233,15 @@ export function atualizarIndicadorPadraoEfetivoComparacao(vigencia) {
 
 export function atualizarEstadoCamposComparacao(vigencia) {
     ['a', 'b'].forEach((codigo) => {
+        atualizarBotoesTitulacaoComparacao(codigo);
+
         const selectRegime = document.getElementById(`comp-${codigo}-regimePrevidencia`);
         const inputAliquotaPrevcom = document.getElementById(`comp-${codigo}-aliquotaPrevcom`);
         const groupAliquota = inputAliquotaPrevcom ? inputAliquotaPrevcom.closest('.form-group') : null;
         const isPrevcomAtivo = selectRegime ? selectRegime.value === 'NOVO_PREVCOM' : false;
 
-        if (inputAliquotaPrevcom) {
-            inputAliquotaPrevcom.disabled = !isPrevcomAtivo;
-        }
-        if (groupAliquota) {
-            groupAliquota.classList.toggle('campo-desabilitado', !isPrevcomAtivo);
-        }
+        if (inputAliquotaPrevcom) inputAliquotaPrevcom.disabled = !isPrevcomAtivo;
+        if (groupAliquota) groupAliquota.classList.toggle('campo-desabilitado', !isPrevcomAtivo);
 
         const checkAsscontas = document.getElementById(`comp-${codigo}-associadoAsscontas`);
         const inputValorAsscontas = document.getElementById(`comp-${codigo}-valorAsscontas`);
@@ -232,12 +250,8 @@ export function atualizarEstadoCamposComparacao(vigencia) {
             : null;
         const isAsscontasAtivo = checkAsscontas ? checkAsscontas.checked : false;
 
-        if (inputValorAsscontas) {
-            inputValorAsscontas.disabled = !isAsscontasAtivo;
-        }
-        if (groupAsscontas) {
-            groupAsscontas.classList.toggle('campo-desabilitado', !isAsscontasAtivo);
-        }
+        if (inputValorAsscontas) inputValorAsscontas.disabled = !isAsscontasAtivo;
+        if (groupAsscontas) groupAsscontas.classList.toggle('campo-desabilitado', !isAsscontasAtivo);
     });
 
     if (vigencia) {
@@ -345,8 +359,13 @@ export function renderizarListaFilhosCrecheComparacao(codigo, filhos = [], onCha
 export function aplicarCenarioComparacao(codigo, dados, onChange) {
     if (!dados || typeof dados !== 'object') return;
 
+    if (dados.avancoTitulacao !== undefined) {
+        titulacaoComparacao[codigo] = decomporAvancoTitulacao(dados.avancoTitulacao);
+        atualizarBotoesTitulacaoComparacao(codigo);
+    }
+
     Object.entries(dados).forEach(([key, value]) => {
-        if (key === 'filhosCreche') return;
+        if (key === 'filhosCreche' || key === 'avancoTitulacao') return;
         const input = document.getElementById(`comp-${codigo}-${key}`);
         if (!input) return;
         if (input.type === 'checkbox') {
@@ -357,6 +376,12 @@ export function aplicarCenarioComparacao(codigo, dados, onChange) {
     });
 
     renderizarListaFilhosCrecheComparacao(codigo, Array.isArray(dados.filhosCreche) ? dados.filhosCreche : [], onChange);
+}
+
+export function restaurarPadraoComparacao(vigencia, onChange) {
+    aplicarCenarioComparacao('a', ESTADO_PADRAO_COMPARACAO.a, onChange);
+    aplicarCenarioComparacao('b', ESTADO_PADRAO_COMPARACAO.b, onChange);
+    atualizarEstadoCamposComparacao(vigencia);
 }
 
 export function construirCamposComparacao(vigencia, onChange) {
@@ -414,17 +439,56 @@ export function construirCamposComparacao(vigencia, onChange) {
 
         campos.forEach((campo) => {
             const destino = corposSecao[campo.secao] || container;
-            const group = document.createElement('div');
-            group.className = 'form-group';
-            if (campo.key === 'correcaoInflacao') {
-                group.classList.add('form-group-destaque');
+
+            if (campo.type === 'titulacao') {
+                const bloco = document.createElement('div');
+                bloco.className = 'field-block';
+                bloco.innerHTML = `
+                    <div class="field-label-row">
+                        <span class="field-label-text">${campo.label}</span>
+                        <span id="comp-${codigo}-titulacaoResumo" class="field-inline-badge">Nenhum (0 padrões)</span>
+                    </div>
+                    <div class="titulacao-toggle-grid">
+                        <button type="button" id="comp-${codigo}-titulacaoMestrado" class="toggle-chip" aria-pressed="false">
+                            <span class="toggle-chip-check" aria-hidden="true">✓</span>
+                            <span>Mestrado <span class="toggle-chip-pts">(+1)</span></span>
+                        </button>
+                        <button type="button" id="comp-${codigo}-titulacaoDoutorado" class="toggle-chip" aria-pressed="false">
+                            <span class="toggle-chip-check" aria-hidden="true">✓</span>
+                            <span>Doutorado <span class="toggle-chip-pts">(+2)</span></span>
+                        </button>
+                    </div>
+                `;
+                bloco.querySelector(`#comp-${codigo}-titulacaoMestrado`)?.addEventListener('click', () => {
+                    titulacaoComparacao[codigo].mestrado = !titulacaoComparacao[codigo].mestrado;
+                    atualizarEstadoCamposComparacao(vigencia);
+                    onChange();
+                });
+                bloco.querySelector(`#comp-${codigo}-titulacaoDoutorado`)?.addEventListener('click', () => {
+                    titulacaoComparacao[codigo].doutorado = !titulacaoComparacao[codigo].doutorado;
+                    atualizarEstadoCamposComparacao(vigencia);
+                    onChange();
+                });
+                destino.appendChild(bloco);
+
+                const infoPadrao = document.createElement('div');
+                infoPadrao.id = `comp-${codigo}-padrao-efetivo-info`;
+                infoPadrao.className = 'padrao-efetivo-info';
+                destino.appendChild(infoPadrao);
+                return;
             }
 
             if (campo.type === 'checkbox') {
-                group.classList.add('form-group-checkbox');
                 const label = document.createElement('label');
+                label.className = 'switch-row';
                 label.setAttribute('for', `comp-${codigo}-${campo.key}`);
-                label.textContent = campo.label;
+
+                const texto = document.createElement('span');
+                texto.className = 'switch-row-label';
+                texto.textContent = campo.label;
+
+                const switchWrap = document.createElement('span');
+                switchWrap.className = 'switch-control';
 
                 const input = document.createElement('input');
                 input.type = 'checkbox';
@@ -435,10 +499,21 @@ export function construirCamposComparacao(vigencia, onChange) {
                     onChange();
                 });
 
-                group.appendChild(label);
-                group.appendChild(input);
-                destino.appendChild(group);
+                const track = document.createElement('span');
+                track.className = 'switch-track';
+
+                switchWrap.appendChild(input);
+                switchWrap.appendChild(track);
+                label.appendChild(texto);
+                label.appendChild(switchWrap);
+                destino.appendChild(label);
                 return;
+            }
+
+            const group = document.createElement('div');
+            group.className = 'form-group';
+            if (campo.key === 'correcaoInflacao') {
+                group.classList.add('form-group-destaque');
             }
 
             const label = document.createElement('label');
@@ -465,6 +540,16 @@ export function construirCamposComparacao(vigencia, onChange) {
                         const numero = parseFloat(input.value);
                         if (!Number.isFinite(numero) || numero < minimoAsscontas) {
                             input.value = minimoAsscontas.toFixed(2);
+                        }
+                    }
+                    if (campo.key === 'aliquotaPrevcom') {
+                        const numero = parseFloat(input.value);
+                        const minP = vigencia.constantes.ALIQUOTA_MIN_PREVCOM;
+                        const maxP = vigencia.constantes.ALIQUOTA_MAX_PREVCOM;
+                        if (!Number.isFinite(numero) || numero < minP) {
+                            input.value = String(minP);
+                        } else if (numero > maxP) {
+                            input.value = String(maxP);
                         }
                     }
                     atualizarEstadoCamposComparacao(vigencia);
@@ -499,13 +584,6 @@ export function construirCamposComparacao(vigencia, onChange) {
             } else {
                 destino.appendChild(group);
             }
-
-            if (campo.key === 'avancoTitulacao') {
-                const infoPadrao = document.createElement('div');
-                infoPadrao.id = `comp-${codigo}-padrao-efetivo-info`;
-                infoPadrao.className = 'padrao-efetivo-info';
-                destino.appendChild(infoPadrao);
-            }
         });
     });
 
@@ -529,6 +607,7 @@ export function copiarParametrosComparacao(origem, destino, vigencia, onChange) 
         }
     });
 
+    titulacaoComparacao[destino] = { ...titulacaoComparacao[origem] };
     renderizarListaFilhosCrecheComparacao(destino, obterFilhosCrecheComparacao(origem), onChange);
     atualizarEstadoCamposComparacao(vigencia);
     onChange();
@@ -554,6 +633,10 @@ export function trocarParametrosComparacao(vigencia, onChange) {
         }
     });
 
+    const tempTit = titulacaoComparacao.a;
+    titulacaoComparacao.a = titulacaoComparacao.b;
+    titulacaoComparacao.b = tempTit;
+
     renderizarListaFilhosCrecheComparacao('a', filhosB, onChange);
     renderizarListaFilhosCrecheComparacao('b', filhosA, onChange);
     atualizarEstadoCamposComparacao(vigencia);
@@ -567,11 +650,19 @@ export function coletarParametrosComparacao(codigo, vigencia) {
     return {
         padraoAtual: limitarNumero(input('padraoAtual')?.value, c.PADRAO_MINIMO_CARREIRA, c.PADRAO_MAXIMO, c.PADRAO_MINIMO_CARREIRA),
         pontosADE: limitarNumero(input('pontosADE')?.value, 0, 100, 0),
-        avancoTitulacao: parseInt(input('avancoTitulacao')?.value, 10) || 0,
+        avancoTitulacao: calcularAvancoTitulacaoFlags(
+            titulacaoComparacao[codigo].mestrado,
+            titulacaoComparacao[codigo].doutorado
+        ),
         funcaoGratificada: input('funcaoGratificada')?.value || 'Nenhuma',
         correcaoInflacao: Math.max(0, Number(input('correcaoInflacao')?.value) || 0),
         regimePrevidencia: input('regimePrevidencia')?.value || 'NOVO_PREVCOM',
-        aliquotaPrevcom: Math.max(0, Number(input('aliquotaPrevcom')?.value) || 0),
+        aliquotaPrevcom: limitarNumero(
+            input('aliquotaPrevcom')?.value,
+            c.ALIQUOTA_MIN_PREVCOM,
+            c.ALIQUOTA_MAX_PREVCOM,
+            c.ALIQUOTA_MIN_PREVCOM
+        ),
         qtdDependentesIRPF: Math.max(0, parseInt(input('qtdDependentesIRPF')?.value, 10) || 0),
         decimoTerceiroSalario: input('decimoTerceiroSalario')?.value || 'NAO',
         outrasVerbasIndenizatorias: Math.max(0, Number(input('outrasVerbasIndenizatorias')?.value) || 0),

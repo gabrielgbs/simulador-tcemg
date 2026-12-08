@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-palette="onix">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,7 +11,7 @@
 <body>
     <header class="content-container header-top">
         <div>
-            <h1>Simulador de Carreira - Auditor de Controle Externo (TCE-MG)</h1>
+            <h1>Simulador de Carreira · Auditor de Controle Externo (TCE-MG)</h1>
             <div class="subtitle">
                 <span id="subtitulo-vigencia">Base de Cálculo: Lei Estadual nº 25.808/2026 · </span>
                 <a id="link-tabela-oficial"
@@ -22,11 +22,102 @@
                 </a>
             </div>
         </div>
+
         <div class="header-actions">
             <div class="mode-toggle" role="group" aria-label="Modo do simulador">
                 <button type="button" class="mode-btn active" data-modo="carreira" aria-pressed="true">Carreira</button>
                 <button type="button" class="mode-btn" data-modo="comparacao" aria-pressed="false">Comparação</button>
             </div>
+
+            <button id="btnRestaurarPadrao" class="header-pill-btn" type="button" title="Restaurar parâmetros padrão">
+                Restaurar
+            </button>
+
+            <!-- Seletor de Paleta [Tema: bolinha] -->
+            <div class="palette-menu-wrap">
+                <button id="btnPaletaMenu" class="header-pill-btn palette-trigger-btn" type="button" aria-haspopup="menu" aria-expanded="false" title="Escolher tema de cores">
+                    <span>Tema:</span>
+                    <span class="palette-dot-current" aria-hidden="true"></span>
+                    <span class="palette-caret" aria-hidden="true">▾</span>
+                </button>
+
+                <div id="paletaPopover" class="palette-popover" role="menu" aria-label="Temas de cores" hidden>
+                    <div class="palette-popover-header">
+                        <strong>Tema de Cores</strong>
+                        <span>Salvo no navegador</span>
+                    </div>
+
+                    <button type="button" role="menuitemradio" aria-checked="true" data-paleta="onix" class="palette-option is-selected">
+                        <span class="palette-option-info">
+                            <span class="palette-option-name">Ônix &amp; Ouro Fosco <span class="palette-default-tag">Padrão</span></span>
+                            <span class="palette-option-desc">Monocromático executivo</span>
+                        </span>
+                        <span class="palette-swatches">
+                            <span class="swatch-dot" style="background:#18181b;"></span>
+                            <span class="swatch-dot" style="background:#b45309;"></span>
+                            <span class="palette-check" aria-hidden="true">✓</span>
+                        </span>
+                    </button>
+
+                    <button type="button" role="menuitemradio" aria-checked="false" data-paleta="esmeralda" class="palette-option">
+                        <span class="palette-option-info">
+                            <span class="palette-option-name">Esmeralda &amp; Ardósia</span>
+                            <span class="palette-option-desc">Fintech patrimonial</span>
+                        </span>
+                        <span class="palette-swatches">
+                            <span class="swatch-dot" style="background:#0f766e;"></span>
+                            <span class="swatch-dot" style="background:#2dd4bf;"></span>
+                            <span class="palette-check" aria-hidden="true">✓</span>
+                        </span>
+                    </button>
+
+                    <button type="button" role="menuitemradio" aria-checked="false" data-paleta="terracota" class="palette-option">
+                        <span class="palette-option-info">
+                            <span class="palette-option-name">Minas Terracota &amp; Grafite</span>
+                            <span class="palette-option-desc">Editorial mineiro sóbrio</span>
+                        </span>
+                        <span class="palette-swatches">
+                            <span class="swatch-dot" style="background:#9b2226;"></span>
+                            <span class="swatch-dot" style="background:#e0635a;"></span>
+                            <span class="palette-check" aria-hidden="true">✓</span>
+                        </span>
+                    </button>
+
+                    <button type="button" role="menuitemradio" aria-checked="false" data-paleta="indigo" class="palette-option">
+                        <span class="palette-option-info">
+                            <span class="palette-option-name">Índigo SaaS</span>
+                            <span class="palette-option-desc">Contemporâneo de alta nitidez</span>
+                        </span>
+                        <span class="palette-swatches">
+                            <span class="swatch-dot" style="background:#4f46e5;"></span>
+                            <span class="swatch-dot" style="background:#818cf8;"></span>
+                            <span class="palette-check" aria-hidden="true">✓</span>
+                        </span>
+                    </button>
+
+                    <button type="button" role="menuitemradio" aria-checked="false" data-paleta="classico" class="palette-option">
+                        <span class="palette-option-info">
+                            <span class="palette-option-name">Clássico</span>
+                            <span class="palette-option-desc">Tons azuis originais do simulador</span>
+                        </span>
+                        <span class="palette-swatches">
+                            <span class="swatch-dot" style="background:#2f5496;"></span>
+                            <span class="swatch-dot" style="background:#5c8ae6;"></span>
+                            <span class="palette-check" aria-hidden="true">✓</span>
+                        </span>
+                    </button>
+
+                    <div class="palette-popover-footer">
+                        <span>Aparência:</span>
+                        <div class="segmented-mini" role="group" aria-label="Modo claro ou escuro">
+                            <button type="button" data-aparencia="sistema" class="seg-mini-btn is-active" aria-pressed="true">Auto</button>
+                            <button type="button" data-aparencia="light" class="seg-mini-btn" aria-pressed="false">Claro</button>
+                            <button type="button" data-aparencia="dark" class="seg-mini-btn" aria-pressed="false">Escuro</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <button id="themeToggleBtn" class="theme-toggle-btn" type="button" title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro">
                 <svg id="iconSun" class="theme-svg-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="5"></circle>
@@ -48,144 +139,215 @@
 
     <main>
         <!-- Painel de Parâmetros em Abas (Modo Carreira) -->
-        <section id="panel-carreira" class="content-container card" aria-label="Parâmetros do Modo Carreira">
-            <div class="tabs-header" role="tablist" aria-label="Categorias de parâmetros">
-                <button type="button" id="tab-btn-carreira" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-carreira" data-tab="tab-carreira">Carreira</button>
-                <button type="button" id="tab-btn-previdencia" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-previdencia" data-tab="tab-previdencia" tabindex="-1">Previdência</button>
-                <button type="button" id="tab-btn-adicionais" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-adicionais" data-tab="tab-adicionais" tabindex="-1">Adicionais</button>
-                <button type="button" id="tab-btn-descontos" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-descontos" data-tab="tab-descontos" tabindex="-1">Descontos</button>
+        <section id="panel-carreira" class="content-container card panel-modern" aria-label="Parâmetros do Modo Carreira">
+            <div class="tabs-bar">
+                <div class="tabs-header" role="tablist" aria-label="Categorias de parâmetros">
+                    <button type="button" id="tab-btn-carreira" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-carreira" data-tab="tab-carreira">Carreira</button>
+                    <button type="button" id="tab-btn-previdencia" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-previdencia" data-tab="tab-previdencia" tabindex="-1">Previdência</button>
+                    <button type="button" id="tab-btn-adicionais" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-adicionais" data-tab="tab-adicionais" tabindex="-1">Adicionais</button>
+                    <button type="button" id="tab-btn-descontos" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-descontos" data-tab="tab-descontos" tabindex="-1">Descontos</button>
+                </div>
+                <span class="tabs-live-hint">Cálculo em tempo real</span>
             </div>
 
-            <!-- Aba 1: Carreira -->
-            <div id="tab-carreira" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-carreira">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="anoInicial">Ano Atual na Carreira:</label>
-                        <select id="anoInicial"></select>
-                    </div>
-                    <div class="form-group">
-                        <label for="pontosADE">Pontos de ADE (0 a 100):</label>
-                        <input type="number" id="pontosADE" value="100" min="0" max="100">
-                    </div>
-                    <div class="form-group">
-                        <label for="avancoTitulacao">Avanço por Titulação:</label>
-                        <select id="avancoTitulacao">
-                            <option value="0">Nenhuma (0 padrões)</option>
-                            <option value="1">Mestrado (+1 padrão)</option>
-                            <option value="2">Doutorado (+2 padrões)</option>
-                            <option value="3">Mestrado + Doutorado (+3 padrões)</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="funcaoGratificada">Função / Cargo Comissionado:</label>
-                        <select id="funcaoGratificada"></select>
-                    </div>
-                    <div class="form-group form-group-destaque">
-                        <label for="correcaoInflacao">Projeção Reajuste (%):</label>
-                        <input type="number" id="correcaoInflacao" value="0.0" step="0.5" min="0">
-                    </div>
-                    <div class="form-group">
-                        <label for="modoReajuste">Aplicação do reajuste:</label>
-                        <select id="modoReajuste">
-                            <option value="UNICO">Reajuste único</option>
-                            <option value="COMPOSTO">Reajuste anual acumulado</option>
-                        </select>
-                    </div>
-                </div>
-                <div id="alertaReajusteComposto" class="alerta-projecao" role="note">
-                    <strong>💡 Atenção: </strong>
-                    Na modalidade de reajuste anual acumulado, os valores futuros podem crescer rapidamente devido aos juros compostos. Lembre-se de que esse crescimento serve apenas para simular a correção monetária ao longo do tempo. Um salário alto daqui a 10 anos provavelmente não terá o mesmo poder de compra que teria hoje.
-                </div>
-            </div>
-
-            <!-- Aba 2: Previdência -->
-            <div id="tab-previdencia" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-previdencia" hidden>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="regimePrevidencia">Regime de Previdência:</label>
-                        <select id="regimePrevidencia">
-                            <option value="NOVO_PREVCOM">Novo com Prevcom-MG</option>
-                            <option value="NOVO_SEM_PREVCOM">Novo sem Prevcom-MG</option>
-                            <option value="ANTIGO_RPPS">Antigo RPPS (Integral 16%)</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="aliquotaPrevcom">Alíquota Prevcom (%):</label>
-                        <input type="number" id="aliquotaPrevcom" value="7.5" step="0.5" min="0" max="15">
-                    </div>
-                    <div class="form-group form-group-checkbox">
-                        <label for="incideAdePrev">ADE incide sobre a previdência?</label>
-                        <input type="checkbox" id="incideAdePrev" checked>
-                    </div>
-                    <div class="form-group form-group-checkbox">
-                        <label for="incideFuncaoPrev">Função incide sobre a previdência?</label>
-                        <input type="checkbox" id="incideFuncaoPrev" checked>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Aba 3: Adicionais -->
-            <div id="tab-adicionais" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-adicionais" hidden>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="qtdDependentesIRPF">Dependentes para IRPF:</label>
-                        <input type="number" id="qtdDependentesIRPF" value="0" min="0">
-                    </div>
-                    <div class="form-group">
-                        <label for="decimoTerceiroSalario">13º Salário:</label>
-                        <select id="decimoTerceiroSalario">
-                            <option value="NAO">Não</option>
-                            <option value="PRIMEIRA">1ª Parcela</option>
-                            <option value="SEGUNDA">2ª Parcela</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="outrasVerbasIndenizatorias">Outras verbas indenizatórias (R$):</label>
-                        <input type="number" id="outrasVerbasIndenizatorias" value="0.00" step="10" min="0">
-                    </div>
-                    <div class="form-group">
-                        <label for="feriasDias">Férias:</label>
-                        <select id="feriasDias">
-                            <option value="0">Não</option>
-                            <option value="5">5 dias</option>
-                            <option value="10">10 dias</option>
-                            <option value="11">11 dias</option>
-                            <option value="12">12 dias</option>
-                            <option value="13">13 dias</option>
-                            <option value="14">14 dias</option>
-                            <option value="15">15 dias</option>
-                            <option value="25">25 dias</option>
-                        </select>
-                    </div>
-                    <div id="listaFilhosCreche" class="form-grid form-full-span"></div>
-                    <div class="form-group form-full-span form-actions-end">
-                        <button id="btnAdicionarCrecheCarreira" type="button" class="btn-adicionar-creche">Adicionar Auxílio-Creche</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Aba 4: Descontos -->
-            <div id="tab-descontos" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-descontos" hidden>
-                <div class="form-grid">
-                    <div class="form-group form-group-checkbox">
-                        <label for="associadoAsscontas">É associado(a) da ASSCONTAS?</label>
-                        <input type="checkbox" id="associadoAsscontas">
-                    </div>
-                    <div class="form-group-com-dica">
-                        <div class="form-group">
-                            <label for="valorAsscontas">Valor ASSCONTAS (R$):</label>
-                            <input type="number" id="valorAsscontas" value="32.46" step="0.01" min="32.46">
+            <div class="panel-body">
+                <!-- Aba 1: Carreira -->
+                <div id="tab-carreira" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-carreira">
+                    <div class="fields-grid fields-grid-3">
+                        <div class="field-block">
+                            <label for="anoInicial">Ano Atual na Carreira</label>
+                            <select id="anoInicial"></select>
                         </div>
-                        <small id="dicaValorAsscontas" class="campo-dica">Valor mínimo: R$ 32,46 (varia conforme convênios/serviços utilizados).</small>
+
+                        <div class="field-block">
+                            <div class="field-label-row">
+                                <label for="pontosADE">Pontos de ADE (0 a 100)</label>
+                                <span id="notaAdePrimeiroAno" class="field-subtle-note"></span>
+                            </div>
+                            <div class="slider-input-row">
+                                <input type="range" id="pontosADERange" min="0" max="100" value="100" aria-label="Slider Pontos de ADE">
+                                <input type="number" id="pontosADE" value="100" min="0" max="100" class="input-compact tabular">
+                            </div>
+                        </div>
+
+                        <div class="field-block">
+                            <div class="field-label-row">
+                                <span class="field-label-text">Avanço por Titulação</span>
+                                <span id="titulacaoResumo" class="field-inline-badge">Nenhum (0 padrões)</span>
+                            </div>
+                            <div class="titulacao-toggle-grid" role="group" aria-label="Avanço por Titulação">
+                                <button type="button" id="titulacaoMestrado" class="toggle-chip" aria-pressed="false">
+                                    <span class="toggle-chip-check" aria-hidden="true">✓</span>
+                                    <span>Mestrado <span class="toggle-chip-pts">(+1)</span></span>
+                                </button>
+                                <button type="button" id="titulacaoDoutorado" class="toggle-chip" aria-pressed="false">
+                                    <span class="toggle-chip-check" aria-hidden="true">✓</span>
+                                    <span>Doutorado <span class="toggle-chip-pts">(+2)</span></span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="field-block">
+                            <label for="funcaoGratificada">Função / Cargo Comissionado</label>
+                            <select id="funcaoGratificada"></select>
+                        </div>
+
+                        <div class="field-block field-block-destaque">
+                            <label for="correcaoInflacao">Projeção Reajuste (%)</label>
+                            <div class="slider-input-row">
+                                <input type="range" id="correcaoInflacaoRange" min="0" max="15" step="0.5" value="0" aria-label="Slider Projeção Reajuste">
+                                <input type="number" id="correcaoInflacao" value="0.0" step="0.5" min="0" class="input-compact tabular">
+                            </div>
+                        </div>
+
+                        <div class="field-block">
+                            <span class="field-label-text">Aplicação do Reajuste</span>
+                            <div id="modoReajustePills" class="segmented-control segmented-2" role="group" aria-label="Aplicação do reajuste">
+                                <button type="button" data-val="UNICO" class="seg-btn is-active" aria-pressed="true">Único</button>
+                                <button type="button" data-val="COMPOSTO" class="seg-btn" aria-pressed="false">Anual acumulado</button>
+                            </div>
+                        </div>
                     </div>
-                    <div class="form-group form-group-checkbox">
-                        <label for="associadoAudtce">É associado(a) da AudTCE-MG?</label>
-                        <input type="checkbox" id="associadoAudtce">
+
+                    <div id="alertaReajusteComposto" class="alerta-projecao" role="note">
+                        <strong>💡 Atenção: </strong>
+                        Na modalidade de reajuste anual acumulado, os valores futuros podem crescer rapidamente devido aos juros compostos. Lembre-se de que esse crescimento serve apenas para simular a correção monetária ao longo do tempo. Um salário alto daqui a 10 anos provavelmente não terá o mesmo poder de compra que teria hoje.
                     </div>
-                    <div class="form-group">
-                        <label for="outrosDescontos">Outros descontos em folha (R$):</label>
-                        <input type="number" id="outrosDescontos" value="0.00" step="10" min="0">
+                </div>
+
+                <!-- Aba 2: Previdência -->
+                <div id="tab-previdencia" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-previdencia" hidden>
+                    <div class="fields-grid fields-grid-2">
+                        <div class="field-block">
+                            <label for="regimePrevidencia">Regime de Previdência</label>
+                            <select id="regimePrevidencia">
+                                <option value="NOVO_PREVCOM">Novo com Prevcom-MG</option>
+                                <option value="NOVO_SEM_PREVCOM">Novo sem Prevcom-MG</option>
+                                <option value="ANTIGO_RPPS">Antigo RPPS (Integral 16%)</option>
+                            </select>
+                        </div>
+
+                        <div class="field-block">
+                            <label for="aliquotaPrevcom">Alíquota Prevcom (%)</label>
+                            <div class="slider-input-row">
+                                <input type="range" id="aliquotaPrevcomRange" min="3.5" max="15" step="0.5" value="7.5" aria-label="Slider Alíquota Prevcom">
+                                <input type="number" id="aliquotaPrevcom" value="7.5" step="0.5" min="3.5" max="15" class="input-compact tabular">
+                            </div>
+                        </div>
+
+                        <label class="switch-card" for="incideAdePrev">
+                            <span class="switch-card-text">
+                                <span class="switch-card-title">ADE incide sobre a previdência?</span>
+                                <span class="switch-card-sub">Inclui o valor do ADE na base de cálculo previdenciária</span>
+                            </span>
+                            <span class="switch-control">
+                                <input type="checkbox" id="incideAdePrev" checked>
+                                <span class="switch-track"></span>
+                            </span>
+                        </label>
+
+                        <label class="switch-card" for="incideFuncaoPrev">
+                            <span class="switch-card-text">
+                                <span class="switch-card-title">Função incide sobre a previdência?</span>
+                                <span class="switch-card-sub">Inclui FG / Cargo Comissionado na base previdenciária</span>
+                            </span>
+                            <span class="switch-control">
+                                <input type="checkbox" id="incideFuncaoPrev" checked>
+                                <span class="switch-track"></span>
+                            </span>
+                        </label>
                     </div>
+                </div>
+
+                <!-- Aba 3: Adicionais -->
+                <div id="tab-adicionais" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-adicionais" hidden>
+                    <div class="fields-grid fields-grid-4">
+                        <div class="field-block">
+                            <label for="qtdDependentesIRPF">Dependentes para IRPF</label>
+                            <input type="number" id="qtdDependentesIRPF" value="0" min="0" class="tabular">
+                        </div>
+
+                        <div class="field-block">
+                            <span class="field-label-text">13º Salário</span>
+                            <div id="decimoTerceiroPills" class="segmented-control segmented-3" role="group" aria-label="13º Salário">
+                                <button type="button" data-val="NAO" class="seg-btn is-active" aria-pressed="true">Não</button>
+                                <button type="button" data-val="PRIMEIRA" class="seg-btn" aria-pressed="false">1ª Parc.</button>
+                                <button type="button" data-val="SEGUNDA" class="seg-btn" aria-pressed="false">2ª Parc.</button>
+                            </div>
+                        </div>
+
+                        <div class="field-block">
+                            <label for="outrasVerbasIndenizatorias">Outras verbas indeniz. (R$)</label>
+                            <input type="number" id="outrasVerbasIndenizatorias" value="0.00" step="10" min="0" class="tabular">
+                        </div>
+
+                        <div class="field-block">
+                            <label for="feriasDias">Férias</label>
+                            <select id="feriasDias">
+                                <option value="0">Não</option>
+                                <option value="5">5 dias</option>
+                                <option value="10">10 dias</option>
+                                <option value="11">11 dias</option>
+                                <option value="12">12 dias</option>
+                                <option value="13">13 dias</option>
+                                <option value="14">14 dias</option>
+                                <option value="15">15 dias</option>
+                                <option value="25">25 dias</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="creche-section">
+                        <div class="creche-section-header">
+                            <span class="field-label-text">Auxílio-Creche</span>
+                            <button id="btnAdicionarCrecheCarreira" type="button" class="btn-adicionar-creche">Adicionar Auxílio-Creche</button>
+                        </div>
+                        <div id="listaFilhosCreche" class="creche-list"></div>
+                    </div>
+                </div>
+
+                <!-- Aba 4: Descontos -->
+                <div id="tab-descontos" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-descontos" hidden>
+                    <div class="fields-grid fields-grid-2">
+                        <label class="switch-card" for="associadoAsscontas">
+                            <span class="switch-card-text">
+                                <span class="switch-card-title">É associado(a) da ASSCONTAS?</span>
+                                <span class="switch-card-sub">Mensalidade mínima editável ao lado conforme convênios</span>
+                            </span>
+                            <span class="switch-control">
+                                <input type="checkbox" id="associadoAsscontas">
+                                <span class="switch-track"></span>
+                            </span>
+                        </label>
+
+                        <div class="field-block">
+                            <label for="valorAsscontas">Valor ASSCONTAS (R$)</label>
+                            <input type="number" id="valorAsscontas" value="32.46" step="0.01" min="32.46" class="tabular">
+                            <small id="dicaValorAsscontas" class="campo-dica">Valor mínimo: R$ 32,46 (varia conforme convênios/serviços utilizados).</small>
+                        </div>
+
+                        <label class="switch-card" for="associadoAudtce">
+                            <span class="switch-card-text">
+                                <span class="switch-card-title">É associado(a) da AudTCE-MG?</span>
+                                <span class="switch-card-sub">Desconto mensal da associação dos Auditores</span>
+                            </span>
+                            <span class="switch-control">
+                                <input type="checkbox" id="associadoAudtce">
+                                <span class="switch-track"></span>
+                            </span>
+                        </label>
+
+                        <div class="field-block">
+                            <label for="outrosDescontos">Outros descontos em folha (R$)</label>
+                            <input type="number" id="outrosDescontos" value="0.00" step="10" min="0" class="tabular">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chips de Resumo Ativo -->
+                <div class="active-chips-bar">
+                    <span class="active-chips-label">Ativo:</span>
+                    <div id="carreira-chips-ativos" class="active-chips-list"></div>
                 </div>
             </div>
         </section>
@@ -194,59 +356,84 @@
         <section id="carreira-kpis" class="content-container kpi-grid" aria-label="Resumo rápido da carreira">
             <div class="kpi-card kpi-destaque">
                 <span class="kpi-label">Líquido Atual</span>
-                <strong id="kpi-liquido-atual" class="kpi-value">R$ 0,00</strong>
+                <strong id="kpi-liquido-atual" class="kpi-value tabular">R$ 0,00</strong>
                 <small id="kpi-liquido-atual-sub" class="kpi-sub">1º Ano · TC-59</small>
             </div>
             <div class="kpi-card kpi-topo">
                 <span class="kpi-label">Líquido no Topo</span>
-                <strong id="kpi-liquido-topo" class="kpi-value">R$ 0,00</strong>
+                <strong id="kpi-liquido-topo" class="kpi-value tabular">R$ 0,00</strong>
                 <small id="kpi-liquido-topo-sub" class="kpi-sub">17º Ano · TC-94</small>
             </div>
-            <div class="kpi-card">
+            <div class="kpi-card kpi-evolucao">
                 <span class="kpi-label">Evolução na Carreira</span>
-                <strong id="kpi-evolucao" class="kpi-value">+R$ 0,00</strong>
+                <strong id="kpi-evolucao" class="kpi-value tabular">+R$ 0,00</strong>
                 <small id="kpi-evolucao-sub" class="kpi-sub">+0,0% até o topo</small>
             </div>
             <div class="kpi-card kpi-desconto">
                 <span class="kpi-label">Carga Efetiva de Descontos</span>
-                <strong id="kpi-carga-descontos" class="kpi-value">0,0%</strong>
+                <strong id="kpi-carga-descontos" class="kpi-value tabular">0,0%</strong>
                 <small id="kpi-carga-descontos-sub" class="kpi-sub">R$ 0,00 sobre a bruta</small>
             </div>
         </section>
 
-        <!-- Tabela Principal de Simulação (pode expandir em telas largas) -->
-        <section id="carreira-table-container" class="table-shell table-container" aria-label="Tabela de evolução na carreira">
-            <table class="carreira-table">
-                <thead>
-                    <tr>
-                        <th>Ano</th>
-                        <th>Padrão Efetivo</th>
-                        <th>Vencimento Base</th>
-                        <th>ADE</th>
-                        <th>Função Grat.</th>
-                        <th>Férias</th>
-                        <th>Aux. Creche</th>
-                        <th>Aux. Alimentação</th>
-                        <th>Aux. Saúde</th>
-                        <th>Outras verbas indenizatórias</th>
-                        <th>Remuneração Bruta</th>
-                        <th>Abate-Teto</th>
-                        <th>Desc. Previdência</th>
-                        <th>Desc. Prevcom</th>
-                        <th>Desc. IRPF</th>
-                        <th>IRPF Férias</th>
-                        <th>ASSCONTAS</th>
-                        <th>AudTCE-MG</th>
-                        <th>Outros Descontos</th>
-                        <th>Total Descontos</th>
-                        <th id="header-remuneracao-liquida">Remuneração Líquida</th>
-                        <th>13º Salário (Líq.)</th>
-                        <th id="header-soma-rem-liq">Remuneração Líq. + 13º</th>
-                    </tr>
-                </thead>
-                <tbody id="tabelaCorpo"></tbody>
-            </table>
+        <!-- Tabela Principal de Simulação (expande até 1680px em telas largas) -->
+        <section id="carreira-table-container" class="table-shell table-card" aria-label="Tabela de evolução na carreira">
+            <div class="table-toolbar">
+                <div class="table-toolbar-left">
+                    <span class="table-toolbar-title">Evolução na Carreira</span>
+                    <span class="table-click-hint">Clique em uma linha para ver o contracheque</span>
+                </div>
+                <div class="table-toolbar-right">
+                    <label class="contracheque-mode-label" for="selModoContracheque">
+                        <span>Contracheque:</span>
+                        <select id="selModoContracheque" class="select-inline">
+                            <option value="drawer" selected>Painel lateral</option>
+                            <option value="inline">Abaixo da tabela</option>
+                        </select>
+                    </label>
+                    <div class="segmented-control segmented-auto" role="group" aria-label="Densidade de colunas da tabela">
+                        <button type="button" id="btnTabelaCompacta" class="seg-btn is-active" aria-pressed="true">Visão Compacta</button>
+                        <button type="button" id="btnTabelaCompleta" class="seg-btn" aria-pressed="false">Todas as Colunas</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-scroll-wrap">
+                <table class="carreira-table tabular">
+                    <thead>
+                        <tr>
+                            <th data-essencial="true">Ano</th>
+                            <th data-essencial="true">Padrão Efetivo</th>
+                            <th data-essencial="true">Vencimento Base</th>
+                            <th>ADE</th>
+                            <th>Função Grat.</th>
+                            <th>Férias</th>
+                            <th>Aux. Creche</th>
+                            <th>Aux. Alimentação</th>
+                            <th>Aux. Saúde</th>
+                            <th>Outras verbas indenizatórias</th>
+                            <th data-essencial="true">Remuneração Bruta</th>
+                            <th>Abate-Teto</th>
+                            <th>Desc. Previdência</th>
+                            <th>Desc. Prevcom</th>
+                            <th>Desc. IRPF</th>
+                            <th>IRPF Férias</th>
+                            <th>ASSCONTAS</th>
+                            <th>AudTCE-MG</th>
+                            <th>Outros Descontos</th>
+                            <th data-essencial="true">Total Descontos</th>
+                            <th id="header-remuneracao-liquida" data-essencial="true">Remuneração Líquida</th>
+                            <th data-essencial="true">13º Salário (Líq.)</th>
+                            <th id="header-soma-rem-liq" data-essencial="true">Remuneração Líq. + 13º</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaCorpo"></tbody>
+                </table>
+            </div>
         </section>
+
+        <!-- Card de Contracheque Abaixo da Tabela (quando o usuário escolher "Abaixo da tabela") -->
+        <section id="carreira-detalhe-inline" class="content-container card contracheque-inline-card" aria-label="Demonstrativo do contracheque" hidden></section>
 
         <!-- Painel do Modo Comparação -->
         <section id="panel-comparacao" class="content-container card comparison-panel" aria-label="Parâmetros do Modo Comparação">
@@ -278,19 +465,19 @@
             <div class="comparison-summary">
                 <div class="comparison-result-box">
                     <span class="label">Salário líquido - Cenário A</span>
-                    <span id="comparacao-liquido-a" class="value">R$ 0,00</span>
+                    <span id="comparacao-liquido-a" class="value tabular">R$ 0,00</span>
                 </div>
                 <div class="comparison-result-box destaque-diferenca">
                     <span class="label">Diferença líquida</span>
-                    <span id="comparacao-diferenca-liquida" class="value">R$ 0,00</span>
+                    <span id="comparacao-diferenca-liquida" class="value tabular">R$ 0,00</span>
                 </div>
                 <div class="comparison-result-box">
                     <span class="label">Salário líquido - Cenário B</span>
-                    <span id="comparacao-liquido-b" class="value">R$ 0,00</span>
+                    <span id="comparacao-liquido-b" class="value tabular">R$ 0,00</span>
                 </div>
             </div>
             <div class="comparison-table-wrap">
-                <table class="comparison-table">
+                <table class="comparison-table tabular">
                     <thead>
                         <tr>
                             <th>Verba</th>
@@ -307,7 +494,7 @@
         <!-- Constantes Legais no Rodapé -->
         <section class="content-container card" aria-label="Constantes legais utilizadas">
             <h3 id="titulo-constantes">Constantes Utilizadas (Lei 25.808/2026)</h3>
-            <div class="constantes-grid">
+            <div class="constantes-grid tabular">
                 <div class="constante-item"><span>Teto Constitucional:</span><strong id="c_tetoConstitucional"></strong></div>
                 <div class="constante-item"><span>Valor do Ponto de ADE (NS):</span><strong id="c_pontoADE"></strong></div>
                 <div class="constante-item"><span>Auxílio-Alimentação:</span><strong id="c_auxAlimentacao"></strong></div>
@@ -336,6 +523,13 @@
             </a>
         </p>
     </footer>
+
+    <!-- Drawer Lateral do Contracheque (padrão) -->
+    <div id="drawerOverlay" class="drawer-overlay" role="dialog" aria-modal="true" aria-label="Demonstrativo do contracheque" hidden>
+        <div class="drawer-panel">
+            <div id="drawerContent" class="drawer-content"></div>
+        </div>
+    </div>
 
     <script>
 /*__INLINE_JS__*/

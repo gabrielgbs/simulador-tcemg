@@ -1,8 +1,12 @@
 export const CHAVE_STORAGE = 'simulador_tcemg_estado_v6';
 export const CHAVE_STORAGE_TEMA = 'simulador_tcemg_tema';
+export const CHAVE_STORAGE_PALETA = 'simulador_tcemg_paleta';
 export const CHAVE_STORAGE_MODO_LEGADA = 'simulador_tcemg_modo';
 export const CHAVE_STORAGE_COMPARACAO_LEGADA = 'simulador_tcemg_comparacao';
 export const VERSAO_SCHEMA = 2;
+
+export const PALETAS_VALIDAS = ['onix', 'esmeralda', 'terracota', 'indigo', 'classico'];
+export const PALETA_PADRAO = 'onix';
 
 export const ESTADO_PADRAO_CARREIRA = {
     anoInicial: '1',
@@ -23,7 +27,9 @@ export const ESTADO_PADRAO_CARREIRA = {
     associadoAsscontas: false,
     valorAsscontas: '32.46',
     associadoAudtce: false,
-    outrosDescontos: '0.00'
+    outrosDescontos: '0.00',
+    tabelaCompacta: true,
+    modoContracheque: 'drawer'
 };
 
 export const ESTADO_PADRAO_COMPARACAO = {
@@ -69,6 +75,51 @@ export const ESTADO_PADRAO_COMPARACAO = {
     }
 };
 
+export function lerPaletaSalva(storage = window.localStorage) {
+    try {
+        const salva = storage.getItem(CHAVE_STORAGE_PALETA);
+        if (salva && PALETAS_VALIDAS.includes(salva)) {
+            return salva;
+        }
+    } catch (e) {
+        console.warn('localStorage inacessível ao ler paleta:', e);
+    }
+    return PALETA_PADRAO;
+}
+
+export function salvarPaleta(paleta, storage = window.localStorage) {
+    if (!PALETAS_VALIDAS.includes(paleta)) return;
+    try {
+        storage.setItem(CHAVE_STORAGE_PALETA, paleta);
+    } catch (e) {
+        console.warn('localStorage inacessível ao salvar paleta:', e);
+    }
+}
+
+export function lerAparenciaSalva(storage = window.localStorage) {
+    try {
+        const salvo = storage.getItem(CHAVE_STORAGE_TEMA);
+        if (salvo === 'light' || salvo === 'dark' || salvo === 'sistema') {
+            return salvo;
+        }
+    } catch (e) {
+        console.warn('localStorage inacessível ao ler aparência:', e);
+    }
+    return 'sistema';
+}
+
+export function salvarAparencia(aparencia, storage = window.localStorage) {
+    try {
+        if (aparencia === 'sistema') {
+            storage.removeItem?.(CHAVE_STORAGE_TEMA);
+        } else if (aparencia === 'light' || aparencia === 'dark') {
+            storage.setItem(CHAVE_STORAGE_TEMA, aparencia);
+        }
+    } catch (e) {
+        console.warn('localStorage inacessível ao salvar aparência:', e);
+    }
+}
+
 export function normalizarCenarioComparacaoSalvo(cenario, schemaLegado = false) {
     if (!cenario || typeof cenario !== 'object') {
         return null;
@@ -88,7 +139,6 @@ export function normalizarCenarioComparacaoSalvo(cenario, schemaLegado = false) 
         }
     }
 
-    // Somente converte formato decimal antigo (ex: 0.075 -> 7.5) em estados legados sem schemaVersion
     if (schemaLegado && normalizado.aliquotaPrevcom !== undefined) {
         const valor = Number(normalizado.aliquotaPrevcom);
         if (Number.isFinite(valor) && valor > 0 && valor < 0.2) {
@@ -191,8 +241,6 @@ export function salvarEstadoPersistido(payload, storage = window.localStorage) {
         };
 
         storage.setItem(CHAVE_STORAGE, JSON.stringify(combinado));
-
-        // Remove chaves legadas redundantes após unificação na chave única versionada
         storage.removeItem?.(CHAVE_STORAGE_MODO_LEGADA);
         storage.removeItem?.(CHAVE_STORAGE_COMPARACAO_LEGADA);
     } catch (e) {

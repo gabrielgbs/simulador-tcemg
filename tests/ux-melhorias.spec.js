@@ -19,11 +19,16 @@ test('UX: ASSCONTAS editável com valor mínimo e atualização em tempo real se
   // Configura perfil do contracheque 2026/07 usando valorAsscontas = 124.46 (sem precisar de Outros Descontos)
   await page.locator('#anoInicial').selectOption('7');
   await page.locator('#pontosADE').fill('100');
-  await page.locator('#avancoTitulacao').selectOption('1');
+  await page.locator('#titulacaoMestrado').click();
   await page.locator('#funcaoGratificada').selectOption('FG-3');
 
   await page.getByRole('tab', { name: 'Previdência' }).click();
   await page.locator('#regimePrevidencia').selectOption('NOVO_PREVCOM');
+  await expect(page.locator('#aliquotaPrevcom')).toHaveAttribute('min', '3.5');
+  await expect(page.locator('#aliquotaPrevcomRange')).toHaveAttribute('min', '3.5');
+  await page.locator('#aliquotaPrevcom').fill('1');
+  await page.locator('#aliquotaPrevcom').press('Tab');
+  await expect(page.locator('#aliquotaPrevcom')).toHaveValue('3.5');
   await page.locator('#aliquotaPrevcom').fill('7.5');
   await page.locator('#incideFuncaoPrev').uncheck();
 
@@ -58,11 +63,16 @@ test('UX: Padrão efetivo resultante e botão Trazer da Carreira nos cenários A
   // Configura Modo Carreira (7º ano + Mestrado = TC-73, FG-3, NOVO_PREVCOM, 1 dep, 1 creche, ASSCONTAS 124.46)
   await page.locator('#anoInicial').selectOption('7');
   await page.locator('#pontosADE').fill('100');
-  await page.locator('#avancoTitulacao').selectOption('1');
+  await page.locator('#titulacaoMestrado').click();
   await page.locator('#funcaoGratificada').selectOption('FG-3');
 
   await page.getByRole('tab', { name: 'Previdência' }).click();
   await page.locator('#regimePrevidencia').selectOption('NOVO_PREVCOM');
+  await expect(page.locator('#aliquotaPrevcom')).toHaveAttribute('min', '3.5');
+  await expect(page.locator('#aliquotaPrevcomRange')).toHaveAttribute('min', '3.5');
+  await page.locator('#aliquotaPrevcom').fill('1');
+  await page.locator('#aliquotaPrevcom').press('Tab');
+  await expect(page.locator('#aliquotaPrevcom')).toHaveValue('3.5');
   await page.locator('#aliquotaPrevcom').fill('7.5');
   await page.locator('#incideFuncaoPrev').uncheck();
 
@@ -80,14 +90,15 @@ test('UX: Padrão efetivo resultante e botão Trazer da Carreira nos cenários A
 
   // Valida indicador de padrão efetivo ao editar Cenário B (incluindo topo TC-94)
   await page.locator('#comp-b-padraoAtual').fill('93');
-  await page.locator('#comp-b-avancoTitulacao').selectOption('2');
+  await page.locator('#comp-b-titulacaoDoutorado').click();
   await expect(page.locator('#comp-b-padrao-efetivo-info')).toContainText('TC-94 (topo da carreira)');
   await expect(page.locator('#comp-b-padrao-efetivo-info')).toContainText('contracheque já inclui a titulação');
 
   // Importa da Carreira para o Cenário A
   await page.locator('#btnImportarCarreiraA').click();
   await expect(page.locator('#comp-a-padraoAtual')).toHaveValue('72');
-  await expect(page.locator('#comp-a-avancoTitulacao')).toHaveValue('1');
+  await expect(page.locator('#comp-a-titulacaoMestrado')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#comp-a-titulacaoDoutorado')).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#comp-a-funcaoGratificada')).toHaveValue('FG-3');
   await expect(page.locator('#comp-a-associadoAsscontas')).toBeChecked();
   await expect(page.locator('#comp-a-valorAsscontas')).toHaveValue('124.46');

@@ -5,10 +5,10 @@ Simulador web para estimar a evolução salarial e a remuneração líquida de u
 ## Como usar
 
 1. Acesse https://gabrielgbs.github.io/simulador-tcemg/.
-2. Navegue pelas abas para alterar parâmetros de carreira, previdência ou adicionais.
-3. Consulte a tabela com a simulação por ano.
-4. Revise os valores de remuneração bruta, descontos e líquida final.
-5. Opcionalmente, escolha o modo "Comparação", e compare 2 cenários de remuneração diferentes
+2. Navegue pelas abas para alterar parâmetros de carreira, previdência, adicionais ou descontos (com atualização em tempo real).
+3. Consulte os cartões de resumo (KPIs) e a tabela com a simulação por ano — alterne entre **Visão Compacta** e **Todas as Colunas** no topo da tabela conforme preferir.
+4. Clique em qualquer linha da tabela para abrir o **Demonstrativo de Contracheque** detalhado com gráfico de fatias da remuneração bruta (em painel lateral ou abaixo da tabela).
+5. Opcionalmente, escolha o modo **Comparação** para comparar 2 cenários lado a lado com coluna de diferença monetária e percentual, ou personalize a paleta de cores e o tema claro/escuro pelo botão **Tema** no cabeçalho.
 
 ## O que o simulador considera
 
@@ -36,20 +36,19 @@ Caso você queira adicionar esses recursos, fico feliz em receber seu pull-reque
 
 ## Funcionalidades implementadas
 
-- Simulação por ano da carreira até o limite do padrão TC-94
-- Modo de comparação, estilo https://taes.com.br (eu vim da carreira de TAES, e essa funcionalidade me faz falta 😅), com indicador de padrão efetivo resultante e importação direta dos parâmetros do Modo Carreira para os cenários A e B
+- Simulação por ano da carreira até o limite do padrão TC-94, com cartões de resumo (KPIs) e coluna **Ano** fixa durante a rolagem horizontal
+- Tabela com alternância entre **Visão Compacta** (padrão) e **Todas as Colunas** e ocultação automática de colunas zeradas
+- **Demonstrativo de Contracheque clicável** em cada linha da tabela, com gráfico de fatias da remuneração bruta e opção de exibir em painel lateral (*drawer*) ou abaixo da tabela
+- Modo de comparação, estilo https://taes.com.br (eu vim da carreira de TAES, e essa funcionalidade me faz falta 😅), com seções recolhíveis sincronizadas, coluna de diferença (`B − A` e `%`), indicador de padrão efetivo resultante e importação direta dos parâmetros do Modo Carreira para os cenários A e B
+- Avanço por titulação com seletores independentes de **Mestrado (+1)** e **Doutorado (+2)** (combináveis até +3 padrões)
 - Valor da ASSCONTAS editável a partir da mensalidade mínima (para contemplar convênios e serviços adicionais em folha)
-- Atualização em tempo real durante a digitação dos parâmetros numéricos
-- Divisão de parâmetros de cálculo em abas para separar carreira, previdência e adicionais/descontos
-- Cálculo de remuneração bruta e líquida final
-- Aplicação de reajuste inflacionário projetado
-- Ajuste do valor da função gratificada e do ADE conforme parâmetros informados
-- Cálculo de IRPF com dedução por dependentes
-- Cálculo de Previdência por RPPS ou RGPS, com ou sem Prevcom
-- Cálculo de auxílio-creche conforme idade e tipo do auxílio
-- Persistência dos dados preenchidos no navegador; ou seja, o navegador se lembra dos seus últimos parâmetros 😉
-- Tema claro/escuro
-- Ocultação automática de colunas zeradas na tabela para facilitar leitura
+- Atualização em tempo real durante a digitação dos parâmetros numéricos, com sliders sincronizados, switches e chips de parâmetros ativos
+- Divisão de parâmetros de cálculo em abas para separar carreira, previdência, adicionais e descontos
+- Cálculo de remuneração bruta e líquida final, 13º salário, 1/3 de férias e projeção de reajuste (único ou anual acumulado)
+- Cálculo de IRPF com dedução por dependentes e Previdência por RPPS ou RGPS, com ou sem Prevcom-MG (alíquota de 3,5% a 15%)
+- Cálculo de auxílio-creche conforme idade e modalidade do auxílio
+- 5 paletas de cores (**Ônix & Ouro Fosco**, **Esmeralda**, **Terracota**, **Índigo** e **Clássico**) combináveis com modo **Automático** (preferência do navegador), **Claro** ou **Escuro**
+- Persistência dos parâmetros, modo de exibição e preferências visuais no navegador (`localStorage`) 😉
 
 ## IMPORTANTE!!!
 

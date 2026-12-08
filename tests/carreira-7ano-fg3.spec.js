@@ -10,7 +10,7 @@ test('Carreira, 7º ano, mestrado, ADE, FG-3 e descontos configurados', async ({
 
   await page.locator('#anoInicial').selectOption('7');
   await page.locator('#pontosADE').fill('100');
-  await page.locator('#avancoTitulacao').selectOption('1');
+  await page.locator('#titulacaoMestrado').click();
   await page.locator('#funcaoGratificada').selectOption('FG-3');
   await page.locator('#correcaoInflacao').fill('0');
 
@@ -22,7 +22,7 @@ test('Carreira, 7º ano, mestrado, ADE, FG-3 e descontos configurados', async ({
 
   await page.getByRole('tab', { name: 'Adicionais' }).click();
   await page.locator('#qtdDependentesIRPF').fill('1');
-  await page.locator('#decimoTerceiroSalario').selectOption('NAO');
+  await page.locator('#decimoTerceiroPills [data-val="NAO"]').click();
   await page.locator('#outrasVerbasIndenizatorias').fill('0');
   await page.locator('#feriasDias').selectOption('0');
   await page.getByRole('button', { name: 'Adicionar Auxílio-Creche' }).click();

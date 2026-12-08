@@ -24,7 +24,7 @@ test('Contracheque 2026/06: 7º ano + Mestrado (TC-73), FG-3, NOVO_PREVCOM 7,5%,
 
   await page.locator('#anoInicial').selectOption('7');
   await page.locator('#pontosADE').fill('100');
-  await page.locator('#avancoTitulacao').selectOption('1');
+  await page.locator('#titulacaoMestrado').click();
   await page.locator('#funcaoGratificada').selectOption('FG-3');
   await page.locator('#correcaoInflacao').fill('0');
 
@@ -36,7 +36,7 @@ test('Contracheque 2026/06: 7º ano + Mestrado (TC-73), FG-3, NOVO_PREVCOM 7,5%,
 
   await page.getByRole('tab', { name: 'Adicionais' }).click();
   await page.locator('#qtdDependentesIRPF').fill('1');
-  await page.locator('#decimoTerceiroSalario').selectOption('NAO');
+  await page.locator('#decimoTerceiroPills [data-val="NAO"]').click();
   await page.locator('#outrasVerbasIndenizatorias').fill('0');
   await page.locator('#feriasDias').selectOption('5');
   await page.getByRole('button', { name: 'Adicionar Auxílio-Creche' }).click();
@@ -80,7 +80,6 @@ test('Contracheque 2026/09 (sem Dif. Vencimento): 3º ano (TC-63), 100 ADE, FG-4
 
   await page.locator('#anoInicial').selectOption('3');
   await page.locator('#pontosADE').fill('100');
-  await page.locator('#avancoTitulacao').selectOption('0');
   await page.locator('#funcaoGratificada').selectOption('FG-4');
   await page.locator('#correcaoInflacao').fill('0');
 
@@ -91,7 +90,7 @@ test('Contracheque 2026/09 (sem Dif. Vencimento): 3º ano (TC-63), 100 ADE, FG-4
 
   await page.getByRole('tab', { name: 'Adicionais' }).click();
   await page.locator('#qtdDependentesIRPF').fill('0');
-  await page.locator('#decimoTerceiroSalario').selectOption('NAO');
+  await page.locator('#decimoTerceiroPills [data-val="NAO"]').click();
   await page.locator('#outrasVerbasIndenizatorias').fill('0');
   await page.locator('#feriasDias').selectOption('10');
 
@@ -131,7 +130,7 @@ test('Contracheque 2026/11: 1º ano + Mestrado (TC-60), sem ADE no 1º ano, sem 
 
   await page.locator('#anoInicial').selectOption('1');
   await page.locator('#pontosADE').fill('100');
-  await page.locator('#avancoTitulacao').selectOption('1');
+  await page.locator('#titulacaoMestrado').click();
   await page.locator('#funcaoGratificada').selectOption('Nenhuma');
   await page.locator('#correcaoInflacao').fill('0');
 
@@ -140,7 +139,7 @@ test('Contracheque 2026/11: 1º ano + Mestrado (TC-60), sem ADE no 1º ano, sem 
 
   await page.getByRole('tab', { name: 'Adicionais' }).click();
   await page.locator('#qtdDependentesIRPF').fill('0');
-  await page.locator('#decimoTerceiroSalario').selectOption('NAO');
+  await page.locator('#decimoTerceiroPills [data-val="NAO"]').click();
   await page.locator('#feriasDias').selectOption('0');
 
   await page.getByRole('tab', { name: 'Descontos' }).click();

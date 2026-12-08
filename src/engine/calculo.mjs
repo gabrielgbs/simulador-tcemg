@@ -116,7 +116,13 @@ export function calcularCenarioMensal(parametros, vigencia = VIGENCIA_ATUAL) {
     let descPrevcom = 0.0;
     if (parametros.regimePrevidencia === 'NOVO_PREVCOM') {
         const basePrevcom = Math.max(0.0, basePrevidencia - constantes.TETO_RGPS);
-        const aliquotaPrevcomDecimal = Math.max(0.0, Number(parametros.aliquotaPrevcom) || 0) / 100.0;
+        const aliquotaEfetiva = limitarNumero(
+            parametros.aliquotaPrevcom,
+            constantes.ALIQUOTA_MIN_PREVCOM,
+            constantes.ALIQUOTA_MAX_PREVCOM,
+            constantes.ALIQUOTA_MIN_PREVCOM
+        );
+        const aliquotaPrevcomDecimal = aliquotaEfetiva / 100.0;
         descPrevcom = basePrevcom * aliquotaPrevcomDecimal;
     }
 
@@ -300,7 +306,12 @@ export function converterCarreiraParaCenarioComparacao(parametrosCarreira, vigen
         funcaoGratificada: parametrosCarreira.funcaoGratificada || 'Nenhuma',
         correcaoInflacao: Math.max(0, Number(parametrosCarreira.correcaoInflacao) || 0),
         regimePrevidencia: parametrosCarreira.regimePrevidencia || 'NOVO_PREVCOM',
-        aliquotaPrevcom: Math.max(0, Number(parametrosCarreira.aliquotaPrevcom) || 0),
+        aliquotaPrevcom: limitarNumero(
+            parametrosCarreira.aliquotaPrevcom,
+            constantes.ALIQUOTA_MIN_PREVCOM,
+            constantes.ALIQUOTA_MAX_PREVCOM,
+            constantes.ALIQUOTA_MIN_PREVCOM
+        ),
         incideAdePrev: Boolean(parametrosCarreira.incideAdePrev),
         incideFuncaoPrev: Boolean(parametrosCarreira.incideFuncaoPrev),
         qtdDependentesIRPF: Math.max(0, parseInt(parametrosCarreira.qtdDependentesIRPF, 10) || 0),

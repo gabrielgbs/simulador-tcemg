@@ -4,7 +4,7 @@ function parseCurrency(text) {
   return Number(text.replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.'));
 }
 
-test('Modo comparação: copiar A->B, trocar A<->B, copiar B->A e persistência de alíquota Prevcom <= 1%', async ({ page }) => {
+test('Modo comparação: copiar A->B, trocar A<->B, copiar B->A e piso mínimo 3,5% da Prevcom persistido', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
@@ -15,18 +15,18 @@ test('Modo comparação: copiar A->B, trocar A<->B, copiar B->A e persistência 
   // Cenário A: perfil contracheque 2026/11 (TC-60, sem ADE, sem FG, ANTIGO_RPPS)
   await page.locator('#comp-a-padraoAtual').fill('60');
   await page.locator('#comp-a-pontosADE').fill('0');
-  await page.locator('#comp-a-avancoTitulacao').selectOption('0');
   await page.locator('#comp-a-funcaoGratificada').selectOption('Nenhuma');
   await page.locator('#comp-a-regimePrevidencia').selectOption('ANTIGO_RPPS');
 
-  // Cenário B: perfil TC-73, 100 ADE, FG-3, NOVO_PREVCOM 0.5% (testa também o bug antigo de alíquota <= 1%)
+  // Cenário B: perfil TC-73, 100 ADE, FG-3, NOVO_PREVCOM (valor abaixo de 3.5% normaliza para 3.5%)
   await page.locator('#comp-b-padraoAtual').fill('72');
-  await page.locator('#comp-b-avancoTitulacao').selectOption('1');
+  await page.locator('#comp-b-titulacaoMestrado').click();
   await page.locator('#comp-b-pontosADE').fill('100');
   await page.locator('#comp-b-funcaoGratificada').selectOption('FG-3');
   await page.locator('#comp-b-regimePrevidencia').selectOption('NOVO_PREVCOM');
-  await page.locator('#comp-b-aliquotaPrevcom').fill('0.5');
+  await page.locator('#comp-b-aliquotaPrevcom').fill('1');
   await page.locator('#comp-b-aliquotaPrevcom').press('Tab');
+  await expect(page.locator('#comp-b-aliquotaPrevcom')).toHaveValue('3.5');
 
   const liquidoA = parseCurrency(await page.locator('#comparacao-liquido-a').textContent());
   const liquidoB = parseCurrency(await page.locator('#comparacao-liquido-b').textContent());
@@ -34,10 +34,10 @@ test('Modo comparação: copiar A->B, trocar A<->B, copiar B->A e persistência 
   expect(liquidoB).toBeGreaterThan(liquidoA);
   await expect(page.locator('#comparacao-diferenca-liquida')).toContainText('B vence A');
 
-  // Recarrega a página e valida que modo comparação e alíquota 0.5% persistiram corretamente
+  // Recarrega a página e valida que modo comparação e alíquota mínima 3.5% persistiram corretamente
   await page.reload();
   await expect(page.locator('#panel-comparacao')).toHaveClass(/active/);
-  await expect(page.locator('#comp-b-aliquotaPrevcom')).toHaveValue('0.5');
+  await expect(page.locator('#comp-b-aliquotaPrevcom')).toHaveValue('3.5');
 
   // Trocar A <-> B
   await page.getByRole('button', { name: 'Trocar A ↔ B' }).click();

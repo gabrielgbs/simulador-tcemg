@@ -17,6 +17,8 @@ export const VIGENCIAS = {
             DEDUCAO_DEPENDENTE_IRPF: 189.59,
             TETO_RGPS: 8475.55,
             DESCONTO_RPPS_INSS_TETO: 1108.77,
+            ALIQUOTA_MIN_PREVCOM: 3.5,
+            ALIQUOTA_MAX_PREVCOM: 15.0,
             ALIQUOTA_MAX_IRPF: 0.275,
             PARCELA_DEDUZIR_IRPF: 908.73,
             ALIQUOTA_RPPS_INTEGRAL: 0.16,
