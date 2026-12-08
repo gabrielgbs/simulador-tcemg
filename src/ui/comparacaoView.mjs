@@ -23,6 +23,7 @@ export const CHAVES_CAMPOS_COMPARACAO = [
     'outrasVerbasIndenizatorias',
     'feriasDias',
     'associadoAsscontas',
+    'valorAsscontas',
     'associadoAudtce',
     'outrosDescontos'
 ];
@@ -44,7 +45,7 @@ const LINHAS_DESCONTO = new Set([
 function obterDefinicaoCampos(vigencia) {
     const c = vigencia.constantes;
     return [
-        { key: 'padraoAtual', label: 'Padrão atual na carreira:', type: 'number', min: c.PADRAO_MINIMO_CARREIRA, max: c.PADRAO_MAXIMO, step: 1, value: c.PADRAO_MINIMO_CARREIRA },
+        { key: 'padraoAtual', label: 'Padrão base na carreira:', type: 'number', min: c.PADRAO_MINIMO_CARREIRA, max: c.PADRAO_MAXIMO, step: 1, value: c.PADRAO_MINIMO_CARREIRA },
         { key: 'pontosADE', label: 'Pontos de ADE (0 a 100):', type: 'number', min: 0, max: 100, value: 100 },
         { key: 'avancoTitulacao', label: 'Avanço por Titulação:', type: 'select', options: OPCOES_TITULACAO },
         {
@@ -62,13 +63,50 @@ function obterDefinicaoCampos(vigencia) {
         { key: 'outrasVerbasIndenizatorias', label: 'Outras verbas indenizatórias (R$):', type: 'number', step: 10, min: 0, value: 0 },
         { key: 'feriasDias', label: 'Férias:', type: 'select', options: OPCOES_FERIAS },
         { key: 'associadoAsscontas', label: 'É associado(a) da ASSCONTAS?', type: 'checkbox', checked: false },
+        {
+            key: 'valorAsscontas',
+            label: 'Valor ASSCONTAS (R$):',
+            type: 'number',
+            step: 0.01,
+            min: c.MENSALIDADE_ASSCONTAS,
+            value: c.MENSALIDADE_ASSCONTAS.toFixed(2),
+            hint: `Valor mínimo: ${formatarMoeda(c.MENSALIDADE_ASSCONTAS)} (varia conforme convênios/serviços).`
+        },
         { key: 'associadoAudtce', label: 'É associado(a) da AudTCE-MG?', type: 'checkbox', checked: false },
         { key: 'outrosDescontos', label: 'Outros descontos em folha (R$):', type: 'number', step: 10, min: 0, value: 0 },
         { key: 'correcaoInflacao', label: 'Projeção Reajuste (%):', type: 'number', step: 0.5, min: 0, value: 0 }
     ];
 }
 
-export function atualizarEstadoAliquotaPrevcomComparacao() {
+export function atualizarIndicadorPadraoEfetivoComparacao(vigencia) {
+    const c = vigencia.constantes;
+    ['a', 'b'].forEach((codigo) => {
+        const info = document.getElementById(`comp-${codigo}-padrao-efetivo-info`);
+        if (!info) return;
+
+        const padraoBase = limitarNumero(
+            document.getElementById(`comp-${codigo}-padraoAtual`)?.value,
+            c.PADRAO_MINIMO_CARREIRA,
+            c.PADRAO_MAXIMO,
+            c.PADRAO_MINIMO_CARREIRA
+        );
+        const avanco = Math.max(0, parseInt(document.getElementById(`comp-${codigo}-avancoTitulacao`)?.value, 10) || 0);
+        const padraoEfetivo = Math.min(c.PADRAO_MAXIMO, padraoBase + avanco);
+        const atingiuTopo = padraoEfetivo >= c.PADRAO_MAXIMO;
+
+        const sufixoTopo = atingiuTopo ? ' (topo da carreira)' : '';
+        const detalhe = avanco > 0
+            ? `Base TC-${padraoBase} + ${avanco} titulação · Dica: o padrão no contracheque já inclui a titulação.`
+            : `Base TC-${padraoBase} sem avanço por titulação.`;
+
+        info.innerHTML = `
+            <span class="padrao-efetivo-badge">Padrão efetivo: <strong>TC-${padraoEfetivo}</strong>${sufixoTopo}</span>
+            <small class="padrao-efetivo-dica">${detalhe}</small>
+        `;
+    });
+}
+
+export function atualizarEstadoCamposComparacao(vigencia) {
     ['a', 'b'].forEach((codigo) => {
         const selectRegime = document.getElementById(`comp-${codigo}-regimePrevidencia`);
         const inputAliquotaPrevcom = document.getElementById(`comp-${codigo}-aliquotaPrevcom`);
@@ -81,7 +119,25 @@ export function atualizarEstadoAliquotaPrevcomComparacao() {
         if (groupAliquota) {
             groupAliquota.classList.toggle('campo-desabilitado', !isPrevcomAtivo);
         }
+
+        const checkAsscontas = document.getElementById(`comp-${codigo}-associadoAsscontas`);
+        const inputValorAsscontas = document.getElementById(`comp-${codigo}-valorAsscontas`);
+        const groupAsscontas = inputValorAsscontas
+            ? (inputValorAsscontas.closest('.form-group-com-dica') || inputValorAsscontas.closest('.form-group'))
+            : null;
+        const isAsscontasAtivo = checkAsscontas ? checkAsscontas.checked : false;
+
+        if (inputValorAsscontas) {
+            inputValorAsscontas.disabled = !isAsscontasAtivo;
+        }
+        if (groupAsscontas) {
+            groupAsscontas.classList.toggle('campo-desabilitado', !isAsscontasAtivo);
+        }
     });
+
+    if (vigencia) {
+        atualizarIndicadorPadraoEfetivoComparacao(vigencia);
+    }
 }
 
 export function obterFilhosCrecheComparacao(codigo) {
@@ -197,6 +253,7 @@ export function aplicarCenarioComparacao(codigo, dados, onChange) {
 
 export function construirCamposComparacao(vigencia, onChange) {
     const campos = obterDefinicaoCampos(vigencia);
+    const minimoAsscontas = vigencia.constantes.MENSALIDADE_ASSCONTAS;
 
     ['a', 'b'].forEach((codigo) => {
         const container = document.getElementById(`comparacao-coluna-${codigo}`);
@@ -220,7 +277,10 @@ export function construirCamposComparacao(vigencia, onChange) {
                 input.type = 'checkbox';
                 input.checked = Boolean(campo.checked);
                 input.id = `comp-${codigo}-${campo.key}`;
-                input.addEventListener('change', onChange);
+                input.addEventListener('change', () => {
+                    atualizarEstadoCamposComparacao(vigencia);
+                    onChange();
+                });
 
                 group.appendChild(label);
                 group.appendChild(input);
@@ -242,6 +302,21 @@ export function construirCamposComparacao(vigencia, onChange) {
                 if (campo.min !== undefined) input.min = String(campo.min);
                 if (campo.max !== undefined) input.max = String(campo.max);
                 input.value = String(campo.value ?? 0);
+
+                input.addEventListener('input', () => {
+                    atualizarEstadoCamposComparacao(vigencia);
+                    onChange();
+                });
+                input.addEventListener('change', () => {
+                    if (campo.key === 'valorAsscontas') {
+                        const numero = parseFloat(input.value);
+                        if (!Number.isFinite(numero) || numero < minimoAsscontas) {
+                            input.value = minimoAsscontas.toFixed(2);
+                        }
+                    }
+                    atualizarEstadoCamposComparacao(vigencia);
+                    onChange();
+                });
             } else if (campo.type === 'select') {
                 (campo.options || []).forEach((option) => {
                     const opt = document.createElement('option');
@@ -250,25 +325,43 @@ export function construirCamposComparacao(vigencia, onChange) {
                     input.appendChild(opt);
                 });
                 input.value = String(campo.value ?? campo.options?.[0]?.value ?? '');
+                input.addEventListener('change', () => {
+                    atualizarEstadoCamposComparacao(vigencia);
+                    onChange();
+                });
             }
-
-            input.addEventListener('change', () => {
-                atualizarEstadoAliquotaPrevcomComparacao();
-                onChange();
-            });
 
             group.appendChild(label);
             group.appendChild(input);
-            container.appendChild(group);
+
+            if (campo.hint) {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'form-group-com-dica';
+                const small = document.createElement('small');
+                small.className = 'campo-dica';
+                small.textContent = campo.hint;
+                wrapper.appendChild(group);
+                wrapper.appendChild(small);
+                container.appendChild(wrapper);
+            } else {
+                container.appendChild(group);
+            }
+
+            if (campo.key === 'avancoTitulacao') {
+                const infoPadrao = document.createElement('div');
+                infoPadrao.id = `comp-${codigo}-padrao-efetivo-info`;
+                infoPadrao.className = 'padrao-efetivo-info';
+                container.appendChild(infoPadrao);
+            }
         });
     });
 
     aplicarCenarioComparacao('a', ESTADO_PADRAO_COMPARACAO.a, onChange);
     aplicarCenarioComparacao('b', ESTADO_PADRAO_COMPARACAO.b, onChange);
-    atualizarEstadoAliquotaPrevcomComparacao();
+    atualizarEstadoCamposComparacao(vigencia);
 }
 
-export function copiarParametrosComparacao(origem, destino, onChange) {
+export function copiarParametrosComparacao(origem, destino, vigencia, onChange) {
     if (origem === destino) return;
 
     CHAVES_CAMPOS_COMPARACAO.forEach((campo) => {
@@ -282,12 +375,12 @@ export function copiarParametrosComparacao(origem, destino, onChange) {
         }
     });
 
-    atualizarEstadoAliquotaPrevcomComparacao();
+    atualizarEstadoCamposComparacao(vigencia);
     renderizarListaFilhosCrecheComparacao(destino, obterFilhosCrecheComparacao(origem), onChange);
     onChange();
 }
 
-export function trocarParametrosComparacao(onChange) {
+export function trocarParametrosComparacao(vigencia, onChange) {
     const filhosA = obterFilhosCrecheComparacao('a');
     const filhosB = obterFilhosCrecheComparacao('b');
 
@@ -307,7 +400,7 @@ export function trocarParametrosComparacao(onChange) {
         }
     });
 
-    atualizarEstadoAliquotaPrevcomComparacao();
+    atualizarEstadoCamposComparacao(vigencia);
     renderizarListaFilhosCrecheComparacao('a', filhosB, onChange);
     renderizarListaFilhosCrecheComparacao('b', filhosA, onChange);
     onChange();
@@ -316,6 +409,7 @@ export function trocarParametrosComparacao(onChange) {
 export function coletarParametrosComparacao(codigo, vigencia) {
     const c = vigencia.constantes;
     const input = (key) => document.getElementById(`comp-${codigo}-${key}`);
+    const valorAsscontas = parseFloat(input('valorAsscontas')?.value);
     return {
         padraoAtual: limitarNumero(input('padraoAtual')?.value, c.PADRAO_MINIMO_CARREIRA, c.PADRAO_MAXIMO, c.PADRAO_MINIMO_CARREIRA),
         pontosADE: limitarNumero(input('pontosADE')?.value, 0, 100, 0),
@@ -329,6 +423,9 @@ export function coletarParametrosComparacao(codigo, vigencia) {
         outrasVerbasIndenizatorias: Math.max(0, Number(input('outrasVerbasIndenizatorias')?.value) || 0),
         feriasDias: Math.max(0, parseInt(input('feriasDias')?.value, 10) || 0),
         associadoAsscontas: Boolean(input('associadoAsscontas')?.checked),
+        valorAsscontas: Number.isFinite(valorAsscontas) && valorAsscontas >= c.MENSALIDADE_ASSCONTAS
+            ? valorAsscontas
+            : c.MENSALIDADE_ASSCONTAS,
         associadoAudtce: Boolean(input('associadoAudtce')?.checked),
         incideAdePrev: Boolean(input('incideAdePrev')?.checked),
         incideFuncaoPrev: Boolean(input('incideFuncaoPrev')?.checked),
@@ -338,6 +435,7 @@ export function coletarParametrosComparacao(codigo, vigencia) {
 }
 
 export function renderizarComparacao(vigencia) {
+    atualizarEstadoCamposComparacao(vigencia);
     const parametrosA = coletarParametrosComparacao('a', vigencia);
     const parametrosB = coletarParametrosComparacao('b', vigencia);
     const { cenarioA, cenarioB, totalA, totalB, ehEmpate, diferencaLiquida } = compararCenarios(

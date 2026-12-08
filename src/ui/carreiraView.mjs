@@ -14,6 +14,7 @@ const CAMPOS_TEXTO_CARREIRA = [
     'decimoTerceiroSalario',
     'outrasVerbasIndenizatorias',
     'feriasDias',
+    'valorAsscontas',
     'outrosDescontos'
 ];
 
@@ -37,6 +38,18 @@ export function preencherConstantesLegais(vigencia) {
     const tituloConstantes = document.getElementById('titulo-constantes');
     if (tituloConstantes) {
         tituloConstantes.textContent = `Constantes Utilizadas (${vigencia.rotuloCurto})`;
+    }
+
+    const inputValorAsscontas = document.getElementById('valorAsscontas');
+    if (inputValorAsscontas) {
+        inputValorAsscontas.min = c.MENSALIDADE_ASSCONTAS.toFixed(2);
+        if (!inputValorAsscontas.value) {
+            inputValorAsscontas.value = c.MENSALIDADE_ASSCONTAS.toFixed(2);
+        }
+    }
+    const dicaAsscontas = document.getElementById('dicaValorAsscontas');
+    if (dicaAsscontas) {
+        dicaAsscontas.textContent = `Valor mínimo: ${formatarMoeda(c.MENSALIDADE_ASSCONTAS)} (varia conforme convênios/serviços utilizados).`;
     }
 
     const mapa = {
@@ -146,6 +159,18 @@ export function atualizarEstadoCamposCarreira() {
     if (groupAliquota) {
         groupAliquota.classList.toggle('campo-desabilitado', !isPrevcomAtivo);
     }
+
+    const checkAsscontas = document.getElementById('associadoAsscontas');
+    const inputValorAsscontas = document.getElementById('valorAsscontas');
+    const groupAsscontas = inputValorAsscontas ? inputValorAsscontas.closest('.form-group-com-dica') : null;
+    const isAsscontasAtivo = checkAsscontas ? checkAsscontas.checked : false;
+
+    if (inputValorAsscontas) {
+        inputValorAsscontas.disabled = !isAsscontasAtivo;
+    }
+    if (groupAsscontas) {
+        groupAsscontas.classList.toggle('campo-desabilitado', !isAsscontasAtivo);
+    }
 }
 
 export function renderizarListaFilhosCrecheCarreira(filhos = [], onChange) {
@@ -185,6 +210,7 @@ export function renderizarListaFilhosCrecheCarreira(filhos = [], onChange) {
         input.value = String(filho.idadeInicial ?? 0);
         input.min = '0';
         input.max = '6';
+        input.addEventListener('input', onChange);
         input.addEventListener('change', onChange);
 
         const labelIdade = document.createElement('label');
@@ -242,6 +268,7 @@ export function coletarParametrosCarreira() {
         incideAdePrev: getChecked('incideAdePrev'),
         incideFuncaoPrev: getChecked('incideFuncaoPrev'),
         associadoAsscontas: getChecked('associadoAsscontas'),
+        valorAsscontas: parseFloat(getVal('valorAsscontas')) || 0.0,
         associadoAudtce: getChecked('associadoAudtce'),
         outrosDescontos: Math.max(0.0, parseFloat(getVal('outrosDescontos')) || 0.0),
         filhosCreche: obterFilhosCrecheCarreira()

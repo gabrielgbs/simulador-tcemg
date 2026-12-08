@@ -268,12 +268,44 @@ h1 {
     flex-shrink: 0;
 }
 
-.form-group.campo-desabilitado {
+.form-group.campo-desabilitado,
+.form-group-com-dica.campo-desabilitado {
     opacity: 0.65;
 }
 
-.form-group.campo-desabilitado label {
+.form-group.campo-desabilitado label,
+.form-group-com-dica.campo-desabilitado label {
     color: var(--text-muted);
+}
+
+.form-group-com-dica {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.campo-dica {
+    font-size: 0.78em;
+    color: var(--text-muted);
+    line-height: 1.3;
+}
+
+.padrao-efetivo-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    background: var(--blue-highlight-bg);
+    border-left: 3px solid var(--primary-color);
+    font-size: 0.84em;
+    color: var(--blue-highlight);
+}
+
+.padrao-efetivo-dica {
+    font-size: 0.9em;
+    color: var(--text-muted);
+    line-height: 1.3;
 }
 
 .form-group-destaque {
@@ -551,11 +583,45 @@ tbody tr:hover td.col-decimo {
     padding: 15px;
 }
 
-.comparison-column h4 {
+.comparison-column-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
     margin: 0 0 15px;
-    color: var(--primary-color);
     border-bottom: 2px solid var(--primary-color);
     padding-bottom: 8px;
+}
+
+.comparison-column-header h4 {
+    margin: 0;
+    color: var(--primary-color);
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.comparison-import-btn {
+    border: 1px solid var(--primary-color);
+    background: transparent;
+    color: var(--primary-color);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 0.78em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.comparison-import-btn:hover {
+    background: var(--primary-color);
+    color: #fff;
+}
+
+.comparison-import-btn.importado {
+    background: var(--output-bg);
+    border-color: var(--color-liquido-text);
+    color: var(--color-liquido-text);
 }
 
 .comparison-grid {

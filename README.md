@@ -27,17 +27,19 @@ Simulador web para estimar a evolução salarial e a remuneração líquida de u
 ## O que (ainda) não está contemplado / Trabalhos futuros
 
 - Adicionais por tempo de serviço
-- Variações no desconto da ASSCONTAS
 - Carreira de Oficial de Controle Externo
 - Ajuste de truncamento em 2 casas decimais por rubrica (para eliminar diferenças residuais de R$ 0,01 em relação ao sistema de folha do TCE-MG)
 - Cálculo progressivo por faixas de IRPF e RPPS (caso venha a contemplar carreiras com remuneração em faixas inferiores ou mudanças tributárias)
+- Opção de reajustar também tetos (Constitucional/RGPS) e auxílios no modo de reajuste anual acumulado
 
 Caso você queira adicionar esses recursos, fico feliz em receber seu pull-request 😁
 
 ## Funcionalidades implementadas
 
 - Simulação por ano da carreira até o limite do padrão TC-94
-- Modo de comparação, estilo https://taes.com.br (eu vim da carreira de TAES, e essa funcionalidade me faz falta 😅)
+- Modo de comparação, estilo https://taes.com.br (eu vim da carreira de TAES, e essa funcionalidade me faz falta 😅), com indicador de padrão efetivo resultante e importação direta dos parâmetros do Modo Carreira para os cenários A e B
+- Valor da ASSCONTAS editável a partir da mensalidade mínima (para contemplar convênios e serviços adicionais em folha)
+- Atualização em tempo real durante a digitação dos parâmetros numéricos
 - Divisão de parâmetros de cálculo em abas para separar carreira, previdência e adicionais/descontos
 - Cálculo de remuneração bruta e líquida final
 - Aplicação de reajuste inflacionário projetado

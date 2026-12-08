@@ -132,7 +132,15 @@ export function calcularCenarioMensal(parametros, vigencia = VIGENCIA_ATUAL) {
     );
     const impostoFerias = valorFerias * constantes.ALIQUOTA_MAX_IRPF;
 
-    const descAsscontas = parametros.associadoAsscontas ? constantes.MENSALIDADE_ASSCONTAS : 0.0;
+    const valorAsscontasInformado = Number(parametros.valorAsscontas);
+    const descAsscontas = parametros.associadoAsscontas
+        ? Math.max(
+            constantes.MENSALIDADE_ASSCONTAS,
+            Number.isFinite(valorAsscontasInformado) && valorAsscontasInformado > 0
+                ? valorAsscontasInformado
+                : constantes.MENSALIDADE_ASSCONTAS
+        )
+        : 0.0;
     const descAudtce = parametros.associadoAudtce ? constantes.DESCONTO_AUDTCE_MG : 0.0;
     const descOutros = Math.max(0.0, Number(parametros.outrosDescontos) || 0.0);
 
@@ -256,5 +264,53 @@ export function compararCenarios(parametrosA, parametrosB, vigencia = VIGENCIA_A
         ehEmpate,
         diferencaLiquida,
         vencedor
+    };
+}
+
+export function converterCarreiraParaCenarioComparacao(parametrosCarreira, vigencia = VIGENCIA_ATUAL) {
+    const { constantes, padroesBaseCarreira } = vigencia;
+    const anoInicial = limitarNumero(
+        parseInt(parametrosCarreira.anoInicial, 10) || 1,
+        1,
+        padroesBaseCarreira.length,
+        1
+    );
+    const step = padroesBaseCarreira[anoInicial - 1];
+    const filhosElegiveis = (Array.isArray(parametrosCarreira.filhosCreche) ? parametrosCarreira.filhosCreche : [])
+        .filter((filho) => {
+            if (!filho || filho.tipo === 'NENHUM') return false;
+            if (filho.tipo === 'ESPECIAL_SEM_IDADE') return true;
+            const idade = Math.max(0, Number(filho.idadeInicial) || 0);
+            return idade <= constantes.IDADE_MAXIMA_CRECHE;
+        })
+        .map((filho) => ({
+            tipo: filho.tipo === 'ESPECIAL_SEM_IDADE' ? 'ESPECIAL' : (filho.tipo || 'PADRAO'),
+            idadeInicial: 0
+        }));
+
+    const valorAsscontas = Math.max(
+        constantes.MENSALIDADE_ASSCONTAS,
+        Number(parametrosCarreira.valorAsscontas) || constantes.MENSALIDADE_ASSCONTAS
+    );
+
+    return {
+        padraoAtual: step.padraoBase,
+        pontosADE: anoInicial > 1 ? limitarNumero(parametrosCarreira.pontosADE, 0, 100, 0) : 0,
+        avancoTitulacao: Math.max(0, parseInt(parametrosCarreira.avancoTitulacao, 10) || 0),
+        funcaoGratificada: parametrosCarreira.funcaoGratificada || 'Nenhuma',
+        correcaoInflacao: Math.max(0, Number(parametrosCarreira.correcaoInflacao) || 0),
+        regimePrevidencia: parametrosCarreira.regimePrevidencia || 'NOVO_PREVCOM',
+        aliquotaPrevcom: Math.max(0, Number(parametrosCarreira.aliquotaPrevcom) || 0),
+        incideAdePrev: Boolean(parametrosCarreira.incideAdePrev),
+        incideFuncaoPrev: Boolean(parametrosCarreira.incideFuncaoPrev),
+        qtdDependentesIRPF: Math.max(0, parseInt(parametrosCarreira.qtdDependentesIRPF, 10) || 0),
+        decimoTerceiroSalario: parametrosCarreira.decimoTerceiroSalario || 'NAO',
+        outrasVerbasIndenizatorias: Math.max(0, Number(parametrosCarreira.outrasVerbasIndenizatorias) || 0),
+        feriasDias: Math.max(0, parseInt(parametrosCarreira.feriasDias, 10) || 0),
+        associadoAsscontas: Boolean(parametrosCarreira.associadoAsscontas),
+        valorAsscontas,
+        associadoAudtce: Boolean(parametrosCarreira.associadoAudtce),
+        outrosDescontos: Math.max(0, Number(parametrosCarreira.outrosDescontos) || 0),
+        filhosCreche: filhosElegiveis
     };
 }

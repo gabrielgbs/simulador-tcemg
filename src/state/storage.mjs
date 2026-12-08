@@ -21,6 +21,7 @@ export const ESTADO_PADRAO_CARREIRA = {
     feriasDias: '0',
     filhosCreche: [],
     associadoAsscontas: false,
+    valorAsscontas: '32.46',
     associadoAudtce: false,
     outrosDescontos: '0.00'
 };
@@ -39,6 +40,7 @@ export const ESTADO_PADRAO_COMPARACAO = {
         outrasVerbasIndenizatorias: 0,
         feriasDias: 0,
         associadoAsscontas: false,
+        valorAsscontas: 32.46,
         associadoAudtce: false,
         incideAdePrev: true,
         incideFuncaoPrev: true,
@@ -58,6 +60,7 @@ export const ESTADO_PADRAO_COMPARACAO = {
         outrasVerbasIndenizatorias: 0,
         feriasDias: 0,
         associadoAsscontas: false,
+        valorAsscontas: 32.46,
         associadoAudtce: false,
         incideAdePrev: true,
         incideFuncaoPrev: true,

@@ -1,4 +1,5 @@
 import { obterVigencia } from './data/vigencias.mjs';
+import { converterCarreiraParaCenarioComparacao } from './engine/calculo.mjs';
 import { lerEstadoPersistido, obterModoSalvo, salvarEstadoPersistido } from './state/storage.mjs';
 import { registrarHit } from './ui/analytics.mjs';
 import {
@@ -8,6 +9,7 @@ import {
     atualizarAvisoReajuste,
     atualizarEstadoCamposCarreira,
     coletarEstadoFormularioCarreira,
+    coletarParametrosCarreira,
     preencherConstantesLegais,
     preencherSelectsCarreira,
     renderizarListaFilhosCrecheCarreira,
@@ -15,7 +17,7 @@ import {
 } from './ui/carreiraView.mjs';
 import {
     aplicarCenarioComparacao,
-    atualizarEstadoAliquotaPrevcomComparacao,
+    atualizarEstadoCamposComparacao,
     coletarParametrosComparacao,
     construirCamposComparacao,
     copiarParametrosComparacao,
@@ -81,7 +83,29 @@ function alternarModo(modo) {
     }
 }
 
+function importarCarreiraParaCenario(codigo, botao) {
+    const parametrosCarreira = coletarParametrosCarreira();
+    const cenarioConvertido = converterCarreiraParaCenarioComparacao(parametrosCarreira, vigencia);
+    aplicarCenarioComparacao(codigo, cenarioConvertido, aoAlterarComparacao);
+    atualizarEstadoCamposComparacao(vigencia);
+    aoAlterarComparacao();
+
+    if (botao) {
+        const textoOriginal = botao.dataset.labelOriginal || botao.textContent;
+        botao.dataset.labelOriginal = textoOriginal;
+        botao.textContent = '✓ Importado!';
+        botao.classList.add('importado');
+        window.clearTimeout(Number(botao.dataset.timeoutId || 0));
+        botao.dataset.timeoutId = String(window.setTimeout(() => {
+            botao.textContent = textoOriginal;
+            botao.classList.remove('importado');
+        }, 1500));
+    }
+}
+
 function vincularEventos() {
+    const minimoAsscontas = vigencia.constantes.MENSALIDADE_ASSCONTAS;
+
     document.getElementById('themeToggleBtn')?.addEventListener('click', alternarTemaManual);
 
     document.querySelectorAll('.mode-btn').forEach((btn) => {
@@ -102,12 +126,23 @@ function vincularEventos() {
 
     const painelCarreira = document.getElementById('panel-carreira');
     painelCarreira?.querySelectorAll('input, select').forEach((campo) => {
+        if (campo.tagName === 'INPUT' && campo.type === 'number') {
+            campo.addEventListener('input', () => {
+                aoAlterarCarreira();
+            });
+        }
         campo.addEventListener('change', () => {
             if (campo.id === 'modoReajuste') {
                 atualizarAvisoReajuste();
             }
-            if (campo.id === 'regimePrevidencia') {
+            if (campo.id === 'regimePrevidencia' || campo.id === 'associadoAsscontas') {
                 atualizarEstadoCamposCarreira();
+            }
+            if (campo.id === 'valorAsscontas') {
+                const numero = parseFloat(campo.value);
+                if (!Number.isFinite(numero) || numero < minimoAsscontas) {
+                    campo.value = minimoAsscontas.toFixed(2);
+                }
             }
             aoAlterarCarreira();
         });
@@ -118,14 +153,20 @@ function vincularEventos() {
     });
 
     document.getElementById('btnCopiarAParaB')?.addEventListener('click', () => {
-        copiarParametrosComparacao('a', 'b', aoAlterarComparacao);
+        copiarParametrosComparacao('a', 'b', vigencia, aoAlterarComparacao);
     });
     document.getElementById('btnTrocarAB')?.addEventListener('click', () => {
-        trocarParametrosComparacao(aoAlterarComparacao);
+        trocarParametrosComparacao(vigencia, aoAlterarComparacao);
     });
     document.getElementById('btnCopiarBParaA')?.addEventListener('click', () => {
-        copiarParametrosComparacao('b', 'a', aoAlterarComparacao);
+        copiarParametrosComparacao('b', 'a', vigencia, aoAlterarComparacao);
     });
+
+    const btnImportarA = document.getElementById('btnImportarCarreiraA');
+    btnImportarA?.addEventListener('click', () => importarCarreiraParaCenario('a', btnImportarA));
+
+    const btnImportarB = document.getElementById('btnImportarCarreiraB');
+    btnImportarB?.addEventListener('click', () => importarCarreiraParaCenario('b', btnImportarB));
 }
 
 function inicializarInterface() {
@@ -150,7 +191,7 @@ function inicializarInterface() {
     }
 
     atualizarEstadoCamposCarreira();
-    atualizarEstadoAliquotaPrevcomComparacao();
+    atualizarEstadoCamposComparacao(vigencia);
     atualizarModoVisual(persistido.modo);
     renderizarSimulacaoCarreira(vigencia);
     renderizarComparacao(vigencia);

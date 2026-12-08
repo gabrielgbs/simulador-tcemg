@@ -275,12 +275,44 @@ h1 {
     flex-shrink: 0;
 }
 
-.form-group.campo-desabilitado {
+.form-group.campo-desabilitado,
+.form-group-com-dica.campo-desabilitado {
     opacity: 0.65;
 }
 
-.form-group.campo-desabilitado label {
+.form-group.campo-desabilitado label,
+.form-group-com-dica.campo-desabilitado label {
     color: var(--text-muted);
+}
+
+.form-group-com-dica {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.campo-dica {
+    font-size: 0.78em;
+    color: var(--text-muted);
+    line-height: 1.3;
+}
+
+.padrao-efetivo-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    background: var(--blue-highlight-bg);
+    border-left: 3px solid var(--primary-color);
+    font-size: 0.84em;
+    color: var(--blue-highlight);
+}
+
+.padrao-efetivo-dica {
+    font-size: 0.9em;
+    color: var(--text-muted);
+    line-height: 1.3;
 }
 
 .form-group-destaque {
@@ -558,11 +590,45 @@ tbody tr:hover td.col-decimo {
     padding: 15px;
 }
 
-.comparison-column h4 {
+.comparison-column-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
     margin: 0 0 15px;
-    color: var(--primary-color);
     border-bottom: 2px solid var(--primary-color);
     padding-bottom: 8px;
+}
+
+.comparison-column-header h4 {
+    margin: 0;
+    color: var(--primary-color);
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.comparison-import-btn {
+    border: 1px solid var(--primary-color);
+    background: transparent;
+    color: var(--primary-color);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 0.78em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.comparison-import-btn:hover {
+    background: var(--primary-color);
+    color: #fff;
+}
+
+.comparison-import-btn.importado {
+    background: var(--output-bg);
+    border-color: var(--color-liquido-text);
+    color: var(--color-liquido-text);
 }
 
 .comparison-grid {
@@ -978,6 +1044,13 @@ tbody tr:hover td.col-decimo {
                     <label for="associadoAsscontas">É associado(a) da ASSCONTAS?</label>
                     <input type="checkbox" id="associadoAsscontas">
                 </div>
+                <div class="form-group-com-dica">
+                    <div class="form-group">
+                        <label for="valorAsscontas">Valor ASSCONTAS (R$):</label>
+                        <input type="number" id="valorAsscontas" value="32.46" step="0.01" min="32.46">
+                    </div>
+                    <small id="dicaValorAsscontas" class="campo-dica">Valor mínimo: R$ 32,46 (varia conforme convênios/serviços utilizados).</small>
+                </div>
                 <div class="form-group form-group-checkbox">
                     <label for="associadoAudtce">É associado(a) da AudTCE-MG?</label>
                     <input type="checkbox" id="associadoAudtce">
@@ -992,11 +1065,17 @@ tbody tr:hover td.col-decimo {
 
     <div id="panel-comparacao" class="card comparison-panel">
         <div class="comparison-column">
-            <h4>Cenário A</h4>
+            <div class="comparison-column-header">
+                <h4>Cenário A</h4>
+                <button id="btnImportarCarreiraA" type="button" class="comparison-import-btn" title="Importa os parâmetros atuais do Modo Carreira para o Cenário A">Trazer da Carreira</button>
+            </div>
             <div class="comparison-grid" id="comparacao-coluna-a"></div>
         </div>
         <div class="comparison-column">
-            <h4>Cenário B</h4>
+            <div class="comparison-column-header">
+                <h4>Cenário B</h4>
+                <button id="btnImportarCarreiraB" type="button" class="comparison-import-btn" title="Importa os parâmetros atuais do Modo Carreira para o Cenário B">Trazer da Carreira</button>
+            </div>
             <div class="comparison-grid" id="comparacao-coluna-b"></div>
         </div>
         <div class="comparison-actions">
@@ -1296,6 +1375,322 @@ const OPCOES_FERIAS = [
     { value: '25', label: '25 dias' }
 ];
 
+// === src/engine/calculo.mjs ===
+function limitarNumero(valor, minimo, maximo, fallback = minimo) {
+    const numero = Number(valor);
+    if (!Number.isFinite(numero)) {
+        return fallback;
+    }
+    return Math.min(maximo, Math.max(minimo, numero));
+}
+
+function calcularAuxilioCrecheAno(filhos, anoSimulacao = 1, constantes = VIGENCIA_ATUAL.constantes) {
+    if (!Array.isArray(filhos) || filhos.length === 0) {
+        return 0.0;
+    }
+
+    let total = 0.0;
+    for (const filho of filhos) {
+        if (!filho || filho.tipo === 'NENHUM') {
+            continue;
+        }
+        const idadeInicial = Math.max(0, Number(filho.idadeInicial) || 0);
+        const idadeNoAno = idadeInicial + (anoSimulacao - 1);
+        const aplicaSemLimite = filho.tipo === 'ESPECIAL_SEM_IDADE';
+
+        if (aplicaSemLimite || idadeNoAno <= constantes.IDADE_MAXIMA_CRECHE) {
+            if (filho.tipo === 'PADRAO') {
+                total += constantes.AUXILIO_CRECHE_PADRAO;
+            } else if (filho.tipo === 'ESPECIAL' || filho.tipo === 'ESPECIAL_SEM_IDADE') {
+                total += constantes.AUXILIO_CRECHE_ESPECIAL;
+            }
+        }
+    }
+    return total;
+}
+
+function calcularCenarioMensal(parametros, vigencia = VIGENCIA_ATUAL) {
+    const { constantes, tabelaVencimentos, funcoesGratificadas } = vigencia;
+
+    const padraoBase = limitarNumero(
+        parametros.padraoBase ?? parametros.padraoAtual,
+        constantes.PADRAO_MINIMO_CARREIRA,
+        constantes.PADRAO_MAXIMO,
+        constantes.PADRAO_MINIMO_CARREIRA
+    );
+    const avancoTitulacao = Math.max(0, parseInt(parametros.avancoTitulacao, 10) || 0);
+    const padraoEfetivo = Math.min(constantes.PADRAO_MAXIMO, padraoBase + avancoTitulacao);
+
+    const vencimentoOriginal = tabelaVencimentos[padraoEfetivo] || 0.0;
+    const pctInflacao = Math.max(0, Number(parametros.correcaoInflacao) || 0) / 100.0;
+    const fatorReajuste = Number.isFinite(Number(parametros.fatorReajuste))
+        ? Number(parametros.fatorReajuste)
+        : (1 + pctInflacao);
+
+    const vencimentoBase = vencimentoOriginal * fatorReajuste;
+
+    const recebeADE = parametros.recebeADE !== undefined ? Boolean(parametros.recebeADE) : true;
+    const pontosADE = limitarNumero(parametros.pontosADE, 0, 100, 0);
+    const valorADE = recebeADE
+        ? (pontosADE * constantes.VALOR_PONTO_ADE_NS * fatorReajuste)
+        : 0.0;
+
+    const valorFGBase = funcoesGratificadas[parametros.funcaoGratificada] || 0.0;
+    const valorFG = valorFGBase * fatorReajuste;
+
+    const remunSujeitaTeto = vencimentoBase + valorADE + valorFG;
+    const abateTeto = Math.max(0.0, remunSujeitaTeto - constantes.TETO_CONSTITUCIONAL);
+    const remunEfetivaTributavel = remunSujeitaTeto - abateTeto;
+
+    const fatorTeto = remunSujeitaTeto > 0 ? (remunEfetivaTributavel / remunSujeitaTeto) : 1;
+    let basePrevidencia = vencimentoBase * fatorTeto;
+    if (parametros.incideAdePrev) {
+        basePrevidencia += valorADE * fatorTeto;
+    }
+    if (parametros.incideFuncaoPrev) {
+        basePrevidencia += valorFG * fatorTeto;
+    }
+    basePrevidencia = Math.max(0.0, basePrevidencia);
+
+    const anoSimulacao = Math.max(1, parseInt(parametros.anoSimulacao, 10) || 1);
+    const valorAuxCreche = calcularAuxilioCrecheAno(parametros.filhosCreche || [], anoSimulacao, constantes);
+    const outrasVerbasIndenizatorias = Math.max(0.0, Number(parametros.outrasVerbasIndenizatorias) || 0.0);
+
+    const feriasDias = Math.max(0, parseInt(parametros.feriasDias, 10) || 0);
+    const valorFerias = feriasDias > 0
+        ? (remunEfetivaTributavel / (constantes.DIAS_UTEIS_BASE_FERIAS * 3)) * feriasDias
+        : 0.0;
+
+    const auxAlimentacao = constantes.AUXILIO_ALIMENTACAO;
+    const auxSaude = constantes.AUXILIO_SAUDE;
+
+    const remuneracaoBruta =
+        vencimentoBase +
+        valorADE +
+        valorFG +
+        auxAlimentacao +
+        auxSaude +
+        outrasVerbasIndenizatorias +
+        valorAuxCreche +
+        valorFerias;
+
+    let descPrevidencia = 0.0;
+    if (parametros.regimePrevidencia === 'ANTIGO_RPPS') {
+        descPrevidencia = Math.max(
+            0.0,
+            (basePrevidencia * constantes.ALIQUOTA_RPPS_INTEGRAL) - constantes.PARCELA_DEDUZIR_RPPS
+        );
+    } else if (basePrevidencia >= constantes.TETO_RGPS) {
+        descPrevidencia = constantes.DESCONTO_RPPS_INSS_TETO;
+    } else {
+        descPrevidencia = Math.max(
+            0.0,
+            (basePrevidencia * constantes.ALIQUOTA_RPPS_INTEGRAL) - constantes.PARCELA_DEDUZIR_RPPS
+        );
+    }
+
+    let descPrevcom = 0.0;
+    if (parametros.regimePrevidencia === 'NOVO_PREVCOM') {
+        const basePrevcom = Math.max(0.0, basePrevidencia - constantes.TETO_RGPS);
+        const aliquotaPrevcomDecimal = Math.max(0.0, Number(parametros.aliquotaPrevcom) || 0) / 100.0;
+        descPrevcom = basePrevcom * aliquotaPrevcomDecimal;
+    }
+
+    const qtdDependentesIRPF = Math.max(0, parseInt(parametros.qtdDependentesIRPF, 10) || 0);
+    const deducaoDependentesTotal = qtdDependentesIRPF * constantes.DEDUCAO_DEPENDENTE_IRPF;
+    const baseIRPF = Math.max(
+        0.0,
+        remunEfetivaTributavel - descPrevidencia - descPrevcom - deducaoDependentesTotal
+    );
+    const descIRPF = Math.max(
+        0.0,
+        (baseIRPF * constantes.ALIQUOTA_MAX_IRPF) - constantes.PARCELA_DEDUZIR_IRPF
+    );
+    const impostoFerias = valorFerias * constantes.ALIQUOTA_MAX_IRPF;
+
+    const valorAsscontasInformado = Number(parametros.valorAsscontas);
+    const descAsscontas = parametros.associadoAsscontas
+        ? Math.max(
+            constantes.MENSALIDADE_ASSCONTAS,
+            Number.isFinite(valorAsscontasInformado) && valorAsscontasInformado > 0
+                ? valorAsscontasInformado
+                : constantes.MENSALIDADE_ASSCONTAS
+        )
+        : 0.0;
+    const descAudtce = parametros.associadoAudtce ? constantes.DESCONTO_AUDTCE_MG : 0.0;
+    const descOutros = Math.max(0.0, Number(parametros.outrosDescontos) || 0.0);
+
+    const totalDescontos =
+        descPrevidencia +
+        descPrevcom +
+        descIRPF +
+        impostoFerias +
+        abateTeto +
+        descAsscontas +
+        descAudtce +
+        descOutros;
+
+    const remuneracaoLiquida = remuneracaoBruta - totalDescontos;
+
+    const valorBaseDecimo = remunSujeitaTeto;
+    const primeiraParcelaDecimo = valorBaseDecimo / 2.0;
+    const segundaParcelaDecimo = Math.max(
+        0.0,
+        valorBaseDecimo - abateTeto - descPrevidencia - descPrevcom - descIRPF - primeiraParcelaDecimo
+    );
+
+    let valorDecimo = 0.0;
+    if (parametros.decimoTerceiroSalario === 'PRIMEIRA') {
+        valorDecimo = primeiraParcelaDecimo;
+    } else if (parametros.decimoTerceiroSalario === 'SEGUNDA') {
+        valorDecimo = segundaParcelaDecimo;
+    }
+
+    return {
+        padraoBase,
+        padraoEfetivo,
+        vencimentoBase,
+        valorADE,
+        valorFG,
+        valorFerias,
+        valorAuxCreche,
+        auxAlimentacao,
+        auxSaude,
+        outrasVerbasIndenizatorias,
+        remuneracaoBruta,
+        remunSujeitaTeto,
+        remunEfetivaTributavel,
+        basePrevidencia,
+        abateTeto,
+        descPrevidencia,
+        descPrevcom,
+        descIRPF,
+        impostoFerias,
+        descAsscontas,
+        descAudtce,
+        descOutros,
+        totalDescontos,
+        remuneracaoLiquida,
+        valorDecimo,
+        somaRemuneracaoLiquida: remuneracaoLiquida + valorDecimo
+    };
+}
+
+function calcularSimulacaoCarreira(parametros, vigencia = VIGENCIA_ATUAL) {
+    const { constantes, padroesBaseCarreira } = vigencia;
+    const totalAnos = padroesBaseCarreira.length;
+    const anoInicial = limitarNumero(parseInt(parametros.anoInicial, 10) || 1, 1, totalAnos, 1);
+    const pctInflacao = Math.max(0, Number(parametros.correcaoInflacao) || 0) / 100.0;
+    const modoReajuste = parametros.modoReajuste === 'COMPOSTO' ? 'COMPOSTO' : 'UNICO';
+
+    const linhas = [];
+    let alcancouTopo = false;
+
+    for (let ano = anoInicial; ano <= totalAnos; ano++) {
+        if (alcancouTopo) {
+            break;
+        }
+
+        const step = padroesBaseCarreira[ano - 1];
+        const anosPassados = ano - anoInicial;
+        const fatorReajuste = modoReajuste === 'COMPOSTO'
+            ? Math.pow(1 + pctInflacao, anosPassados + 1)
+            : (1 + pctInflacao);
+
+        const resultado = calcularCenarioMensal(
+            {
+                ...parametros,
+                padraoBase: step.padraoBase,
+                recebeADE: ano > 1,
+                fatorReajuste,
+                anoSimulacao: anosPassados + 1
+            },
+            vigencia
+        );
+
+        if (resultado.padraoEfetivo >= constantes.PADRAO_MAXIMO) {
+            alcancouTopo = true;
+        }
+
+        linhas.push({
+            ano,
+            ...resultado
+        });
+    }
+
+    return linhas;
+}
+
+function compararCenarios(parametrosA, parametrosB, vigencia = VIGENCIA_ATUAL) {
+    const cenarioA = calcularCenarioMensal({ ...parametrosA, recebeADE: true, anoSimulacao: 1 }, vigencia);
+    const cenarioB = calcularCenarioMensal({ ...parametrosB, recebeADE: true, anoSimulacao: 1 }, vigencia);
+
+    const totalA = cenarioA.somaRemuneracaoLiquida;
+    const totalB = cenarioB.somaRemuneracaoLiquida;
+    const diferencaBruta = totalB - totalA;
+    const ehEmpate = Math.abs(diferencaBruta) < 0.01;
+    const diferencaLiquida = ehEmpate ? 0 : diferencaBruta;
+    const vencedor = ehEmpate ? 'EMPATE' : (diferencaLiquida > 0 ? 'B' : 'A');
+
+    return {
+        cenarioA,
+        cenarioB,
+        totalA,
+        totalB,
+        ehEmpate,
+        diferencaLiquida,
+        vencedor
+    };
+}
+
+function converterCarreiraParaCenarioComparacao(parametrosCarreira, vigencia = VIGENCIA_ATUAL) {
+    const { constantes, padroesBaseCarreira } = vigencia;
+    const anoInicial = limitarNumero(
+        parseInt(parametrosCarreira.anoInicial, 10) || 1,
+        1,
+        padroesBaseCarreira.length,
+        1
+    );
+    const step = padroesBaseCarreira[anoInicial - 1];
+    const filhosElegiveis = (Array.isArray(parametrosCarreira.filhosCreche) ? parametrosCarreira.filhosCreche : [])
+        .filter((filho) => {
+            if (!filho || filho.tipo === 'NENHUM') return false;
+            if (filho.tipo === 'ESPECIAL_SEM_IDADE') return true;
+            const idade = Math.max(0, Number(filho.idadeInicial) || 0);
+            return idade <= constantes.IDADE_MAXIMA_CRECHE;
+        })
+        .map((filho) => ({
+            tipo: filho.tipo === 'ESPECIAL_SEM_IDADE' ? 'ESPECIAL' : (filho.tipo || 'PADRAO'),
+            idadeInicial: 0
+        }));
+
+    const valorAsscontas = Math.max(
+        constantes.MENSALIDADE_ASSCONTAS,
+        Number(parametrosCarreira.valorAsscontas) || constantes.MENSALIDADE_ASSCONTAS
+    );
+
+    return {
+        padraoAtual: step.padraoBase,
+        pontosADE: anoInicial > 1 ? limitarNumero(parametrosCarreira.pontosADE, 0, 100, 0) : 0,
+        avancoTitulacao: Math.max(0, parseInt(parametrosCarreira.avancoTitulacao, 10) || 0),
+        funcaoGratificada: parametrosCarreira.funcaoGratificada || 'Nenhuma',
+        correcaoInflacao: Math.max(0, Number(parametrosCarreira.correcaoInflacao) || 0),
+        regimePrevidencia: parametrosCarreira.regimePrevidencia || 'NOVO_PREVCOM',
+        aliquotaPrevcom: Math.max(0, Number(parametrosCarreira.aliquotaPrevcom) || 0),
+        incideAdePrev: Boolean(parametrosCarreira.incideAdePrev),
+        incideFuncaoPrev: Boolean(parametrosCarreira.incideFuncaoPrev),
+        qtdDependentesIRPF: Math.max(0, parseInt(parametrosCarreira.qtdDependentesIRPF, 10) || 0),
+        decimoTerceiroSalario: parametrosCarreira.decimoTerceiroSalario || 'NAO',
+        outrasVerbasIndenizatorias: Math.max(0, Number(parametrosCarreira.outrasVerbasIndenizatorias) || 0),
+        feriasDias: Math.max(0, parseInt(parametrosCarreira.feriasDias, 10) || 0),
+        associadoAsscontas: Boolean(parametrosCarreira.associadoAsscontas),
+        valorAsscontas,
+        associadoAudtce: Boolean(parametrosCarreira.associadoAudtce),
+        outrosDescontos: Math.max(0, Number(parametrosCarreira.outrosDescontos) || 0),
+        filhosCreche: filhosElegiveis
+    };
+}
+
 // === src/state/storage.mjs ===
 const CHAVE_STORAGE = 'simulador_tcemg_estado_v6';
 const CHAVE_STORAGE_TEMA = 'simulador_tcemg_tema';
@@ -1320,6 +1715,7 @@ const ESTADO_PADRAO_CARREIRA = {
     feriasDias: '0',
     filhosCreche: [],
     associadoAsscontas: false,
+    valorAsscontas: '32.46',
     associadoAudtce: false,
     outrosDescontos: '0.00'
 };
@@ -1338,6 +1734,7 @@ const ESTADO_PADRAO_COMPARACAO = {
         outrasVerbasIndenizatorias: 0,
         feriasDias: 0,
         associadoAsscontas: false,
+        valorAsscontas: 32.46,
         associadoAudtce: false,
         incideAdePrev: true,
         incideFuncaoPrev: true,
@@ -1357,6 +1754,7 @@ const ESTADO_PADRAO_COMPARACAO = {
         outrasVerbasIndenizatorias: 0,
         feriasDias: 0,
         associadoAsscontas: false,
+        valorAsscontas: 32.46,
         associadoAudtce: false,
         incideAdePrev: true,
         incideFuncaoPrev: true,
@@ -1518,266 +1916,6 @@ function registrarHit() {
     pixel.src = 'https://hitscounter.dev/api/hit?url=https%3A%2F%2Fgabrielgbs.github.io%2Fsimulador-tcemg%2F&label=Visitas&icon=suit-heart-fill&color=%230d6efd&message=&style=flat&tz=UTC';
 }
 
-// === src/engine/calculo.mjs ===
-function limitarNumero(valor, minimo, maximo, fallback = minimo) {
-    const numero = Number(valor);
-    if (!Number.isFinite(numero)) {
-        return fallback;
-    }
-    return Math.min(maximo, Math.max(minimo, numero));
-}
-
-function calcularAuxilioCrecheAno(filhos, anoSimulacao = 1, constantes = VIGENCIA_ATUAL.constantes) {
-    if (!Array.isArray(filhos) || filhos.length === 0) {
-        return 0.0;
-    }
-
-    let total = 0.0;
-    for (const filho of filhos) {
-        if (!filho || filho.tipo === 'NENHUM') {
-            continue;
-        }
-        const idadeInicial = Math.max(0, Number(filho.idadeInicial) || 0);
-        const idadeNoAno = idadeInicial + (anoSimulacao - 1);
-        const aplicaSemLimite = filho.tipo === 'ESPECIAL_SEM_IDADE';
-
-        if (aplicaSemLimite || idadeNoAno <= constantes.IDADE_MAXIMA_CRECHE) {
-            if (filho.tipo === 'PADRAO') {
-                total += constantes.AUXILIO_CRECHE_PADRAO;
-            } else if (filho.tipo === 'ESPECIAL' || filho.tipo === 'ESPECIAL_SEM_IDADE') {
-                total += constantes.AUXILIO_CRECHE_ESPECIAL;
-            }
-        }
-    }
-    return total;
-}
-
-function calcularCenarioMensal(parametros, vigencia = VIGENCIA_ATUAL) {
-    const { constantes, tabelaVencimentos, funcoesGratificadas } = vigencia;
-
-    const padraoBase = limitarNumero(
-        parametros.padraoBase ?? parametros.padraoAtual,
-        constantes.PADRAO_MINIMO_CARREIRA,
-        constantes.PADRAO_MAXIMO,
-        constantes.PADRAO_MINIMO_CARREIRA
-    );
-    const avancoTitulacao = Math.max(0, parseInt(parametros.avancoTitulacao, 10) || 0);
-    const padraoEfetivo = Math.min(constantes.PADRAO_MAXIMO, padraoBase + avancoTitulacao);
-
-    const vencimentoOriginal = tabelaVencimentos[padraoEfetivo] || 0.0;
-    const pctInflacao = Math.max(0, Number(parametros.correcaoInflacao) || 0) / 100.0;
-    const fatorReajuste = Number.isFinite(Number(parametros.fatorReajuste))
-        ? Number(parametros.fatorReajuste)
-        : (1 + pctInflacao);
-
-    const vencimentoBase = vencimentoOriginal * fatorReajuste;
-
-    const recebeADE = parametros.recebeADE !== undefined ? Boolean(parametros.recebeADE) : true;
-    const pontosADE = limitarNumero(parametros.pontosADE, 0, 100, 0);
-    const valorADE = recebeADE
-        ? (pontosADE * constantes.VALOR_PONTO_ADE_NS * fatorReajuste)
-        : 0.0;
-
-    const valorFGBase = funcoesGratificadas[parametros.funcaoGratificada] || 0.0;
-    const valorFG = valorFGBase * fatorReajuste;
-
-    const remunSujeitaTeto = vencimentoBase + valorADE + valorFG;
-    const abateTeto = Math.max(0.0, remunSujeitaTeto - constantes.TETO_CONSTITUCIONAL);
-    const remunEfetivaTributavel = remunSujeitaTeto - abateTeto;
-
-    const fatorTeto = remunSujeitaTeto > 0 ? (remunEfetivaTributavel / remunSujeitaTeto) : 1;
-    let basePrevidencia = vencimentoBase * fatorTeto;
-    if (parametros.incideAdePrev) {
-        basePrevidencia += valorADE * fatorTeto;
-    }
-    if (parametros.incideFuncaoPrev) {
-        basePrevidencia += valorFG * fatorTeto;
-    }
-    basePrevidencia = Math.max(0.0, basePrevidencia);
-
-    const anoSimulacao = Math.max(1, parseInt(parametros.anoSimulacao, 10) || 1);
-    const valorAuxCreche = calcularAuxilioCrecheAno(parametros.filhosCreche || [], anoSimulacao, constantes);
-    const outrasVerbasIndenizatorias = Math.max(0.0, Number(parametros.outrasVerbasIndenizatorias) || 0.0);
-
-    const feriasDias = Math.max(0, parseInt(parametros.feriasDias, 10) || 0);
-    const valorFerias = feriasDias > 0
-        ? (remunEfetivaTributavel / (constantes.DIAS_UTEIS_BASE_FERIAS * 3)) * feriasDias
-        : 0.0;
-
-    const auxAlimentacao = constantes.AUXILIO_ALIMENTACAO;
-    const auxSaude = constantes.AUXILIO_SAUDE;
-
-    const remuneracaoBruta =
-        vencimentoBase +
-        valorADE +
-        valorFG +
-        auxAlimentacao +
-        auxSaude +
-        outrasVerbasIndenizatorias +
-        valorAuxCreche +
-        valorFerias;
-
-    let descPrevidencia = 0.0;
-    if (parametros.regimePrevidencia === 'ANTIGO_RPPS') {
-        descPrevidencia = Math.max(
-            0.0,
-            (basePrevidencia * constantes.ALIQUOTA_RPPS_INTEGRAL) - constantes.PARCELA_DEDUZIR_RPPS
-        );
-    } else if (basePrevidencia >= constantes.TETO_RGPS) {
-        descPrevidencia = constantes.DESCONTO_RPPS_INSS_TETO;
-    } else {
-        descPrevidencia = Math.max(
-            0.0,
-            (basePrevidencia * constantes.ALIQUOTA_RPPS_INTEGRAL) - constantes.PARCELA_DEDUZIR_RPPS
-        );
-    }
-
-    let descPrevcom = 0.0;
-    if (parametros.regimePrevidencia === 'NOVO_PREVCOM') {
-        const basePrevcom = Math.max(0.0, basePrevidencia - constantes.TETO_RGPS);
-        const aliquotaPrevcomDecimal = Math.max(0.0, Number(parametros.aliquotaPrevcom) || 0) / 100.0;
-        descPrevcom = basePrevcom * aliquotaPrevcomDecimal;
-    }
-
-    const qtdDependentesIRPF = Math.max(0, parseInt(parametros.qtdDependentesIRPF, 10) || 0);
-    const deducaoDependentesTotal = qtdDependentesIRPF * constantes.DEDUCAO_DEPENDENTE_IRPF;
-    const baseIRPF = Math.max(
-        0.0,
-        remunEfetivaTributavel - descPrevidencia - descPrevcom - deducaoDependentesTotal
-    );
-    const descIRPF = Math.max(
-        0.0,
-        (baseIRPF * constantes.ALIQUOTA_MAX_IRPF) - constantes.PARCELA_DEDUZIR_IRPF
-    );
-    const impostoFerias = valorFerias * constantes.ALIQUOTA_MAX_IRPF;
-
-    const descAsscontas = parametros.associadoAsscontas ? constantes.MENSALIDADE_ASSCONTAS : 0.0;
-    const descAudtce = parametros.associadoAudtce ? constantes.DESCONTO_AUDTCE_MG : 0.0;
-    const descOutros = Math.max(0.0, Number(parametros.outrosDescontos) || 0.0);
-
-    const totalDescontos =
-        descPrevidencia +
-        descPrevcom +
-        descIRPF +
-        impostoFerias +
-        abateTeto +
-        descAsscontas +
-        descAudtce +
-        descOutros;
-
-    const remuneracaoLiquida = remuneracaoBruta - totalDescontos;
-
-    const valorBaseDecimo = remunSujeitaTeto;
-    const primeiraParcelaDecimo = valorBaseDecimo / 2.0;
-    const segundaParcelaDecimo = Math.max(
-        0.0,
-        valorBaseDecimo - abateTeto - descPrevidencia - descPrevcom - descIRPF - primeiraParcelaDecimo
-    );
-
-    let valorDecimo = 0.0;
-    if (parametros.decimoTerceiroSalario === 'PRIMEIRA') {
-        valorDecimo = primeiraParcelaDecimo;
-    } else if (parametros.decimoTerceiroSalario === 'SEGUNDA') {
-        valorDecimo = segundaParcelaDecimo;
-    }
-
-    return {
-        padraoBase,
-        padraoEfetivo,
-        vencimentoBase,
-        valorADE,
-        valorFG,
-        valorFerias,
-        valorAuxCreche,
-        auxAlimentacao,
-        auxSaude,
-        outrasVerbasIndenizatorias,
-        remuneracaoBruta,
-        remunSujeitaTeto,
-        remunEfetivaTributavel,
-        basePrevidencia,
-        abateTeto,
-        descPrevidencia,
-        descPrevcom,
-        descIRPF,
-        impostoFerias,
-        descAsscontas,
-        descAudtce,
-        descOutros,
-        totalDescontos,
-        remuneracaoLiquida,
-        valorDecimo,
-        somaRemuneracaoLiquida: remuneracaoLiquida + valorDecimo
-    };
-}
-
-function calcularSimulacaoCarreira(parametros, vigencia = VIGENCIA_ATUAL) {
-    const { constantes, padroesBaseCarreira } = vigencia;
-    const totalAnos = padroesBaseCarreira.length;
-    const anoInicial = limitarNumero(parseInt(parametros.anoInicial, 10) || 1, 1, totalAnos, 1);
-    const pctInflacao = Math.max(0, Number(parametros.correcaoInflacao) || 0) / 100.0;
-    const modoReajuste = parametros.modoReajuste === 'COMPOSTO' ? 'COMPOSTO' : 'UNICO';
-
-    const linhas = [];
-    let alcancouTopo = false;
-
-    for (let ano = anoInicial; ano <= totalAnos; ano++) {
-        if (alcancouTopo) {
-            break;
-        }
-
-        const step = padroesBaseCarreira[ano - 1];
-        const anosPassados = ano - anoInicial;
-        const fatorReajuste = modoReajuste === 'COMPOSTO'
-            ? Math.pow(1 + pctInflacao, anosPassados + 1)
-            : (1 + pctInflacao);
-
-        const resultado = calcularCenarioMensal(
-            {
-                ...parametros,
-                padraoBase: step.padraoBase,
-                recebeADE: ano > 1,
-                fatorReajuste,
-                anoSimulacao: anosPassados + 1
-            },
-            vigencia
-        );
-
-        if (resultado.padraoEfetivo >= constantes.PADRAO_MAXIMO) {
-            alcancouTopo = true;
-        }
-
-        linhas.push({
-            ano,
-            ...resultado
-        });
-    }
-
-    return linhas;
-}
-
-function compararCenarios(parametrosA, parametrosB, vigencia = VIGENCIA_ATUAL) {
-    const cenarioA = calcularCenarioMensal({ ...parametrosA, recebeADE: true, anoSimulacao: 1 }, vigencia);
-    const cenarioB = calcularCenarioMensal({ ...parametrosB, recebeADE: true, anoSimulacao: 1 }, vigencia);
-
-    const totalA = cenarioA.somaRemuneracaoLiquida;
-    const totalB = cenarioB.somaRemuneracaoLiquida;
-    const diferencaBruta = totalB - totalA;
-    const ehEmpate = Math.abs(diferencaBruta) < 0.01;
-    const diferencaLiquida = ehEmpate ? 0 : diferencaBruta;
-    const vencedor = ehEmpate ? 'EMPATE' : (diferencaLiquida > 0 ? 'B' : 'A');
-
-    return {
-        cenarioA,
-        cenarioB,
-        totalA,
-        totalB,
-        ehEmpate,
-        diferencaLiquida,
-        vencedor
-    };
-}
-
 // === src/ui/formatters.mjs ===
 function formatarMoeda(valor) {
     return (Number(valor) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -1806,6 +1944,7 @@ const CAMPOS_TEXTO_CARREIRA = [
     'decimoTerceiroSalario',
     'outrasVerbasIndenizatorias',
     'feriasDias',
+    'valorAsscontas',
     'outrosDescontos'
 ];
 
@@ -1829,6 +1968,18 @@ function preencherConstantesLegais(vigencia) {
     const tituloConstantes = document.getElementById('titulo-constantes');
     if (tituloConstantes) {
         tituloConstantes.textContent = `Constantes Utilizadas (${vigencia.rotuloCurto})`;
+    }
+
+    const inputValorAsscontas = document.getElementById('valorAsscontas');
+    if (inputValorAsscontas) {
+        inputValorAsscontas.min = c.MENSALIDADE_ASSCONTAS.toFixed(2);
+        if (!inputValorAsscontas.value) {
+            inputValorAsscontas.value = c.MENSALIDADE_ASSCONTAS.toFixed(2);
+        }
+    }
+    const dicaAsscontas = document.getElementById('dicaValorAsscontas');
+    if (dicaAsscontas) {
+        dicaAsscontas.textContent = `Valor mínimo: ${formatarMoeda(c.MENSALIDADE_ASSCONTAS)} (varia conforme convênios/serviços utilizados).`;
     }
 
     const mapa = {
@@ -1938,6 +2089,18 @@ function atualizarEstadoCamposCarreira() {
     if (groupAliquota) {
         groupAliquota.classList.toggle('campo-desabilitado', !isPrevcomAtivo);
     }
+
+    const checkAsscontas = document.getElementById('associadoAsscontas');
+    const inputValorAsscontas = document.getElementById('valorAsscontas');
+    const groupAsscontas = inputValorAsscontas ? inputValorAsscontas.closest('.form-group-com-dica') : null;
+    const isAsscontasAtivo = checkAsscontas ? checkAsscontas.checked : false;
+
+    if (inputValorAsscontas) {
+        inputValorAsscontas.disabled = !isAsscontasAtivo;
+    }
+    if (groupAsscontas) {
+        groupAsscontas.classList.toggle('campo-desabilitado', !isAsscontasAtivo);
+    }
 }
 
 function renderizarListaFilhosCrecheCarreira(filhos = [], onChange) {
@@ -1977,6 +2140,7 @@ function renderizarListaFilhosCrecheCarreira(filhos = [], onChange) {
         input.value = String(filho.idadeInicial ?? 0);
         input.min = '0';
         input.max = '6';
+        input.addEventListener('input', onChange);
         input.addEventListener('change', onChange);
 
         const labelIdade = document.createElement('label');
@@ -2034,6 +2198,7 @@ function coletarParametrosCarreira() {
         incideAdePrev: getChecked('incideAdePrev'),
         incideFuncaoPrev: getChecked('incideFuncaoPrev'),
         associadoAsscontas: getChecked('associadoAsscontas'),
+        valorAsscontas: parseFloat(getVal('valorAsscontas')) || 0.0,
         associadoAudtce: getChecked('associadoAudtce'),
         outrosDescontos: Math.max(0.0, parseFloat(getVal('outrosDescontos')) || 0.0),
         filhosCreche: obterFilhosCrecheCarreira()
@@ -2184,6 +2349,7 @@ const CHAVES_CAMPOS_COMPARACAO = [
     'outrasVerbasIndenizatorias',
     'feriasDias',
     'associadoAsscontas',
+    'valorAsscontas',
     'associadoAudtce',
     'outrosDescontos'
 ];
@@ -2205,7 +2371,7 @@ const LINHAS_DESCONTO = new Set([
 function obterDefinicaoCampos(vigencia) {
     const c = vigencia.constantes;
     return [
-        { key: 'padraoAtual', label: 'Padrão atual na carreira:', type: 'number', min: c.PADRAO_MINIMO_CARREIRA, max: c.PADRAO_MAXIMO, step: 1, value: c.PADRAO_MINIMO_CARREIRA },
+        { key: 'padraoAtual', label: 'Padrão base na carreira:', type: 'number', min: c.PADRAO_MINIMO_CARREIRA, max: c.PADRAO_MAXIMO, step: 1, value: c.PADRAO_MINIMO_CARREIRA },
         { key: 'pontosADE', label: 'Pontos de ADE (0 a 100):', type: 'number', min: 0, max: 100, value: 100 },
         { key: 'avancoTitulacao', label: 'Avanço por Titulação:', type: 'select', options: OPCOES_TITULACAO },
         {
@@ -2223,13 +2389,50 @@ function obterDefinicaoCampos(vigencia) {
         { key: 'outrasVerbasIndenizatorias', label: 'Outras verbas indenizatórias (R$):', type: 'number', step: 10, min: 0, value: 0 },
         { key: 'feriasDias', label: 'Férias:', type: 'select', options: OPCOES_FERIAS },
         { key: 'associadoAsscontas', label: 'É associado(a) da ASSCONTAS?', type: 'checkbox', checked: false },
+        {
+            key: 'valorAsscontas',
+            label: 'Valor ASSCONTAS (R$):',
+            type: 'number',
+            step: 0.01,
+            min: c.MENSALIDADE_ASSCONTAS,
+            value: c.MENSALIDADE_ASSCONTAS.toFixed(2),
+            hint: `Valor mínimo: ${formatarMoeda(c.MENSALIDADE_ASSCONTAS)} (varia conforme convênios/serviços).`
+        },
         { key: 'associadoAudtce', label: 'É associado(a) da AudTCE-MG?', type: 'checkbox', checked: false },
         { key: 'outrosDescontos', label: 'Outros descontos em folha (R$):', type: 'number', step: 10, min: 0, value: 0 },
         { key: 'correcaoInflacao', label: 'Projeção Reajuste (%):', type: 'number', step: 0.5, min: 0, value: 0 }
     ];
 }
 
-function atualizarEstadoAliquotaPrevcomComparacao() {
+function atualizarIndicadorPadraoEfetivoComparacao(vigencia) {
+    const c = vigencia.constantes;
+    ['a', 'b'].forEach((codigo) => {
+        const info = document.getElementById(`comp-${codigo}-padrao-efetivo-info`);
+        if (!info) return;
+
+        const padraoBase = limitarNumero(
+            document.getElementById(`comp-${codigo}-padraoAtual`)?.value,
+            c.PADRAO_MINIMO_CARREIRA,
+            c.PADRAO_MAXIMO,
+            c.PADRAO_MINIMO_CARREIRA
+        );
+        const avanco = Math.max(0, parseInt(document.getElementById(`comp-${codigo}-avancoTitulacao`)?.value, 10) || 0);
+        const padraoEfetivo = Math.min(c.PADRAO_MAXIMO, padraoBase + avanco);
+        const atingiuTopo = padraoEfetivo >= c.PADRAO_MAXIMO;
+
+        const sufixoTopo = atingiuTopo ? ' (topo da carreira)' : '';
+        const detalhe = avanco > 0
+            ? `Base TC-${padraoBase} + ${avanco} titulação · Dica: o padrão no contracheque já inclui a titulação.`
+            : `Base TC-${padraoBase} sem avanço por titulação.`;
+
+        info.innerHTML = `
+            <span class="padrao-efetivo-badge">Padrão efetivo: <strong>TC-${padraoEfetivo}</strong>${sufixoTopo}</span>
+            <small class="padrao-efetivo-dica">${detalhe}</small>
+        `;
+    });
+}
+
+function atualizarEstadoCamposComparacao(vigencia) {
     ['a', 'b'].forEach((codigo) => {
         const selectRegime = document.getElementById(`comp-${codigo}-regimePrevidencia`);
         const inputAliquotaPrevcom = document.getElementById(`comp-${codigo}-aliquotaPrevcom`);
@@ -2242,7 +2445,25 @@ function atualizarEstadoAliquotaPrevcomComparacao() {
         if (groupAliquota) {
             groupAliquota.classList.toggle('campo-desabilitado', !isPrevcomAtivo);
         }
+
+        const checkAsscontas = document.getElementById(`comp-${codigo}-associadoAsscontas`);
+        const inputValorAsscontas = document.getElementById(`comp-${codigo}-valorAsscontas`);
+        const groupAsscontas = inputValorAsscontas
+            ? (inputValorAsscontas.closest('.form-group-com-dica') || inputValorAsscontas.closest('.form-group'))
+            : null;
+        const isAsscontasAtivo = checkAsscontas ? checkAsscontas.checked : false;
+
+        if (inputValorAsscontas) {
+            inputValorAsscontas.disabled = !isAsscontasAtivo;
+        }
+        if (groupAsscontas) {
+            groupAsscontas.classList.toggle('campo-desabilitado', !isAsscontasAtivo);
+        }
     });
+
+    if (vigencia) {
+        atualizarIndicadorPadraoEfetivoComparacao(vigencia);
+    }
 }
 
 function obterFilhosCrecheComparacao(codigo) {
@@ -2358,6 +2579,7 @@ function aplicarCenarioComparacao(codigo, dados, onChange) {
 
 function construirCamposComparacao(vigencia, onChange) {
     const campos = obterDefinicaoCampos(vigencia);
+    const minimoAsscontas = vigencia.constantes.MENSALIDADE_ASSCONTAS;
 
     ['a', 'b'].forEach((codigo) => {
         const container = document.getElementById(`comparacao-coluna-${codigo}`);
@@ -2381,7 +2603,10 @@ function construirCamposComparacao(vigencia, onChange) {
                 input.type = 'checkbox';
                 input.checked = Boolean(campo.checked);
                 input.id = `comp-${codigo}-${campo.key}`;
-                input.addEventListener('change', onChange);
+                input.addEventListener('change', () => {
+                    atualizarEstadoCamposComparacao(vigencia);
+                    onChange();
+                });
 
                 group.appendChild(label);
                 group.appendChild(input);
@@ -2403,6 +2628,21 @@ function construirCamposComparacao(vigencia, onChange) {
                 if (campo.min !== undefined) input.min = String(campo.min);
                 if (campo.max !== undefined) input.max = String(campo.max);
                 input.value = String(campo.value ?? 0);
+
+                input.addEventListener('input', () => {
+                    atualizarEstadoCamposComparacao(vigencia);
+                    onChange();
+                });
+                input.addEventListener('change', () => {
+                    if (campo.key === 'valorAsscontas') {
+                        const numero = parseFloat(input.value);
+                        if (!Number.isFinite(numero) || numero < minimoAsscontas) {
+                            input.value = minimoAsscontas.toFixed(2);
+                        }
+                    }
+                    atualizarEstadoCamposComparacao(vigencia);
+                    onChange();
+                });
             } else if (campo.type === 'select') {
                 (campo.options || []).forEach((option) => {
                     const opt = document.createElement('option');
@@ -2411,25 +2651,43 @@ function construirCamposComparacao(vigencia, onChange) {
                     input.appendChild(opt);
                 });
                 input.value = String(campo.value ?? campo.options?.[0]?.value ?? '');
+                input.addEventListener('change', () => {
+                    atualizarEstadoCamposComparacao(vigencia);
+                    onChange();
+                });
             }
-
-            input.addEventListener('change', () => {
-                atualizarEstadoAliquotaPrevcomComparacao();
-                onChange();
-            });
 
             group.appendChild(label);
             group.appendChild(input);
-            container.appendChild(group);
+
+            if (campo.hint) {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'form-group-com-dica';
+                const small = document.createElement('small');
+                small.className = 'campo-dica';
+                small.textContent = campo.hint;
+                wrapper.appendChild(group);
+                wrapper.appendChild(small);
+                container.appendChild(wrapper);
+            } else {
+                container.appendChild(group);
+            }
+
+            if (campo.key === 'avancoTitulacao') {
+                const infoPadrao = document.createElement('div');
+                infoPadrao.id = `comp-${codigo}-padrao-efetivo-info`;
+                infoPadrao.className = 'padrao-efetivo-info';
+                container.appendChild(infoPadrao);
+            }
         });
     });
 
     aplicarCenarioComparacao('a', ESTADO_PADRAO_COMPARACAO.a, onChange);
     aplicarCenarioComparacao('b', ESTADO_PADRAO_COMPARACAO.b, onChange);
-    atualizarEstadoAliquotaPrevcomComparacao();
+    atualizarEstadoCamposComparacao(vigencia);
 }
 
-function copiarParametrosComparacao(origem, destino, onChange) {
+function copiarParametrosComparacao(origem, destino, vigencia, onChange) {
     if (origem === destino) return;
 
     CHAVES_CAMPOS_COMPARACAO.forEach((campo) => {
@@ -2443,12 +2701,12 @@ function copiarParametrosComparacao(origem, destino, onChange) {
         }
     });
 
-    atualizarEstadoAliquotaPrevcomComparacao();
+    atualizarEstadoCamposComparacao(vigencia);
     renderizarListaFilhosCrecheComparacao(destino, obterFilhosCrecheComparacao(origem), onChange);
     onChange();
 }
 
-function trocarParametrosComparacao(onChange) {
+function trocarParametrosComparacao(vigencia, onChange) {
     const filhosA = obterFilhosCrecheComparacao('a');
     const filhosB = obterFilhosCrecheComparacao('b');
 
@@ -2468,7 +2726,7 @@ function trocarParametrosComparacao(onChange) {
         }
     });
 
-    atualizarEstadoAliquotaPrevcomComparacao();
+    atualizarEstadoCamposComparacao(vigencia);
     renderizarListaFilhosCrecheComparacao('a', filhosB, onChange);
     renderizarListaFilhosCrecheComparacao('b', filhosA, onChange);
     onChange();
@@ -2477,6 +2735,7 @@ function trocarParametrosComparacao(onChange) {
 function coletarParametrosComparacao(codigo, vigencia) {
     const c = vigencia.constantes;
     const input = (key) => document.getElementById(`comp-${codigo}-${key}`);
+    const valorAsscontas = parseFloat(input('valorAsscontas')?.value);
     return {
         padraoAtual: limitarNumero(input('padraoAtual')?.value, c.PADRAO_MINIMO_CARREIRA, c.PADRAO_MAXIMO, c.PADRAO_MINIMO_CARREIRA),
         pontosADE: limitarNumero(input('pontosADE')?.value, 0, 100, 0),
@@ -2490,6 +2749,9 @@ function coletarParametrosComparacao(codigo, vigencia) {
         outrasVerbasIndenizatorias: Math.max(0, Number(input('outrasVerbasIndenizatorias')?.value) || 0),
         feriasDias: Math.max(0, parseInt(input('feriasDias')?.value, 10) || 0),
         associadoAsscontas: Boolean(input('associadoAsscontas')?.checked),
+        valorAsscontas: Number.isFinite(valorAsscontas) && valorAsscontas >= c.MENSALIDADE_ASSCONTAS
+            ? valorAsscontas
+            : c.MENSALIDADE_ASSCONTAS,
         associadoAudtce: Boolean(input('associadoAudtce')?.checked),
         incideAdePrev: Boolean(input('incideAdePrev')?.checked),
         incideFuncaoPrev: Boolean(input('incideFuncaoPrev')?.checked),
@@ -2499,6 +2761,7 @@ function coletarParametrosComparacao(codigo, vigencia) {
 }
 
 function renderizarComparacao(vigencia) {
+    atualizarEstadoCamposComparacao(vigencia);
     const parametrosA = coletarParametrosComparacao('a', vigencia);
     const parametrosB = coletarParametrosComparacao('b', vigencia);
     const { cenarioA, cenarioB, totalA, totalB, ehEmpate, diferencaLiquida } = compararCenarios(
@@ -2685,7 +2948,29 @@ function alternarModo(modo) {
     }
 }
 
+function importarCarreiraParaCenario(codigo, botao) {
+    const parametrosCarreira = coletarParametrosCarreira();
+    const cenarioConvertido = converterCarreiraParaCenarioComparacao(parametrosCarreira, vigencia);
+    aplicarCenarioComparacao(codigo, cenarioConvertido, aoAlterarComparacao);
+    atualizarEstadoCamposComparacao(vigencia);
+    aoAlterarComparacao();
+
+    if (botao) {
+        const textoOriginal = botao.dataset.labelOriginal || botao.textContent;
+        botao.dataset.labelOriginal = textoOriginal;
+        botao.textContent = '✓ Importado!';
+        botao.classList.add('importado');
+        window.clearTimeout(Number(botao.dataset.timeoutId || 0));
+        botao.dataset.timeoutId = String(window.setTimeout(() => {
+            botao.textContent = textoOriginal;
+            botao.classList.remove('importado');
+        }, 1500));
+    }
+}
+
 function vincularEventos() {
+    const minimoAsscontas = vigencia.constantes.MENSALIDADE_ASSCONTAS;
+
     document.getElementById('themeToggleBtn')?.addEventListener('click', alternarTemaManual);
 
     document.querySelectorAll('.mode-btn').forEach((btn) => {
@@ -2706,12 +2991,23 @@ function vincularEventos() {
 
     const painelCarreira = document.getElementById('panel-carreira');
     painelCarreira?.querySelectorAll('input, select').forEach((campo) => {
+        if (campo.tagName === 'INPUT' && campo.type === 'number') {
+            campo.addEventListener('input', () => {
+                aoAlterarCarreira();
+            });
+        }
         campo.addEventListener('change', () => {
             if (campo.id === 'modoReajuste') {
                 atualizarAvisoReajuste();
             }
-            if (campo.id === 'regimePrevidencia') {
+            if (campo.id === 'regimePrevidencia' || campo.id === 'associadoAsscontas') {
                 atualizarEstadoCamposCarreira();
+            }
+            if (campo.id === 'valorAsscontas') {
+                const numero = parseFloat(campo.value);
+                if (!Number.isFinite(numero) || numero < minimoAsscontas) {
+                    campo.value = minimoAsscontas.toFixed(2);
+                }
             }
             aoAlterarCarreira();
         });
@@ -2722,14 +3018,20 @@ function vincularEventos() {
     });
 
     document.getElementById('btnCopiarAParaB')?.addEventListener('click', () => {
-        copiarParametrosComparacao('a', 'b', aoAlterarComparacao);
+        copiarParametrosComparacao('a', 'b', vigencia, aoAlterarComparacao);
     });
     document.getElementById('btnTrocarAB')?.addEventListener('click', () => {
-        trocarParametrosComparacao(aoAlterarComparacao);
+        trocarParametrosComparacao(vigencia, aoAlterarComparacao);
     });
     document.getElementById('btnCopiarBParaA')?.addEventListener('click', () => {
-        copiarParametrosComparacao('b', 'a', aoAlterarComparacao);
+        copiarParametrosComparacao('b', 'a', vigencia, aoAlterarComparacao);
     });
+
+    const btnImportarA = document.getElementById('btnImportarCarreiraA');
+    btnImportarA?.addEventListener('click', () => importarCarreiraParaCenario('a', btnImportarA));
+
+    const btnImportarB = document.getElementById('btnImportarCarreiraB');
+    btnImportarB?.addEventListener('click', () => importarCarreiraParaCenario('b', btnImportarB));
 }
 
 function inicializarInterface() {
@@ -2754,7 +3056,7 @@ function inicializarInterface() {
     }
 
     atualizarEstadoCamposCarreira();
-    atualizarEstadoAliquotaPrevcomComparacao();
+    atualizarEstadoCamposComparacao(vigencia);
     atualizarModoVisual(persistido.modo);
     renderizarSimulacaoCarreira(vigencia);
     renderizarComparacao(vigencia);

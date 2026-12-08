@@ -14,6 +14,7 @@ exclude:
   - package-lock.json
   - playwright.config.js
   - README.md
+  - CHANGELOG.md
   - LICENSE
   - .gitignore
   - .github/

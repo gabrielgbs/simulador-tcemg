@@ -10,7 +10,8 @@ import {
     calcularAuxilioCrecheAno,
     calcularCenarioMensal,
     calcularSimulacaoCarreira,
-    compararCenarios
+    compararCenarios,
+    converterCarreiraParaCenarioComparacao
 } from '../../src/engine/calculo.mjs';
 
 function assertCentavos(actual, expected, rotulo, toleranciaCentavos = 1) {
@@ -375,4 +376,75 @@ test('Multi-vigência: criarVigenciaDerivada gera nova tabela sem alterar a vig�
 
     assert.equal(resultado2027.auxAlimentacao, 3200.00);
     assertCentavos(resultado2027.vencimentoBase, vigencia2027Simulada.tabelaVencimentos[59], 'Motor usa vigência 2027', 0);
+});
+
+test('ASSCONTAS editável respeita valor informado acima do mínimo e aplica piso mínimo', () => {
+    const base = {
+        padraoAtual: 72,
+        avancoTitulacao: 1,
+        pontosADE: 100,
+        funcaoGratificada: 'FG-3',
+        correcaoInflacao: 0,
+        regimePrevidencia: 'NOVO_PREVCOM',
+        aliquotaPrevcom: 7.5,
+        incideAdePrev: true,
+        incideFuncaoPrev: false,
+        qtdDependentesIRPF: 1,
+        decimoTerceiroSalario: 'NAO',
+        outrasVerbasIndenizatorias: 0,
+        feriasDias: 0,
+        filhosCreche: [{ tipo: 'PADRAO', idadeInicial: 0 }],
+        associadoAsscontas: true,
+        valorAsscontas: 124.46,
+        associadoAudtce: false,
+        outrosDescontos: 0
+    };
+
+    const comValorReal = calcularCenarioMensal(base);
+    assertCentavos(comValorReal.descAsscontas, 124.46, 'ASSCONTAS editável', 0);
+    assertCentavos(comValorReal.remuneracaoLiquida, 34510.15, 'Líquido com ASSCONTAS 124,46', 1);
+
+    const abaixoMinimo = calcularCenarioMensal({ ...base, valorAsscontas: 10 });
+    assertCentavos(abaixoMinimo.descAsscontas, VIGENCIA_ATUAL.constantes.MENSALIDADE_ASSCONTAS, 'Piso mínimo ASSCONTAS', 0);
+
+    const naoAssociado = calcularCenarioMensal({ ...base, associadoAsscontas: false, valorAsscontas: 500 });
+    assert.equal(naoAssociado.descAsscontas, 0);
+});
+
+test('converterCarreiraParaCenarioComparacao espelha exatamente a 1ª linha da carreira (incluindo 1º ano sem ADE e creche elegível)', () => {
+    const paramsPrimeiroAno = {
+        anoInicial: 1,
+        pontosADE: 100,
+        avancoTitulacao: 1,
+        funcaoGratificada: 'Nenhuma',
+        correcaoInflacao: 0,
+        modoReajuste: 'UNICO',
+        regimePrevidencia: 'ANTIGO_RPPS',
+        aliquotaPrevcom: 0,
+        incideAdePrev: true,
+        incideFuncaoPrev: true,
+        qtdDependentesIRPF: 0,
+        decimoTerceiroSalario: 'NAO',
+        outrasVerbasIndenizatorias: 0,
+        feriasDias: 0,
+        filhosCreche: [
+            { tipo: 'PADRAO', idadeInicial: 5 },
+            { tipo: 'PADRAO', idadeInicial: 7 },
+            { tipo: 'ESPECIAL_SEM_IDADE', idadeInicial: 12 }
+        ],
+        associadoAsscontas: true,
+        valorAsscontas: 124.46,
+        associadoAudtce: false,
+        outrosDescontos: 0
+    };
+
+    const linhaCarreira = calcularSimulacaoCarreira(paramsPrimeiroAno)[0];
+    const cenarioImportado = converterCarreiraParaCenarioComparacao(paramsPrimeiroAno);
+    const resultadoImportado = calcularCenarioMensal(cenarioImportado);
+
+    assert.equal(cenarioImportado.padraoAtual, 59);
+    assert.equal(cenarioImportado.pontosADE, 0, 'No 1º ano, ADE é zerado ao importar para bater com o Modo Carreira');
+    assert.equal(cenarioImportado.filhosCreche.length, 2, 'Filho de 7 anos (fora da idade máxima) não deve entrar');
+    assert.equal(cenarioImportado.valorAsscontas, 124.46);
+    assertCentavos(resultadoImportado.remuneracaoLiquida, linhaCarreira.remuneracaoLiquida, 'Líquido importado bate com 1ª linha da Carreira', 0);
 });
